@@ -17,6 +17,7 @@ rsh-cmd-management.workspace = true
 rsh-cmd-net.workspace = true
 rsh-cmd-windows.workspace = true
 rsh-cmd-readline.workspace = true
+libmimalloc-sys = { version = "0.1", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_Console", "Win32_UI_WindowsAndMessaging"] }

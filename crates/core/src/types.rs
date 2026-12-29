@@ -182,6 +182,8 @@ pub struct ClassDef {
     pub interfaces: Vec<Rc<str>>,
     pub props: Vec<PropDef>,
     pub methods: Vec<MethodDef>,
+    /// Some property of the class or its bases has validation attributes.
+    pub checked: bool,
     pub statics: RefCell<Members>,
     /// Whether static members have their values.
     pub ready: std::cell::Cell<bool>,

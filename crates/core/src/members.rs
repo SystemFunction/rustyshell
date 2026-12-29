@@ -1307,7 +1307,11 @@ impl Shell {
         if core_prop(o, n).is_some() {
             return throw("System.Management.Automation.RuntimeException", format!("'{n}' is a ReadOnly property."), "PropertyAssignmentException", "InvalidOperation", Value::Null);
         }
-        throw("System.Management.Automation.RuntimeException", format!("The property '{n}' cannot be found on this object. Verify that the property exists and can be set."), "PropertyNotFound", "InvalidOperation", Value::Null)
+        let m = format!("The property '{n}' cannot be found on this object. Verify that the property exists and can be set.");
+        if matches!(o, Value::Obj(x) if x.class.is_none() && matches!(o.unwrap_base(), Value::Obj(_))) {
+            return throw("System.Management.Automation.SetValueInvocationException", format!("Exception setting \"{n}\": \"{m}\""), "ExceptionWhenSetting", "NotSpecified", Value::Null);
+        }
+        throw("System.Management.Automation.RuntimeException", m, "PropertyAssignmentException", "InvalidOperation", Value::Null)
     }
 
     /// Converts and validates a value for a class property.
@@ -1346,6 +1350,13 @@ impl Shell {
         if let (Value::Native(x), Value::Array(ix)) = (o, i) {
             if let Some(r) = x.index_many(&ix.items.borrow()) {
                 return r;
+            }
+        }
+        if let (Value::Array(a), Value::Array(ix)) = (o, i) {
+            let (items, ix) = (a.items.borrow(), ix.items.borrow());
+            let picked: Option<Vec<Value>> = ix.iter().map(|k| if let Value::Int(k) = k { usize::try_from(*k).ok().and_then(|k| items.get(k)).cloned() } else { None }).collect();
+            if let Some(v) = picked {
+                return Ok(Value::array(v));
             }
         }
         // Several indexes select several elements.
@@ -2786,7 +2797,7 @@ impl Shell {
                 return r;
             }
         }
-        runtime(format!("The property '{n}' cannot be found on this object. Verify that the property exists and can be set."), "PropertyNotFound")
+        runtime(format!("The property '{n}' cannot be found on this object. Verify that the property exists and can be set."), "PropertyAssignmentException")
     }
 
     /// `[type]::Name(args)`

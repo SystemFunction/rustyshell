@@ -122,6 +122,17 @@ pub fn equals(a: &Value, b: &Value, cs: bool) -> bool {
     }
 }
 
+/// Whether "not a number" takes part, which is neither smaller nor larger than
+/// any other number.
+pub fn unordered(a: &Value, b: &Value) -> bool {
+    let nan = |v: &Value| match v {
+        Value::Double(x) => x.is_nan(),
+        Value::Single(x) => x.is_nan(),
+        _ => false,
+    };
+    (nan(a) && as_num(b).is_some()) || (nan(b) && a.is_number())
+}
+
 /// Ordering for `-lt`/`-gt`; the left operand decides the comparison type.
 pub fn compare(a: &Value, b: &Value, cs: bool) -> R<Ordering> {
     use Value::*;
@@ -214,6 +225,11 @@ pub fn compare_loose(a: &Value, b: &Value, cs: bool) -> Ordering {
         (Value::Null | Value::Empty, Value::Null | Value::Empty) => Ordering::Equal,
         (Value::Null | Value::Empty, _) => Ordering::Less,
         (_, Value::Null | Value::Empty) => Ordering::Greater,
+        _ if unordered(a, b) => {
+            // "Not a number" comes before all numbers.
+            let nan = |v: &Value| unordered(v, v);
+            nan(b).cmp(&nan(a))
+        }
         _ => {
             // Numbers and strings mixed: compare as text, as Sort-Object does.
             if a.is_number() != b.is_number() || matches!(a, Value::Str(_)) != matches!(b, Value::Str(_)) {

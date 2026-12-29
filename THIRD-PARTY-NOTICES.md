@@ -46,3 +46,11 @@ PowerShell is distributed under this licence:
 The program links Rust crates from crates.io under permissive licences.
 `cargo tree` lists them; `cargo install cargo-license && cargo license` shows
 the licence of each.
+
+## mimalloc
+
+The memory allocator mimalloc (https://github.com/microsoft/mimalloc) is linked
+through the crate `libmimalloc-sys`. It is distributed under the MIT License,
+whose text is given above:
+
+> Copyright (c) 2018-2025 Microsoft Corporation, Daan Leijen

@@ -9,79 +9,96 @@ use rust_decimal::Decimal;
 /// `"{0,-10:N2}" -f ...`; `Err` carries the message for a malformed string.
 pub fn composite(f: &str, args: &[Value], to_s: &mut dyn FnMut(&Value) -> String) -> Result<String, String> {
     let bad = || "Input string was not in a correct format.".to_string();
-    let c: Vec<char> = f.chars().collect();
+    // Everything that matters here is ASCII, so bytes will do.
+    let c = f.as_bytes();
     let mut out = String::with_capacity(f.len() + 16);
+    let mut culture = None;
     let mut i = 0;
+    let digits = |i: &mut usize| {
+        let st = *i;
+        while c.get(*i).is_some_and(u8::is_ascii_digit) {
+            *i += 1;
+        }
+        f[st..*i].parse::<usize>().map_err(|_| bad())
+    };
+    let spaces = |i: &mut usize| {
+        while c.get(*i) == Some(&b' ') {
+            *i += 1;
+        }
+    };
     while i < c.len() {
         match c[i] {
-            '{' if c.get(i + 1) == Some(&'{') => {
-                out.push('{');
+            b @ (b'{' | b'}') if c.get(i + 1) == Some(&b) => {
+                out.push(b as char);
                 i += 2;
             }
-            '}' if c.get(i + 1) == Some(&'}') => {
-                out.push('}');
-                i += 2;
-            }
-            '{' => {
+            b'{' => {
                 i += 1;
-                let st = i;
-                while i < c.len() && c[i].is_ascii_digit() {
+                let idx = digits(&mut i)?;
+                spaces(&mut i);
+                let (mut width, mut left) = (0, false);
+                if c.get(i) == Some(&b',') {
                     i += 1;
-                }
-                let idx: usize = c[st..i].iter().collect::<String>().parse().map_err(|_| bad())?;
-                while c.get(i) == Some(&' ') {
-                    i += 1;
-                }
-                let mut width = 0i32;
-                if c.get(i) == Some(&',') {
-                    i += 1;
-                    while c.get(i) == Some(&' ') {
-                        i += 1;
+                    spaces(&mut i);
+                    left = c.get(i) == Some(&b'-');
+                    i += left as usize;
+                    width = digits(&mut i)?;
+                    if width >= 1_000_000 {
+                        return Err(bad());
                     }
-                    let st = i;
-                    while i < c.len() && (c[i].is_ascii_digit() || c[i] == '-') {
-                        i += 1;
-                    }
-                    width = c[st..i].iter().collect::<String>().parse().map_err(|_| bad())?;
-                    while c.get(i) == Some(&' ') {
-                        i += 1;
-                    }
+                    spaces(&mut i);
                 }
-                let mut spec = String::new();
-                if c.get(i) == Some(&':') {
-                    i += 1;
-                    while i < c.len() && c[i] != '}' {
-                        spec.push(c[i]);
-                        i += 1;
-                    }
+                let mut spec = "";
+                if c.get(i) == Some(&b':') {
+                    let st = i + 1;
+                    i = c[st..].iter().position(|b| *b == b'}').map_or(c.len(), |n| st + n);
+                    spec = &f[st..i];
                 }
-                if c.get(i) != Some(&'}') {
+                if c.get(i) != Some(&b'}') {
                     return Err(bad());
                 }
                 i += 1;
                 let v = args.get(idx).ok_or("Index (zero based) must be greater than or equal to zero and less than the size of the argument list.")?;
-                let s = match format_value(v, &spec, &current()) {
-                    Some(r) => r?,
-                    None => to_s(v),
-                };
-                let len = s.encode_utf16().count() as i32;
-                let pad = (width.abs() - len).max(0) as usize;
-                if width > 0 {
-                    out.extend(std::iter::repeat_n(' ', pad));
+                let st = out.len();
+                match (v, whole_spec(spec)) {
+                    (Value::Str(s), _) => out.push_str(s),
+                    (Value::Int(n), Some(min)) if *n >= 0 => {
+                        use std::fmt::Write;
+                        let _ = write!(out, "{n:0min$}");
+                    }
+                    _ => match format_value(v, spec, culture.get_or_insert_with(current)) {
+                        Some(r) => out.push_str(&r?),
+                        None => out.push_str(&to_s(v)),
+                    },
                 }
-                out.push_str(&s);
-                if width < 0 {
-                    out.extend(std::iter::repeat_n(' ', pad));
+                if width > 0 {
+                    let pad = width.saturating_sub(crate::text::utf16_len(&out[st..]));
+                    let gap = std::iter::repeat_n(' ', pad);
+                    if left {
+                        out.extend(gap);
+                    } else if pad > 0 {
+                        out.insert_str(st, &gap.collect::<String>());
+                    }
                 }
             }
-            '}' => return Err(bad()),
-            x => {
-                out.push(x);
-                i += 1;
+            b'}' => return Err(bad()),
+            _ => {
+                let n = c[i..].iter().position(|b| matches!(b, b'{' | b'}')).unwrap_or(c.len() - i);
+                out.push_str(&f[i..i + n]);
+                i += n;
             }
         }
     }
     Ok(out)
+}
+
+/// The least number of digits when a format asks for a plain whole number.
+fn whole_spec(s: &str) -> Option<usize> {
+    match s.as_bytes() {
+        [] | [b'd' | b'D'] => Some(0),
+        [b'd' | b'D', n] if n.is_ascii_digit() => Some((n - b'0') as usize),
+        _ => None,
+    }
 }
 
 /// Culture-aware rendering of formattable values; `None` for other types.

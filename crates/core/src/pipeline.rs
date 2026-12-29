@@ -982,7 +982,7 @@ impl Shell {
                         None
                     }
                     ExprKind::IncDec { target, delta, prefix } => {
-                        self.inc_dec(target, *delta, *prefix)?;
+                        self.run_step(target, *delta, *prefix)?;
                         None
                     }
                     _ => Some(self.eval(e)?),

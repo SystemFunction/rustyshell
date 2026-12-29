@@ -280,8 +280,8 @@ impl Builder {
         let from = attrs.last().map_or(p.span.0, |i| self.nodes[*i].span.1);
         let name = self.var_at(&p.name, from, None);
         let default = p.default.as_ref().map(|e| self.expr(e));
-        let ty = p.ty.as_ref().and_then(|t| t.cache.borrow().clone()).unwrap_or(Ty::Object);
-        self.add("ParameterAst", p.span, vec![("Attributes", P::Many(attrs)), ("Name", P::One(Some(name))), ("DefaultValue", P::One(default)), ("StaticType", P::Val(Value::Type(Rc::new(ty))))])
+        let ty = p.ty.as_ref().and_then(|t| t.cache.borrow().clone()).unwrap_or(Rc::new(Ty::Object));
+        self.add("ParameterAst", p.span, vec![("Attributes", P::Many(attrs)), ("Name", P::One(Some(name))), ("DefaultValue", P::One(default)), ("StaticType", P::Val(Value::Type(ty)))])
     }
 
     /// Every constructor starts with a call of the one of its base class.

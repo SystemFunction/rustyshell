@@ -126,12 +126,13 @@ impl Attr {
 pub struct TypeName {
     pub name: Rc<str>,
     pub span: Span,
-    pub cache: RefCell<Option<Ty>>,
+    pub cache: RefCell<Option<Rc<Ty>>>,
 }
 
 pub struct Stmt {
     pub kind: StmtKind,
     pub span: Span,
+    pub plan: crate::flat::Plan,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -325,6 +326,7 @@ pub struct VarRef {
 pub struct Expr {
     pub kind: ExprKind,
     pub span: Span,
+    pub luck: crate::quick::Luck,
 }
 
 pub enum StrPart {

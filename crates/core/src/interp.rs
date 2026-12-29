@@ -3,10 +3,12 @@
 use crate::ast::*;
 use crate::binder::{Common, Pref, Validate};
 use crate::error::{runtime, throw, ErrorRecord, Position};
+use crate::flat::{Each, Exit, Rest, WARM};
 use crate::host::Host;
 use crate::module::Module;
 use crate::ops::{self, Arith};
 use crate::pipeline::{Collect, NullSink, Sink};
+use crate::quick::{self, Content, Limits, Q};
 use crate::script::ScriptBlock;
 use crate::sym::intern;
 use crate::text;
@@ -61,8 +63,12 @@ pub struct VarTable {
 impl VarTable {
     /// The variable in the slot that was used last, if it is still there.
     #[inline(always)]
-    fn at_hint(&self, v: &VarRef) -> Option<&Var> {
+    pub(crate) fn at_hint(&self, v: &VarRef) -> Option<&Var> {
         self.vars.get(v.hint.get() as usize).filter(|x| x.sym == v.sym)
+    }
+    #[inline(always)]
+    pub(crate) fn at_hint_mut(&mut self, v: &VarRef) -> Option<&mut Var> {
+        self.vars.get_mut(v.hint.get() as usize).filter(|x| x.sym == v.sym)
     }
     #[inline]
     pub fn find(&self, sym: u32, hint: &Cell<u32>) -> Option<usize> {
@@ -482,6 +488,9 @@ impl Shell {
             return self.exec_trapped(body, out);
         }
         for s in body {
+            if self.swift(s) {
+                continue;
+            }
             self.step(s)?;
             match self.exec_stmt(s, out) {
                 Ok(()) => {}
@@ -548,7 +557,7 @@ impl Shell {
     /// Reports a statement-terminating error and lets the script go on, or
     /// hands the error to an enclosing handler.
     #[cold]
-    fn statement_failed(&mut self, e: Flow, span: Span) -> R<()> {
+    pub(crate) fn statement_failed(&mut self, e: Flow, span: Span) -> R<()> {
         let Flow::Throw(rec) = e else { return Err(e) };
         self.locate(&rec, span);
         if self.in_try > 0 {
@@ -735,7 +744,10 @@ impl Shell {
             StmtKind::Pipe(p) => self.exec_pipeline(p, out),
             StmtKind::If { clauses, els } => {
                 for (c, b) in clauses {
-                    if self.cond(c)? {
+                    if match self.swift_cond(c) {
+                        Some(b) => b,
+                        None => self.cond(c)?,
+                    } {
                         return self.exec_body_fast(b, out);
                     }
                 }
@@ -749,14 +761,23 @@ impl Shell {
     }
 
     #[inline(never)]
-    fn exec_for(&mut self, (label, init, cond, step, body): (&Option<Rc<str>>, Option<&Stmt>, Option<&Stmt>, Option<&Stmt>, &Body), out: &mut dyn Sink) -> R<()> {
+    fn exec_for(&mut self, s: &Stmt, (label, init, cond, step, body): (&Option<Rc<str>>, Option<&Stmt>, Option<&Stmt>, Option<&Stmt>, &Body), out: &mut dyn Sink) -> R<()> {
         if let Some(i) = init {
             self.exec_stmt(i, &mut NullSink)?;
         }
+        let mut n = 0;
         loop {
+            n += 1;
+            if n == WARM && self.run_plan(s, out)? {
+                return Ok(());
+            }
             self.next_round()?;
             if let Some(c) = cond {
-                if !self.cond(c)? {
+                let go = match self.swift_cond(c) {
+                    Some(b) => b,
+                    None => self.cond(c)?,
+                };
+                if !go {
                     return Ok(());
                 }
             }
@@ -766,26 +787,83 @@ impl Shell {
                 }
             }
             if let Some(s) = step {
-                self.exec_stmt(s, &mut NullSink)?;
+                if !self.swift(s) {
+                    self.exec_stmt(s, &mut NullSink)?;
+                }
             }
         }
     }
 
+    /// Runs the remaining rounds of a loop as a flat list, if there is one.
+    /// `false`: the interpreter goes on with the next round.
+    #[inline(never)]
+    fn run_plan(&mut self, s: &Stmt, out: &mut dyn Sink) -> R<bool> {
+        if self.tracing {
+            return Ok(false);
+        }
+        match s.plan.of_loop(s) {
+            Some(c) => Ok(self.run_flat(c, None, out)? == Exit::Done),
+            None => Ok(false),
+        }
+    }
+
+    /// The rounds of `foreach`.
+    #[inline(never)]
+    fn exec_each(&mut self, s: &Stmt, label: &Option<Rc<str>>, var: &VarRef, rest: Rest, body: &Body, out: &mut dyn Sink) -> R<()> {
+        let mut each = Each { var, rest };
+        let mut n = 0;
+        while let Some(x) = each.rest.next() {
+            self.check_interrupt()?;
+            self.set_var_ref(var, x)?;
+            n += 1;
+            if n >= WARM && !self.tracing {
+                n = WARM;
+                if let Some(c) = s.plan.of_body(label, body) {
+                    if self.run_flat(c, Some(&mut each), out)? != Exit::Watch {
+                        return Ok(());
+                    }
+                    continue;
+                }
+            }
+            if loop_flow(self.exec_body_fast(body, out), label)? {
+                return Ok(());
+            }
+        }
+        Ok(())
+    }
+
     /// `while`, `do ... while` and `do ... until`.
     #[inline(never)]
-    fn exec_while(&mut self, label: &Option<Rc<str>>, cond: &Stmt, body: &Body, test_first: bool, until: bool, out: &mut dyn Sink) -> R<()> {
+    fn exec_while(&mut self, s: &Stmt, label: &Option<Rc<str>>, cond: &Stmt, body: &Body, test_first: bool, until: bool, out: &mut dyn Sink) -> R<()> {
+        let mut n = 0;
         loop {
-            self.next_round()?;
-            if test_first && !self.cond(cond)? {
+            n += 1;
+            if n == WARM && self.run_plan(s, out)? {
                 return Ok(());
+            }
+            self.next_round()?;
+            if test_first {
+                let go = match self.swift_cond(cond) {
+                    Some(b) => b,
+                    None => self.cond(cond)?,
+                };
+                if !go {
+                    return Ok(());
+                }
             }
             if let r @ Err(_) = self.exec_body_fast(body, out) {
                 if loop_flow(r, label)? {
                     return Ok(());
                 }
             }
-            if !test_first && self.cond(cond)? == until {
-                return Ok(());
+            if !test_first {
+                let b = match self.swift_cond(cond) {
+                    Some(b) => b,
+                    None => self.cond(cond)?,
+                };
+                if b == until {
+                    return Ok(());
+                }
             }
         }
     }
@@ -794,7 +872,7 @@ impl Shell {
     fn exec_other(&mut self, s: &Stmt, out: &mut dyn Sink) -> R<()> {
         match &s.kind {
             StmtKind::Pipe(_) | StmtKind::If { .. } => self.exec_stmt(s, out),
-            StmtKind::For { label, init, cond, step, body } => self.exec_for((label, init.as_deref(), cond.as_deref(), step.as_deref(), body), out),
+            StmtKind::For { label, init, cond, step, body } => self.exec_for(s, (label, init.as_deref(), cond.as_deref(), step.as_deref(), body), out),
             StmtKind::ForEach { label, var, expr, body } => {
                 self.step(expr)?;
                 let v = match &expr.kind {
@@ -802,16 +880,8 @@ impl Shell {
                         [PipeElem::Expr(e, r)] if r.is_empty() => match self.eval_or_range(e).inspect_err(|x| self.locate_flow(x, expr.span))? {
                             Ok(v) => v,
                             Err((a, b)) => {
-                                let step = if a <= b { 1 } else { -1 };
-                                let mut i = a;
-                                loop {
-                                    self.check_interrupt()?;
-                                    self.set_var_ref(var, Value::Int(i))?;
-                                    if loop_flow(self.exec_body_fast(body, out), label)? || i == b {
-                                        return Ok(());
-                                    }
-                                    i += step;
-                                }
+                                let rest = if a <= b { Rest::Up(a..=b) } else { Rest::Down((b..=a).rev()) };
+                                return self.exec_each(s, label, var, rest, body, out);
                             }
                         },
                         _ => self.stmt_value(expr).inspect_err(|x| self.locate_flow(x, expr.span))?,
@@ -824,17 +894,10 @@ impl Shell {
                     // nothing else holds them.
                     v => v.to_vec(),
                 };
-                for x in items {
-                    self.check_interrupt()?;
-                    self.set_var_ref(var, x)?;
-                    if loop_flow(self.exec_body_fast(body, out), label)? {
-                        break;
-                    }
-                }
-                Ok(())
+                self.exec_each(s, label, var, Rest::List(items.into_iter()), body, out)
             }
-            StmtKind::While { label, cond, body } => self.exec_while(label, cond, body, true, false, out),
-            StmtKind::DoWhile { label, cond, body, until } => self.exec_while(label, cond, body, false, *until, out),
+            StmtKind::While { label, cond, body } => self.exec_while(s, label, cond, body, true, false, out),
+            StmtKind::DoWhile { label, cond, body, until } => self.exec_while(s, label, cond, body, false, *until, out),
             StmtKind::Chain(v) => {
                 let mut ok = true;
                 for (i, (op, p)) in v.iter().enumerate() {
@@ -947,23 +1010,50 @@ impl Shell {
         }
     }
 
+    /// Runs a statement that only changes numbers at hand, or nothing at all.
+    #[inline(always)]
+    pub(crate) fn swift(&mut self, s: &Stmt) -> bool {
+        if self.tracing || !quick::run(&self.scope.vars, s) {
+            return false;
+        }
+        self.last_ok = true;
+        true
+    }
+
+    /// The outcome of a condition that is at hand.
+    #[inline(always)]
+    fn swift_cond(&self, s: &Stmt) -> Option<bool> {
+        let e = single(s).filter(|e| !self.tracing && e.luck.good())?;
+        let b = quick::quick_bool(&self.scope.vars, e)?;
+        e.luck.hit();
+        Some(b)
+    }
+
     /// Body of a control statement: no trap support needed.
-    #[inline]
+    #[inline(always)]
     fn exec_body_fast(&mut self, body: &Body, out: &mut dyn Sink) -> R<()> {
+        if has_trap(body) {
+            return self.exec_trapped(body, out);
+        }
         for s in body {
-            self.step(s)?;
-            if let Err(e) = self.exec_stmt(s, out) {
-                match e {
-                    Flow::Throw(_) => self.statement_failed(e, s.span)?,
-                    e => return Err(e),
-                }
+            if !self.swift(s) {
+                self.exec_one(s, out)?;
             }
         }
         Ok(())
     }
 
-    #[inline]
-    fn cond(&mut self, s: &Stmt) -> R<bool> {
+    #[inline(never)]
+    pub(crate) fn exec_one(&mut self, s: &Stmt, out: &mut dyn Sink) -> R<()> {
+        self.step(s)?;
+        match self.exec_stmt(s, out) {
+            Err(e @ Flow::Throw(_)) => self.statement_failed(e, s.span),
+            r => r,
+        }
+    }
+
+    #[inline(never)]
+    pub(crate) fn cond(&mut self, s: &Stmt) -> R<bool> {
         let r = self.cond_inner(s);
         if let Err(Flow::Throw(e)) = &r {
             self.locate(e, s.span);
@@ -976,14 +1066,14 @@ impl Shell {
         self.step(s)?;
         if let Some(e) = single(s) {
             self.span = s.span;
-            if let ExprKind::Binary(op @ BinOp::Cmp(..), l, r) = &e.kind {
-                if let (Some(x), Some(y)) = (self.quick_int(l), self.quick_int(r)) {
-                    if let Some(Value::Bool(b)) = int_op(*op, x, y) {
-                        return Ok(b);
-                    }
+            if e.luck.good() {
+                if let Some(b) = quick::quick_bool(&self.scope.vars, e) {
+                    e.luck.hit();
+                    return Ok(b);
                 }
+                e.luck.miss();
             }
-            return Ok(self.eval(e)?.truthy());
+            return Ok(self.eval_rest(e)?.truthy());
         }
         Ok(self.stmt_value(s)?.truthy())
     }
@@ -1019,10 +1109,13 @@ impl Shell {
         Flow::Throw(rec)
     }
 
-    fn exec_try(&mut self, body: &Body, catches: &[Catch], finally: &Option<Body>, out: &mut dyn Sink) -> R<()> {
+    pub(crate) fn exec_try(&mut self, body: &[Stmt], catches: &[Catch], finally: &Option<Body>, out: &mut dyn Sink) -> R<()> {
         self.in_try += 1;
         let mut r = Ok(());
         for s in body {
+            if self.swift(s) {
+                continue;
+            }
             r = self.step(s).and_then(|_| self.exec_stmt(s, out));
             if let Err(Flow::Throw(rec)) = &r {
                 self.locate(rec, s.span);
@@ -1230,6 +1323,7 @@ impl Shell {
                 interfaces: interfaces.clone(),
                 props,
                 methods,
+                checked: false,
                 statics: RefCell::default(),
                 ready: Cell::new(true),
                 broken: RefCell::default(),
@@ -1282,6 +1376,7 @@ impl Shell {
                 return Err(e);
             }
         };
+        let checked = base.as_ref().is_some_and(|b| b.checked) || props.iter().any(|p| !p.validate.is_empty());
         let def = Rc::new(ClassDef {
             name: c.name.clone(),
             base,
@@ -1289,6 +1384,7 @@ impl Shell {
             interfaces,
             props,
             methods,
+            checked,
             statics: RefCell::default(),
             ready: Cell::new(false),
             broken: RefCell::default(),
@@ -1368,10 +1464,15 @@ impl Shell {
     }
 
     pub fn resolve_type_name(&mut self, t: &TypeName) -> R<Ty> {
+        self.shared_type(t).map(|t| (*t).clone())
+    }
+
+    /// The type a name stands for, looked up once where possible.
+    pub fn shared_type(&mut self, t: &TypeName) -> R<Rc<Ty>> {
         if let Some(c) = &*t.cache.borrow() {
             return Ok(c.clone());
         }
-        let ty = self.type_or_throw(&t.name)?;
+        let ty = Rc::new(self.type_or_throw(&t.name)?);
         // User types can be redefined, so only cache built-in ones.
         fn stable(t: &Ty) -> bool {
             match t {
@@ -1594,7 +1695,7 @@ impl Shell {
         })
     }
 
-    pub fn set_var_ref(&mut self, r: &VarRef, v: Value) -> R<()> {
+    pub fn set_var_ref(&mut self, r: &VarRef, mut v: Value) -> R<()> {
         if self.tracing {
             self.debug_event(DebugEvent::Set(&r.name, &v))?;
         }
@@ -1603,9 +1704,10 @@ impl Shell {
                 {
                     let mut t = self.scope.vars.borrow_mut();
                     if let Some(i) = t.find(r.sym, &r.hint) {
-                        if t.vars[i].opts.is_none() {
-                            t.vars[i].value = v;
-                            return Ok(());
+                        let Var { value, opts, .. } = &mut t.vars[i];
+                        match v.change(value, Limits::of(opts), None) {
+                            Ok(()) => return Ok(()),
+                            Err(x) => v = x,
                         }
                     }
                 }
@@ -1675,27 +1777,15 @@ impl Shell {
                 }
                 self.eval_other(e)
             }
-            ExprKind::Binary(op, l, r) => {
-                if let (Some(x), Some(y)) = (self.quick_int(l), self.quick_int(r)) {
-                    if let Some(v) = int_op(*op, x, y) {
-                        return Ok(v);
-                    }
+            ExprKind::Binary(..) | ExprKind::Expand(_) | ExprKind::Comma(_) | ExprKind::Call { is_static: true, .. } | ExprKind::SubExpr(_) | ExprKind::Index { .. } | ExprKind::Member { .. } | ExprKind::Cast(..) | ExprKind::Not(_) | ExprKind::And(..) | ExprKind::Or(..) | ExprKind::Ternary(_) | ExprKind::Unary(..) if e.luck.good() => {
+                if let Some(v) = quick::quick_value(&self.scope.vars, e) {
+                    e.luck.hit();
+                    return Ok(v);
                 }
-                self.eval_binary(*op, l, r)
+                e.luck.miss();
+                self.eval_rest(e)
             }
-            ExprKind::Index { obj, idx, null_cond: false } => {
-                if let (ExprKind::Var(v), Some(i)) = (&obj.kind, self.quick_int(idx)) {
-                    if let Scoped::None = v.scope {
-                        let t = self.scope.vars.borrow();
-                        if let Some(Var { value: Value::Array(a), .. }) = t.at_hint(v) {
-                            if let Some(x) = a.items.borrow().get(i as usize).filter(|_| i >= 0) {
-                                return Ok(x.clone());
-                            }
-                        }
-                    }
-                }
-                self.eval_other(e)
-            }
+            ExprKind::Call { .. } | ExprKind::Expand(_) | ExprKind::Comma(_) => self.eval_rest(e),
             ExprKind::Assign { target, op, value } => self.eval_assign(target, *op, value),
             ExprKind::IncDec { target, delta, prefix } => self.inc_dec(target, *delta, *prefix),
             ExprKind::Paren(s) => match single(s) {
@@ -1706,16 +1796,19 @@ impl Shell {
         }
     }
 
-    /// A whole number that is at hand: a constant or a variable of this scope.
+    /// `eval` after the short way has been tried.
     #[inline(always)]
-    fn quick_int(&self, e: &Expr) -> Option<i32> {
+    fn eval_rest(&mut self, e: &Expr) -> R<Value> {
         match &e.kind {
-            ExprKind::Const(Value::Int(n)) => Some(*n),
-            ExprKind::Var(v) if matches!(v.scope, Scoped::None) => match self.scope.vars.borrow().at_hint(v)?.value {
-                Value::Int(n) => Some(n),
-                _ => None,
-            },
-            _ => None,
+            ExprKind::Binary(op, l, r) => self.eval_binary(*op, l, r),
+            ExprKind::Call { obj, name, args, is_static, null_cond } => self.eval_call(obj, name, args, *is_static, *null_cond),
+            ExprKind::Member { obj, name, is_static, null_cond } => self.eval_prop(obj, name, *is_static, *null_cond),
+            ExprKind::Index { obj, idx, null_cond } => self.eval_index(obj, idx, *null_cond),
+            ExprKind::Cast(t, x) => self.eval_cast(t, x),
+            ExprKind::Expand(parts) => self.eval_expand(parts),
+            ExprKind::Comma(v) => self.eval_list(v),
+            ExprKind::Paren(_) | ExprKind::Assign { .. } | ExprKind::IncDec { .. } => self.eval(e),
+            _ => self.eval_other(e),
         }
     }
 
@@ -1739,64 +1832,10 @@ impl Shell {
                 r => r,
             },
             ExprKind::Binary(op, l, r) => self.eval_binary(*op, l, r),
-            ExprKind::Expand(parts) => {
-                let mut s = String::new();
-                for p in parts {
-                    match p {
-                        StrPart::Lit(l) => s.push_str(l),
-                        StrPart::Expr(e) => {
-                            let v = self.eval(e)?;
-                            match &v {
-                                Value::Str(x) => s.push_str(x),
-                                Value::Int(i) => {
-                                    use std::fmt::Write;
-                                    let _ = write!(s, "{i}");
-                                }
-                                v => s.push_str(&*self.to_str(v)?),
-                            }
-                        }
-                    }
-                }
-                Ok(Value::string(s))
-            }
-            ExprKind::Member { obj, name, is_static, null_cond } => {
-                if *is_static {
-                    let n = self.member_name(name)?;
-                    return self.static_member(obj, &n);
-                }
-                let o = self.eval(obj)?;
-                if *null_cond && o.is_null() {
-                    return Ok(Value::Null);
-                }
-                match &**name {
-                    MemberName::Const(n) => self.get_member(&o, n),
-                    MemberName::Dynamic(d) => {
-                        let n = self.eval(d)?;
-                        if let Value::Block(b) = &n {
-                            return self.call_block_with(b, Some(o), &[]);
-                        }
-                        let n = self.to_str(&n)?;
-                        self.get_member(&o, &n)
-                    }
-                }
-            }
+            ExprKind::Expand(parts) => self.eval_expand(parts),
+            ExprKind::Member { obj, name, is_static, null_cond } => self.eval_prop(obj, name, *is_static, *null_cond),
             ExprKind::Call { obj, name, args, is_static, null_cond } => self.eval_call(obj, name, args, *is_static, *null_cond),
-            ExprKind::Index { obj, idx, null_cond } => {
-                let o = self.eval(obj)?;
-                if *null_cond && o.is_null() {
-                    return Ok(Value::Null);
-                }
-                let i = self.eval(idx)?;
-                if let (Value::Array(a), Value::Int(i)) = (&o, &i) {
-                    let v = a.items.borrow();
-                    let n = v.len() as i64;
-                    let k = if *i < 0 { n + *i as i64 } else { *i as i64 };
-                    if k >= 0 && k < n {
-                        return Ok(v[k as usize].clone());
-                    }
-                }
-                self.index(&o, &i)
-            }
+            ExprKind::Index { obj, idx, null_cond } => self.eval_index(obj, idx, *null_cond),
             ExprKind::And(l, r) => {
                 if !self.eval(l)?.truthy() {
                     return Ok(Value::Bool(false));
@@ -1818,13 +1857,7 @@ impl Shell {
                 self.span = span;
                 Ok(v)
             }
-            ExprKind::SubExpr(b) => {
-                let mut c = Collect::default();
-                let span = self.span;
-                self.exec_body(b, &mut c, false)?;
-                self.span = span;
-                Ok(Value::from_output(c.0))
-            }
+            ExprKind::SubExpr(b) => self.eval_sub(b),
             ExprKind::ArrayExpr(b) => {
                 // `@(1,2)` keeps the literal without a trip through a pipeline.
                 if let [Stmt { kind: StmtKind::Pipe(p), .. }] = b.as_slice() {
@@ -1844,13 +1877,7 @@ impl Shell {
                 self.span = span;
                 Ok(Value::array(c.0))
             }
-            ExprKind::Comma(v) => {
-                let mut o = Vec::with_capacity(v.len());
-                for e in v {
-                    o.push(self.eval(e)?);
-                }
-                Ok(Value::array(o))
-            }
+            ExprKind::Comma(v) => self.eval_list(v),
             ExprKind::Hash(kv) => Ok(Value::hash(self.eval_hash(kv, HashKind::Hashtable)?)),
             ExprKind::Block(b) => {
                 let mut sb = ScriptBlock { ast: b.clone(), bound: RefCell::new(None), module: RefCell::new(None), free: std::cell::Cell::new(false), filter: false, this: RefCell::new(None), delegate: None };
@@ -1862,28 +1889,9 @@ impl Shell {
                 }
                 Ok(Value::Block(Rc::new(sb)))
             }
-            ExprKind::Cast(t, x) => {
-                // `[ordered]@{}` and `[pscustomobject]@{}` keep literal order.
-                if let ExprKind::Hash(kv) = &x.kind {
-                    let n = t.name.to_ascii_lowercase();
-                    if n == "ordered" {
-                        return Ok(Value::hash(self.eval_hash(kv, HashKind::Ordered)?));
-                    }
-                }
-                let v = self.eval(x)?;
-                let ty = self.resolve_type_name(t)?;
-                if let Ty::Named(n) = &ty {
-                    if &**n == "System.Management.Automation.PSReference" {
-                        return self.make_ref(x, v);
-                    }
-                }
-                if let Value::Empty = v {
-                    return self.convert(&Value::Null, &ty);
-                }
-                self.convert(&v, &ty)
-            }
+            ExprKind::Cast(t, x) => self.eval_cast(t, x),
             ExprKind::Attributed(_, x) => self.eval(x),
-            ExprKind::Type(t) => Ok(Value::Type(Rc::new(self.resolve_type_name(t)?))),
+            ExprKind::Type(t) => self.shared_type(t).map(Value::Type),
             ExprKind::Ternary(t) => {
                 let c = self.eval(&t.0)?.truthy();
                 self.eval(if c { &t.1 } else { &t.2 })
@@ -1902,6 +1910,109 @@ impl Shell {
             }
             ExprKind::Splat(_) => runtime("The splatting operator '@' cannot be used to reference variables in an expression.", "SplattingNotPermitted"),
         }
+    }
+
+    #[inline(never)]
+    fn eval_expand(&mut self, parts: &[StrPart]) -> R<Value> {
+        let mut s = String::new();
+        for p in parts {
+            match p {
+                StrPart::Lit(l) => s.push_str(l),
+                StrPart::Expr(e) => {
+                    let v = self.eval(e)?;
+                    match &v {
+                        Value::Str(x) => s.push_str(x),
+                        Value::Int(i) => {
+                            use std::fmt::Write;
+                            let _ = write!(s, "{i}");
+                        }
+                        v => s.push_str(&*self.to_str(v)?),
+                    }
+                }
+            }
+        }
+        Ok(Value::string(s))
+    }
+
+    #[inline(never)]
+    fn eval_prop(&mut self, obj: &Expr, name: &MemberName, is_static: bool, null_cond: bool) -> R<Value> {
+        if is_static {
+            let n = self.member_name(name)?;
+            return self.static_member(obj, &n);
+        }
+        let o = self.eval(obj)?;
+        if null_cond && o.is_null() {
+            return Ok(Value::Null);
+        }
+        match name {
+            MemberName::Const(n) => self.get_member(&o, n),
+            MemberName::Dynamic(d) => {
+                let n = self.eval(d)?;
+                if let Value::Block(b) = &n {
+                    return self.call_block_with(b, Some(o), &[]);
+                }
+                let n = self.to_str(&n)?;
+                self.get_member(&o, &n)
+            }
+        }
+    }
+
+    #[inline(never)]
+    fn eval_index(&mut self, obj: &Expr, idx: &Expr, null_cond: bool) -> R<Value> {
+        let o = self.eval(obj)?;
+        if null_cond && o.is_null() {
+            return Ok(Value::Null);
+        }
+        let i = self.eval(idx)?;
+        if let (Value::Array(a), Value::Int(i)) = (&o, &i) {
+            let v = a.items.borrow();
+            let n = v.len() as i64;
+            let k = if *i < 0 { n + *i as i64 } else { *i as i64 };
+            if k >= 0 && k < n {
+                return Ok(v[k as usize].clone());
+            }
+        }
+        self.index(&o, &i)
+    }
+
+    #[inline(never)]
+    fn eval_sub(&mut self, b: &Body) -> R<Value> {
+        let mut c = Collect::default();
+        let span = self.span;
+        self.exec_body(b, &mut c, false)?;
+        self.span = span;
+        Ok(Value::from_output(c.0))
+    }
+
+    #[inline(never)]
+    fn eval_list(&mut self, v: &[Expr]) -> R<Value> {
+        let mut o = Vec::with_capacity(v.len());
+        for e in v {
+            o.push(self.eval(e)?);
+        }
+        Ok(Value::array(o))
+    }
+
+    #[inline(never)]
+    fn eval_cast(&mut self, t: &TypeName, x: &Expr) -> R<Value> {
+        // `[ordered]@{}` and `[pscustomobject]@{}` keep literal order.
+        if let ExprKind::Hash(kv) = &x.kind {
+            let n = t.name.to_ascii_lowercase();
+            if n == "ordered" {
+                return Ok(Value::hash(self.eval_hash(kv, HashKind::Ordered)?));
+            }
+        }
+        let v = self.eval(x)?;
+        let ty = self.resolve_type_name(t)?;
+        if let Ty::Named(n) = &ty {
+            if &**n == "System.Management.Automation.PSReference" {
+                return self.make_ref(x, v);
+            }
+        }
+        if let Value::Empty = v {
+            return self.convert(&Value::Null, &ty);
+        }
+        self.convert(&v, &ty)
     }
 
     /// Left side of `??`: unset variables are fine even in strict mode.
@@ -1964,6 +2075,7 @@ impl Shell {
         }
     }
 
+    #[inline(never)]
     fn eval_call(&mut self, obj: &Expr, name: &MemberName, args: &[Expr], is_static: bool, null_cond: bool) -> R<Value> {
         if is_static {
             let n = self.member_name(name)?;
@@ -1974,32 +2086,9 @@ impl Shell {
             }
             return self.static_call(&t, &n, &a);
         }
-        // `([Base]$this).Method()` calls the base implementation.
-        if let ExprKind::Paren(s) = &obj.kind {
-            if let StmtKind::Pipe(p) = &s.kind {
-                if let [PipeElem::Expr(Expr { kind: ExprKind::Cast(t, x), .. }, _)] = p.elems.as_slice() {
-                    let ty = self.resolve_type(&t.name);
-                    if let (Some(Ty::Object), true, MemberName::Const(n)) = (&ty, args.is_empty(), name) {
-                        if n.eq_ignore_ascii_case("ToString") {
-                            // The base implementation gives the type name.
-                            let o = self.eval(x)?;
-                            return match &o {
-                                Value::Obj(c) if c.class.is_some() => Ok(Value::string(o.ty().full_name())),
-                                Value::Str(_) => Ok(Value::str("System.String")),
-                                o => self.call_member(o, n, &[]),
-                            };
-                        }
-                    }
-                    if let Some(Ty::Class(c)) = ty {
-                        let o = self.eval(x)?;
-                        let n = self.member_name(name)?;
-                        let mut a = Vec::with_capacity(args.len());
-                        for x in args {
-                            a.push(self.eval_arg(x)?);
-                        }
-                        return self.call_from_class(&o, &c, &n, &a);
-                    }
-                }
+        if let ExprKind::Paren(_) = obj.kind {
+            if let Some(r) = self.base_call(obj, name, args) {
+                return r;
             }
         }
         let o = self.eval(obj)?;
@@ -2017,6 +2106,34 @@ impl Shell {
                 self.call_member(&o, &n, &a)
             }
         }
+    }
+
+    /// `([Base]$this).Method()` calls the base implementation.
+    #[inline(never)]
+    fn base_call(&mut self, obj: &Expr, name: &MemberName, args: &[Expr]) -> Option<R<Value>> {
+        let ExprKind::Paren(s) = &obj.kind else { return None };
+        let ExprKind::Cast(t, x) = &single(s)?.kind else { return None };
+        let ty = self.resolve_type(&t.name);
+        if let (Some(Ty::Object), true, MemberName::Const(n)) = (&ty, args.is_empty(), name) {
+            if n.eq_ignore_ascii_case("ToString") {
+                // The base implementation gives the type name.
+                return Some(self.eval(x).and_then(|o| match &o {
+                    Value::Obj(c) if c.class.is_some() => Ok(Value::string(o.ty().full_name())),
+                    Value::Str(_) => Ok(Value::str("System.String")),
+                    o => self.call_member(o, n, &[]),
+                }));
+            }
+        }
+        let Some(Ty::Class(c)) = ty else { return None };
+        Some((|| {
+            let o = self.eval(x)?;
+            let n = self.member_name(name)?;
+            let mut a = Vec::with_capacity(args.len());
+            for x in args {
+                a.push(self.eval_arg(x)?);
+            }
+            self.call_from_class(&o, &c, &n, &a)
+        })())
     }
 
     #[inline]
@@ -2076,8 +2193,8 @@ impl Shell {
 
     pub fn binary(&mut self, op: BinOp, a: Value, b: Value) -> R<Value> {
         if let (Value::Int(x), Value::Int(y)) = (&a, &b) {
-            if let Some(v) = int_op(op, *x, *y) {
-                return Ok(v);
+            if let Some(q) = quick::ints(op, *x, *y) {
+                return Ok(q.value());
             }
         }
         match op {
@@ -2104,7 +2221,7 @@ impl Shell {
                 if let Some(e) = fail {
                     return Err(e);
                 }
-                r.map(Value::string).or_else(|m| throw("System.Management.Automation.RuntimeException", format!("Error formatting a string: {m}"), "FormatError", "InvalidOperation", a))
+                r.map(Value::string).or_else(|m| throw("System.Management.Automation.RuntimeException", format!("Error formatting a string: {m}."), "FormatError", "InvalidOperation", a))
             }
             BinOp::Join => {
                 let sep = self.to_str(&b)?;
@@ -2207,6 +2324,11 @@ impl Shell {
     }
 
     fn range(&mut self, a: &Value, b: &Value) -> R<Value> {
+        if let (Value::Int(x), Value::Int(y)) = (a, b) {
+            if x <= y && (*y as i64 - *x as i64) < 1 << 20 {
+                return Ok(Value::array((*x..=*y).map(Value::Int).collect()));
+            }
+        }
         // 'a'..'e'
         let ch = |v: &Value| match v {
             Value::Char(c) => Some(*c),
@@ -2304,6 +2426,7 @@ impl Shell {
         Ok(match k {
             Eq => ops::equals(a, b, cs),
             Ne => !ops::equals(a, b, cs),
+            Lt | Le | Gt | Ge if ops::unordered(a, b) => false,
             Lt => ops::compare(a, b, cs)?.is_lt(),
             Le => ops::compare(a, b, cs)?.is_le(),
             Gt => ops::compare(a, b, cs)?.is_gt(),
@@ -2480,42 +2603,45 @@ impl Shell {
 
     /// An assignment whose value nobody reads.
     pub fn run_assign(&mut self, target: &Expr, op: AssignOp, value: &Stmt) -> R<()> {
-        if let (AssignOp::Set, ExprKind::Index { obj, idx, .. }, false) = (op, &target.kind, self.tracing) {
-            let span = self.span;
-            let v = self.stmt_value(value)?;
-            self.span = span;
-            if let (ExprKind::Var(a), Some(k)) = (&obj.kind, self.quick_int(idx)) {
-                if let Scoped::None = a.scope {
-                    let t = self.scope.vars.borrow();
-                    if let Some(Var { value: Value::Array(a), .. }) = t.at_hint(a) {
-                        if let (true, Some(x)) = (fits(&a.elem, &v), a.items.borrow_mut().get_mut(k as usize).filter(|_| k >= 0)) {
-                            *x = v;
-                            return Ok(());
-                        }
-                    }
-                }
-            }
-            return self.assign_to(target, v);
-        }
-        let ExprKind::Var(r) = &target.kind else { return self.eval_assign(target, op, value).map(|_| ()) };
-        if matches!(op, AssignOp::Coalesce) || !matches!(r.scope, Scoped::None) || self.tracing {
+        if self.tracing || op == AssignOp::Coalesce {
             return self.eval_assign(target, op, value).map(|_| ());
         }
+        let b = match op {
+            AssignOp::Op(b) => Some(b),
+            _ => None,
+        };
         let span = self.span;
         let v = self.stmt_value(value)?;
         self.span = span;
-        let AssignOp::Op(b) = op else { return self.set_var_ref(r, v) };
-        if let (Value::Int(y), Ok(mut t)) = (&v, self.scope.vars.try_borrow_mut()) {
-            if let Some(i) = t.find(r.sym, &r.hint) {
-                if let Var { value: Value::Int(x), opts: None, .. } = &mut t.vars[i] {
-                    if let Some(n @ Value::Int(_)) = int_op(b, *x, *y) {
-                        t.vars[i].value = n;
-                        return Ok(());
-                    }
-                }
+        // An empty result turns into `$null` in elements and properties.
+        if matches!(v, Value::Empty) && !matches!(target.kind, ExprKind::Var(_)) {
+            return self.finish_assign(target, b, v);
+        }
+        match quick::change_place(&self.scope.vars, target, b, v) {
+            Ok(()) => Ok(()),
+            Err(v) => self.finish_assign(target, b, v),
+        }
+    }
+
+    #[inline(never)]
+    fn finish_assign(&mut self, target: &Expr, op: Option<BinOp>, v: Value) -> R<()> {
+        match (op, &target.kind) {
+            (None, _) => self.assign_to(target, v),
+            (Some(b), ExprKind::Var(r)) => self.compound_var(r, b, v).map(|_| ()),
+            (Some(b), _) => {
+                let cur = self.eval(target)?;
+                let v = self.binary(b, cur, v)?;
+                self.assign_to(target, v)
             }
         }
-        self.compound_var(r, b, v).map(|_| ())
+    }
+
+    /// `++` and `--` whose value nobody reads.
+    pub fn run_step(&mut self, target: &Expr, delta: i32, prefix: bool) -> R<()> {
+        if !self.tracing && quick::change_place(&self.scope.vars, target, Some(BinOp::Add), Q::Int(delta)).is_ok() {
+            return Ok(());
+        }
+        self.inc_dec(target, delta, prefix).map(|_| ())
     }
 
     fn eval_assign(&mut self, target: &Expr, op: AssignOp, value: &Stmt) -> R<Value> {
@@ -2910,34 +3036,15 @@ fn fits(elem: &Ty, v: &Value) -> bool {
     }
 }
 
-/// Operators on two whole numbers whose result is one, too, or a truth value.
-#[inline(always)]
-fn int_op(op: BinOp, x: i32, y: i32) -> Option<Value> {
-    use CmpKind::*;
-    match op {
-        BinOp::Add => x.checked_add(y).map(Value::Int),
-        BinOp::Sub => x.checked_sub(y).map(Value::Int),
-        BinOp::Mul => x.checked_mul(y).map(Value::Int),
-        BinOp::Rem if y > 0 => Some(Value::Int(x % y)),
-        BinOp::Cmp(k, _) => Some(Value::Bool(match k {
-            Eq => x == y,
-            Ne => x != y,
-            Lt => x < y,
-            Le => x <= y,
-            Gt => x > y,
-            Ge => x >= y,
-            _ => return None,
-        })),
-        BinOp::BAnd => Some(Value::Int(x & y)),
-        BinOp::BOr => Some(Value::Int(x | y)),
-        BinOp::BXor => Some(Value::Int(x ^ y)),
-        _ => None,
-    }
+/// Whether a block handles its errors with `trap`.
+#[inline]
+pub(crate) fn has_trap(b: &Body) -> bool {
+    b.iter().any(|s| matches!(s.kind, StmtKind::Trap { .. }))
 }
 
 /// Resolves `break`/`continue` for a loop. `Ok(true)` leaves the loop.
 #[inline]
-fn loop_flow(r: R<()>, label: &Option<Rc<str>>) -> R<bool> {
+pub(crate) fn loop_flow(r: R<()>, label: &Option<Rc<str>>) -> R<bool> {
     let mine = |l: &Option<Rc<str>>| match (l, label) {
         (None, _) => true,
         (Some(a), Some(b)) => a.eq_ignore_ascii_case(b),

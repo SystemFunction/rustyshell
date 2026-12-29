@@ -303,10 +303,10 @@ impl Parser {
     }
     /// Stands for an expression that is missing.
     fn hole(&self, from: usize, to: usize, parts: Vec<Part>) -> Expr {
-        Expr { kind: ExprKind::Error(parts), span: (from as u32, to as u32) }
+        Expr { kind: ExprKind::Error(parts), span: (from as u32, to as u32), luck: Default::default() }
     }
     fn broken(&self, st: usize, end: usize, e: ErrorAst) -> Stmt {
-        Stmt { kind: StmtKind::Error(Box::new(e)), span: (st as u32, end.max(st) as u32) }
+        Stmt { kind: StmtKind::Error(Box::new(e)), span: (st as u32, end.max(st) as u32), plan: Default::default() }
     }
     /// Whether an operand can start here.
     fn operand_ahead(&self) -> bool {
@@ -1142,7 +1142,7 @@ impl Parser {
                 if closed {
                     at = self.pos;
                     if let Some(body) = self.loop_body()? {
-                        return Ok(Stmt { kind: StmtKind::For { label, init, cond, step, body }, span: self.span(st) });
+                        return Ok(Stmt { kind: StmtKind::For { label, init, cond, step, body }, span: self.span(st), plan: Default::default() });
                     }
                     self.miss(at, "MissingLoopStatement", "Missing statement body in for loop.");
                 } else {
@@ -1257,7 +1257,7 @@ impl Parser {
                     let lst = self.pos;
                     let l: String = self.rest().chars().take_while(|c| is_ident(*c)).collect();
                     self.pos += l.len();
-                    Some(Expr { kind: ExprKind::Const(Value::str(l)), span: self.span(lst) })
+                    Some(Expr { kind: ExprKind::Const(Value::str(l)), span: self.span(lst), luck: Default::default() })
                 } else {
                     Some(self.expr()?)
                 };
@@ -1286,7 +1286,7 @@ impl Parser {
         if leaves {
             self.wrong(span, "ControlLeavingFinally", "Flow of control cannot leave a Finally block.");
         }
-        Ok(Stmt { kind, span })
+        Ok(Stmt { kind, span, plan: Default::default() })
     }
 
     fn foreach(&mut self, st: usize, label: Option<Rc<str>>) -> P<Stmt> {
@@ -1355,14 +1355,14 @@ impl Parser {
                 } else {
                     at = self.pos;
                     if let Some(body) = self.loop_body()? {
-                        return Ok(Stmt { kind: StmtKind::ForEach { label, var, expr: Box::new(e), body }, span: self.span(st) });
+                        return Ok(Stmt { kind: StmtKind::ForEach { label, var, expr: Box::new(e), body }, span: self.span(st), plan: Default::default() });
                     }
                     self.miss(at, "MissingForeachStatement", format!("Missing statement body in foreach loop.{FORM}"));
                 }
                 expr = Some(e);
             }
         }
-        let mut conditions = vec![Part::Expr(Expr { kind: ExprKind::Var(var), span: vspan })];
+        let mut conditions = vec![Part::Expr(Expr { kind: ExprKind::Var(var), span: vspan, luck: Default::default() })];
         conditions.extend(expr.map(Part::Stmt));
         Ok(self.broken(st, at, ErrorAst { kind: "Foreach", flags, conditions, ..Default::default() }))
     }
@@ -1413,7 +1413,7 @@ impl Parser {
             }
         }
         match self.braced()? {
-            Some(body) => Ok(Stmt { kind: StmtKind::Data { name, allowed, body }, span: self.span(st) }),
+            Some(body) => Ok(Stmt { kind: StmtKind::Data { name, allowed, body }, span: self.span(st), plan: Default::default() }),
             None => {
                 self.miss(at, "MissingStatementBlockForDataSection", "The Data section is missing its statement block.");
                 let nested = allowed.into_iter().map(Part::Expr).collect();
@@ -1484,9 +1484,9 @@ impl Parser {
             self.ws();
             let v = self.bareword_expr()?;
             let pair = vec![value, v];
-            Ok(Stmt { kind: StmtKind::Using { kind: format!("{k}-alias").into(), value: Expr { kind: ExprKind::Comma(pair), span: self.span(st) } }, span: self.span(st) })
+            Ok(Stmt { kind: StmtKind::Using { kind: format!("{k}-alias").into(), value: Expr { kind: ExprKind::Comma(pair), span: self.span(st), luck: Default::default() } }, span: self.span(st), plan: Default::default() })
         } else {
-            Ok(Stmt { kind: StmtKind::Using { kind: k.into(), value }, span: self.span(st) })
+            Ok(Stmt { kind: StmtKind::Using { kind: k.into(), value }, span: self.span(st), plan: Default::default() })
         }
     }
 
@@ -1644,7 +1644,7 @@ impl Parser {
         }
         if !bad {
             s.file = flags.into_iter().find_map(|f| f.2);
-            return Ok(Stmt { kind: StmtKind::Switch(Box::new(s)), span: (st as u32, at as u32) });
+            return Ok(Stmt { kind: StmtKind::Switch(Box::new(s)), span: (st as u32, at as u32), plan: Default::default() });
         }
         let mut bodies = Vec::new();
         for (e, b) in s.clauses {
@@ -1712,7 +1712,7 @@ impl Parser {
         let name: Rc<str> = name.into();
         let span = self.span(start);
         let _ = body.owner.set(Box::new(Owner { name: name.clone(), scope: scope.clone(), filter, span }));
-        Ok(Stmt { kind: StmtKind::Function(Rc::new(FunctionAst { name, scope, filter, body, help })), span })
+        Ok(Stmt { kind: StmtKind::Function(Rc::new(FunctionAst { name, scope, filter, body, help })), span, plan: Default::default() })
     }
 
     /// `{ ... }` as a script block.
@@ -1793,7 +1793,7 @@ impl Parser {
                 break;
             }
         }
-        Ok(Stmt { kind: StmtKind::Class(Rc::new(c)), span: (start as u32, self.end() as u32) })
+        Ok(Stmt { kind: StmtKind::Class(Rc::new(c)), span: (start as u32, self.end() as u32), plan: Default::default() })
     }
 
     /// One member of a class; `false` if there is nothing like one here.
@@ -2042,7 +2042,7 @@ impl Parser {
             members.push((n, v));
             spans.push((nst as u32, at as u32));
         }
-        Ok(Stmt { kind: StmtKind::Enum(Rc::new(EnumAst { name, flags, underlying, members, spans })), span: (start as u32, self.end() as u32) })
+        Ok(Stmt { kind: StmtKind::Enum(Rc::new(EnumAst { name, flags, underlying, members, spans })), span: (start as u32, self.end() as u32), plan: Default::default() })
     }
 
     // ---- pipelines and commands --------------------------------------------
@@ -2082,7 +2082,7 @@ impl Parser {
                     self.wrong((o as u32, next.1), EMPTY.0, EMPTY.1);
                 }
                 chain.extend(first.take().map(|f| (ChainOp::And, f)));
-                let nested = chain.into_iter().map(|(_, p)| { let span = pipeline_span(&p); Part::Stmt(Stmt { kind: StmtKind::Pipe(p), span }) }).collect();
+                let nested = chain.into_iter().map(|(_, p)| { let span = pipeline_span(&p); Part::Stmt(Stmt { kind: StmtKind::Pipe(p), span, plan: Default::default() }) }).collect();
                 return Ok(self.broken(st, at, ErrorAst { nested, ..Default::default() }));
             }
             if let Some(f) = first.take() {
@@ -2094,13 +2094,13 @@ impl Parser {
             Some(f) => StmtKind::Pipe(f),
             None => StmtKind::Chain(chain),
         };
-        let mut s = Stmt { kind, span: self.trimmed_span(st) };
+        let mut s = Stmt { kind, span: self.trimmed_span(st), plan: Default::default() };
         self.ws();
         if self.peek() == Some('&') && self.at(1) != Some('&') {
             let o = self.pos;
             self.pos += 1;
             self.tok(o, Tok::Operator);
-            s = Stmt { span: s.span, kind: StmtKind::Background(Box::new(s)) };
+            s = Stmt { span: s.span, kind: StmtKind::Background(Box::new(s)), plan: Default::default() };
         }
         Ok(s)
     }
@@ -2292,7 +2292,7 @@ impl Parser {
             self.wrong(bad, "InvalidLeftHandSide", "The assignment expression is not valid. The input to an assignment operator must be an object that is able to accept assignments, such as a variable or a property.");
         }
         let span = (target.span.0, value.span.1.max(at as u32));
-        Ok(Expr { kind: ExprKind::Assign { target: Box::new(target), op, value: Box::new(value) }, span })
+        Ok(Expr { kind: ExprKind::Assign { target: Box::new(target), op, value: Box::new(value) }, span, luck: Default::default() })
     }
 
     fn redirection(&mut self) -> P<Option<Redir>> {
@@ -2508,7 +2508,7 @@ impl Parser {
         if list.len() == 1 {
             return Ok((list.pop().unwrap(), raw));
         }
-        Ok((Expr { kind: ExprKind::Comma(list), span: self.span(st) }, None))
+        Ok((Expr { kind: ExprKind::Comma(list), span: self.span(st), luck: Default::default() }, None))
     }
 
     fn single_arg(&mut self) -> P<(Expr, Option<Rc<str>>)> {
@@ -2541,7 +2541,7 @@ impl Parser {
                 self.pos += word.len();
                 if self.word_end() {
                     self.tok(st, Tok::Number);
-                    return Ok((Expr { kind: ExprKind::Const(v), span: self.span(st) }, Some(word.into())));
+                    return Ok((Expr { kind: ExprKind::Const(v), span: self.span(st), luck: Default::default() }, Some(word.into())));
                 }
                 self.pos = st;
             }
@@ -2627,7 +2627,7 @@ impl Parser {
             flush(&mut parts, &mut lit);
             ExprKind::Expand(parts)
         };
-        Ok(Expr { kind, span: self.span(st) })
+        Ok(Expr { kind, span: self.span(st), luck: Default::default() })
     }
 
     // ---- strings -----------------------------------------------------------
@@ -2731,7 +2731,7 @@ impl Parser {
             }
         }
         self.tok(st, Tok::Str);
-        Ok(Expr { kind: ExprKind::Const(Value::string(s)), span: self.span(st) })
+        Ok(Expr { kind: ExprKind::Const(Value::string(s)), span: self.span(st), luck: Default::default() })
     }
 
     fn dquoted(&mut self) -> P<Expr> {
@@ -2765,7 +2765,7 @@ impl Parser {
             flush(&mut parts, &mut lit);
             ExprKind::Expand(parts)
         };
-        Ok(Expr { kind, span: self.span(st) })
+        Ok(Expr { kind, span: self.span(st), luck: Default::default() })
     }
 
     fn string_char(&mut self, c: char, parts: &mut Vec<StrPart>, lit: &mut String, seg: &mut usize) -> P<()> {
@@ -2822,7 +2822,7 @@ impl Parser {
                     let span = self.span(st);
                     self.note(ParseError { msg: "$(subexpression) is missing the closing ')'.".into(), id: "IncompleteDollarSubexpressionReference", span, incomplete: true });
                 }
-                Ok(Some(Expr { kind: ExprKind::SubExpr(b), span: self.span(st) }))
+                Ok(Some(Expr { kind: ExprKind::SubExpr(b), span: self.span(st), luck: Default::default() }))
             }
             Some('{') => Ok(Some(self.var_expr()?)),
             Some(c) if is_ident(c) || c == '?' || c == '$' || c == '^' => Ok(Some(self.var_expr()?)),
@@ -2879,7 +2879,7 @@ impl Parser {
         let v = Value::str(&text[body..content_end]);
         self.pos = end + text[end..].chars().next().unwrap().len_utf8() + 1;
         self.tok(st, Tok::Str);
-        Ok(Expr { kind: ExprKind::Const(v), span: self.span(st) })
+        Ok(Expr { kind: ExprKind::Const(v), span: self.span(st), luck: Default::default() })
     }
 
     /// A here-string without its last line. Blanks in front of the footer are
@@ -2893,12 +2893,12 @@ impl Parser {
                 let n = l.len() - t.len();
                 self.pos = at + n + 2;
                 self.wrong((at as u32, (at + n + 1) as u32), "WhitespaceBeforeHereStringFooter", "White space is not allowed before the string terminator.");
-                return Ok(Expr { kind: ExprKind::Const(Value::str("")), span: self.span(st) });
+                return Ok(Expr { kind: ExprKind::Const(Value::str("")), span: self.span(st), luck: Default::default() });
             }
             at += l.len();
         }
         self.unclosed((st, self.pos), "TerminatorExpectedAtEndOfString", &format!("The string is missing the terminator: {q}@."));
-        Ok(Expr { kind: ExprKind::Const(Value::str("")), span: self.span(st) })
+        Ok(Expr { kind: ExprKind::Const(Value::str("")), span: self.span(st), luck: Default::default() })
     }
 
     /// The text of `@"`: subexpressions may hold here-strings of their own, so
@@ -2928,7 +2928,7 @@ impl Parser {
             flush(&mut parts, &mut lit);
             ExprKind::Expand(parts)
         };
-        Ok(Expr { kind, span: self.span(st) })
+        Ok(Expr { kind, span: self.span(st), luck: Default::default() })
     }
 
     // ---- expressions -------------------------------------------------------
@@ -2995,7 +2995,7 @@ impl Parser {
 
     fn bin(&self, op: BinOp, l: Expr, r: Expr) -> Expr {
         let span = (l.span.0, r.span.1);
-        Expr { kind: ExprKind::Binary(op, Box::new(l), Box::new(r)), span }
+        Expr { kind: ExprKind::Binary(op, Box::new(l), Box::new(r)), span, luck: Default::default() }
     }
 
     fn ternary(&mut self) -> P<Expr> {
@@ -3023,7 +3023,7 @@ impl Parser {
             self.nl();
             let b = self.operand(at, Self::ternary)?;
             let span = (c.span.0, b.span.1);
-            return Ok(Expr { kind: ExprKind::Ternary(Box::new((c, a, b))), span });
+            return Ok(Expr { kind: ExprKind::Ternary(Box::new((c, a, b))), span, luck: Default::default() });
         }
         self.pos = save;
         Ok(c)
@@ -3042,7 +3042,7 @@ impl Parser {
                 self.nl();
                 let r = self.operand(at, Self::logical)?;
                 let span = (l.span.0, r.span.1);
-                l = Expr { kind: ExprKind::Coalesce(Box::new(l), Box::new(r)), span };
+                l = Expr { kind: ExprKind::Coalesce(Box::new(l), Box::new(r)), span, luck: Default::default() };
             } else {
                 self.pos = save;
                 return Ok(l);
@@ -3086,8 +3086,8 @@ impl Parser {
             let r = self.operand(self.end(), Self::bitwise)?;
             let span = (l.span.0, r.span.1);
             l = match op {
-                BinOp::Is => Expr { kind: ExprKind::And(Box::new(l), Box::new(r)), span },
-                BinOp::IsNot => Expr { kind: ExprKind::Or(Box::new(l), Box::new(r)), span },
+                BinOp::Is => Expr { kind: ExprKind::And(Box::new(l), Box::new(r)), span, luck: Default::default() },
+                BinOp::IsNot => Expr { kind: ExprKind::Or(Box::new(l), Box::new(r)), span, luck: Default::default() },
                 op => self.bin(op, l, r),
             };
         }
@@ -3217,7 +3217,7 @@ impl Parser {
             return Ok(v.pop().unwrap());
         }
         let span = (v[0].span.0, v.last().unwrap().span.1);
-        Ok(Expr { kind: ExprKind::Comma(v), span })
+        Ok(Expr { kind: ExprKind::Comma(v), span, luck: Default::default() })
     }
 
     /// The operand of the unary operator between `st` and the cursor.
@@ -3237,7 +3237,7 @@ impl Parser {
             let op = if delta > 0 { "++" } else { "--" };
             self.wrong(target.span, "OperatorRequiresVariableOrProperty", format!("The '{op}' operator works only on variables or on properties."));
         }
-        Expr { kind: ExprKind::IncDec { target: Box::new(target), delta, prefix }, span: self.span(st) }
+        Expr { kind: ExprKind::IncDec { target: Box::new(target), delta, prefix }, span: self.span(st), luck: Default::default() }
     }
     fn unary(&mut self) -> P<Expr> {
         self.ws();
@@ -3257,12 +3257,12 @@ impl Parser {
             '!' => {
                 self.pos += 1;
                 let e = operand!();
-                Ok(Expr { kind: ExprKind::Not(Box::new(e)), span: self.span(st) })
+                Ok(Expr { kind: ExprKind::Not(Box::new(e)), span: self.span(st), luck: Default::default() })
             }
             ',' => {
                 self.pos += 1;
                 let e = operand!();
-                Ok(Expr { kind: ExprKind::Unary(UnOp::Comma, Box::new(e)), span: self.span(st) })
+                Ok(Expr { kind: ExprKind::Unary(UnOp::Comma, Box::new(e)), span: self.span(st), luck: Default::default() })
             }
             '+' if self.at(1) == Some('+') => {
                 self.pos += 2;
@@ -3272,7 +3272,7 @@ impl Parser {
             '+' => {
                 self.pos += 1;
                 let e = operand!();
-                Ok(Expr { kind: ExprKind::Unary(UnOp::Plus, Box::new(e)), span: self.span(st) })
+                Ok(Expr { kind: ExprKind::Unary(UnOp::Plus, Box::new(e)), span: self.span(st), luck: Default::default() })
             }
             c if is_dash(c) => {
                 if self.at(1) == Some('-') {
@@ -3288,7 +3288,7 @@ impl Parser {
                         if let Some(v) = parse_literal(&format!("-{}", &self.rest()[..n])) {
                             self.pos += n;
                             self.tok(st, Tok::Number);
-                            let e = Expr { kind: ExprKind::Const(v), span: self.span(st) };
+                            let e = Expr { kind: ExprKind::Const(v), span: self.span(st), luck: Default::default() };
                             return self.postfix(e, false);
                         }
                     }
@@ -3299,7 +3299,7 @@ impl Parser {
                     "not" => {
                         self.pos += w.len();
                         let e = operand!();
-                        return Ok(Expr { kind: ExprKind::Not(Box::new(e)), span: self.span(st) });
+                        return Ok(Expr { kind: ExprKind::Not(Box::new(e)), span: self.span(st), luck: Default::default() });
                     }
                     "bnot" => UnOp::BNot,
                     "join" => UnOp::Join,
@@ -3312,7 +3312,7 @@ impl Parser {
                 };
                 self.pos += w.len();
                 let e = operand!();
-                Ok(Expr { kind: ExprKind::Unary(op, Box::new(e)), span: self.span(st) })
+                Ok(Expr { kind: ExprKind::Unary(op, Box::new(e)), span: self.span(st), luck: Default::default() })
             }
             '[' => {
                 let m = self.mark();
@@ -3322,7 +3322,7 @@ impl Parser {
                     if self.operand_ahead() && self.errs.len() == m.errs {
                         let e = self.unary()?;
                         if attribute_target(&e) {
-                            return Ok(Expr { kind: ExprKind::Attributed(Box::new(a), Box::new(e)), span: self.span(st) });
+                            return Ok(Expr { kind: ExprKind::Attributed(Box::new(a), Box::new(e)), span: self.span(st), luck: Default::default() });
                         }
                     } else {
                         self.pos = at;
@@ -3362,10 +3362,10 @@ impl Parser {
                             self.wrong(span, id, msg);
                         }
                     }
-                    return Ok(Expr { kind: ExprKind::Cast(t, Box::new(e)), span: self.span(st) });
+                    return Ok(Expr { kind: ExprKind::Cast(t, Box::new(e)), span: self.span(st), luck: Default::default() });
                 }
                 self.pos = after;
-                let e = Expr { span: t.span, kind: ExprKind::Type(t) };
+                let e = Expr { span: t.span, kind: ExprKind::Type(t), luck: Default::default() };
                 self.postfix(e, false)
             }
             _ => {
@@ -3422,7 +3422,7 @@ impl Parser {
                         Some('(') => MemberName::Dynamic(self.primary()?),
                         Some('{') => {
                             let b = self.script_block(None)?;
-                            MemberName::Dynamic(Expr { kind: ExprKind::Block(b), span: self.span(mst) })
+                            MemberName::Dynamic(Expr { kind: ExprKind::Block(b), span: self.span(mst), luck: Default::default() })
                         }
                         Some(c) if is_dquote(c) || is_squote(c) => {
                             let s = self.primary()?;
@@ -3440,7 +3440,7 @@ impl Parser {
                         _ => {
                             self.miss(op_end, "MissingPropertyName", "Missing property name after reference operator.");
                             let name = MemberName::Dynamic(self.hole(st, op_end, vec![]));
-                            return Ok(Expr { kind: ExprKind::Member { obj: Box::new(e), name: Box::new(name), is_static, null_cond }, span: (st as u32, op_end as u32) });
+                            return Ok(Expr { kind: ExprKind::Member { obj: Box::new(e), name: Box::new(name), is_static, null_cond }, span: (st as u32, op_end as u32), luck: Default::default() });
                         }
                     };
                     // Generic method arguments: `.Method[int](...)`.
@@ -3457,12 +3457,12 @@ impl Parser {
                     } else if self.peek() == Some('{') && !in_command && matches!(&name, MemberName::Const(n) if matches!(n.to_ascii_lowercase().as_str(), "foreach" | "where" | "psforeach" | "pswhere")) {
                         let bst = self.pos;
                         let b = self.script_block(None)?;
-                        let a = Expr { kind: ExprKind::Block(b), span: self.span(bst) };
+                        let a = Expr { kind: ExprKind::Block(b), span: self.span(bst), luck: Default::default() };
                         ExprKind::Call { obj: Box::new(e), name: Box::new(name), args: vec![a], is_static, null_cond }
                     } else {
                         ExprKind::Member { obj: Box::new(e), name: Box::new(name), is_static, null_cond }
                     };
-                    e = Expr { kind, span: (st as u32, self.end() as u32) };
+                    e = Expr { kind, span: (st as u32, self.end() as u32), luck: Default::default() };
                 }
                 Some('[') => {
                     self.pos += skip + 1;
@@ -3483,7 +3483,7 @@ impl Parser {
                     } else if !matches!(i.kind, ExprKind::Error(_)) {
                         self.miss(at, "MissingEndSquareBracket", "Missing ']' after array index expression.");
                     }
-                    e = Expr { kind: ExprKind::Index { obj: Box::new(e), idx: Box::new(i), null_cond }, span: (st as u32, at as u32) };
+                    e = Expr { kind: ExprKind::Index { obj: Box::new(e), idx: Box::new(i), null_cond }, span: (st as u32, at as u32), luck: Default::default() };
                 }
                 Some(' ' | '\t') if !in_command && matches!(e.kind, ExprKind::Var(_) | ExprKind::Member { .. } | ExprKind::Index { .. }) && {
                     let t = r.trim_start_matches([' ', '\t']);
@@ -3578,7 +3578,7 @@ impl Parser {
             '$' if self.at(1) == Some('(') => {
                 self.pos += 1;
                 let b = self.paren_body()?;
-                Ok(Expr { kind: ExprKind::SubExpr(b), span: (st as u32, self.end() as u32) })
+                Ok(Expr { kind: ExprKind::SubExpr(b), span: (st as u32, self.end() as u32), luck: Default::default() })
             }
             '$' => self.var_expr(),
             '(' => {
@@ -3601,20 +3601,20 @@ impl Parser {
                 } else {
                     self.miss(at, "MissingEndParenthesisInExpression", "Missing closing ')' in expression.");
                 }
-                Ok(Expr { kind: ExprKind::Paren(Box::new(s)), span: (st as u32, at as u32) })
+                Ok(Expr { kind: ExprKind::Paren(Box::new(s)), span: (st as u32, at as u32), luck: Default::default() })
             }
             '@' => match self.at(1) {
                 Some('(') => {
                     self.pos += 1;
                     let b = self.paren_body()?;
-                    Ok(Expr { kind: ExprKind::ArrayExpr(b), span: (st as u32, self.end() as u32) })
+                    Ok(Expr { kind: ExprKind::ArrayExpr(b), span: (st as u32, self.end() as u32), luck: Default::default() })
                 }
                 Some('{') => self.hashtable(),
                 Some(q) if is_dquote(q) || is_squote(q) => self.here_string(),
                 Some(c) if is_ident(c) => {
                     let v = self.splat()?;
                     self.no_splat(st, &v);
-                    Ok(Expr { kind: ExprKind::Splat(v), span: self.span(st) })
+                    Ok(Expr { kind: ExprKind::Splat(v), span: self.span(st), luck: Default::default() })
                 }
                 _ => {
                     self.pos += 1;
@@ -3625,11 +3625,11 @@ impl Parser {
             },
             '{' => {
                 let b = self.script_block(None)?;
-                Ok(Expr { span: b.span, kind: ExprKind::Block(b) })
+                Ok(Expr { span: b.span, kind: ExprKind::Block(b), luck: Default::default() })
             }
             '[' => {
                 let t = self.type_literal()?;
-                Ok(Expr { span: t.span, kind: ExprKind::Type(t) })
+                Ok(Expr { span: t.span, kind: ExprKind::Type(t), luck: Default::default() })
             }
             c if is_dquote(c) => self.dquoted(),
             c if is_squote(c) => self.squoted(),
@@ -3642,7 +3642,7 @@ impl Parser {
                         return self.number_too_big();
                     }
                     self.tok(st, Tok::Number);
-                    Ok(Expr { kind: ExprKind::Const(v), span: self.span(st) })
+                    Ok(Expr { kind: ExprKind::Const(v), span: self.span(st), luck: Default::default() })
                 }
                 None => self.number_too_big(),
             },
@@ -3686,13 +3686,13 @@ impl Parser {
                         Some((v, n)) => {
                             self.pos += n;
                             self.tok(kst, Tok::Number);
-                            Expr { kind: ExprKind::Const(v), span: self.span(kst) }
+                            Expr { kind: ExprKind::Const(v), span: self.span(kst), luck: Default::default() }
                         }
                         None => {
                             let w: String = self.rest().chars().take_while(|c| !c.is_whitespace() && !"=(){};,|&\"'".contains(*c)).collect();
                             self.pos += w.len();
                             self.tok(kst, Tok::Member);
-                            Expr { kind: ExprKind::Const(Value::str(&w)), span: self.span(kst) }
+                            Expr { kind: ExprKind::Const(Value::str(&w)), span: self.span(kst), luck: Default::default() }
                         }
                     }
                 }
@@ -3736,7 +3736,7 @@ impl Parser {
             }
         }
         self.no_comma = nc;
-        Ok(Expr { kind: ExprKind::Hash(v), span: (st as u32, self.end() as u32) })
+        Ok(Expr { kind: ExprKind::Hash(v), span: (st as u32, self.end() as u32), luck: Default::default() })
     }
 
     fn var_expr(&mut self) -> P<Expr> {
@@ -3748,7 +3748,7 @@ impl Parser {
             (Scoped::None, "false") => ExprKind::Const(Value::Bool(false)),
             _ => ExprKind::Var(v),
         };
-        Ok(Expr { kind, span: self.span(st) })
+        Ok(Expr { kind, span: self.span(st), luck: Default::default() })
     }
 
     fn variable(&mut self) -> P<VarRef> {

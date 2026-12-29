@@ -136,14 +136,14 @@ Other differences worth knowing:
 Behaviour is checked against PowerShell 7.7.1:
 
 - **PowerShell's own test suite:** of the 4073 selected tests that pass in
-  `pwsh`, RustyShell passes 3214 (79 %). The selection covers the language, parameter
+  `pwsh`, RustyShell passes 3208 (79 %). The selection covers the language, parameter
   binding, formatting, type and engine tests; files that need the CLR,
   other platforms or a changed machine are left out. About a quarter of the
   failures need compiled C#.
 - **Parser:** 883 real script files from Windows, installed modules and the
   PowerShell repository are all accepted (`pwsh` rejects three of them). 200,000
   rounds of mutated input cause no crash.
-- **Recorded output:** 307 cases in `tests/golden` must match the output of
+- **Recorded output:** 374 cases in `tests/golden` must match the output of
   PowerShell exactly.
 
 ## Performance
@@ -153,24 +153,29 @@ against PowerShell 7.7.1 (`-NoProfile` for both):
 
 | Script | PowerShell | RustyShell | Factor |
 | --- | ---: | ---: | ---: |
-| Start and print one line | 281 ms | 63 ms | 4.4x |
-| 3 million loop rounds with arithmetic | 1663 ms | 189 ms | 8.8x |
-| Sieve of primes up to 300,000 | 1046 ms | 108 ms | 9.6x |
-| Recursive function, `fib 24` | 1829 ms | 267 ms | 6.8x |
-| Pipeline over 500,000 numbers | 2154 ms | 163 ms | 13.2x |
-| 100,000 objects: create, group, sort, filter | 3028 ms | 221 ms | 13.7x |
-| 200,000 strings: build, change, sort | 1488 ms | 227 ms | 6.6x |
-| 400,000 hashtable updates | 670 ms | 259 ms | 2.6x |
-| 200,000 regex matches | 729 ms | 284 ms | 2.6x |
-| 200,000 class method calls | 823 ms | 179 ms | 4.6x |
+| Start and print one line | 286 ms | 71 ms | 4.0x |
+| 3 million loop rounds with arithmetic | 1592 ms | 116 ms | 13.7x |
+| Sieve of primes up to 300,000 | 1058 ms | 90 ms | 11.8x |
+| Recursive function, `fib 24` | 1701 ms | 183 ms | 9.3x |
+| Pipeline over 500,000 numbers | 2128 ms | 153 ms | 13.9x |
+| 100,000 objects: create, group, sort, filter | 2887 ms | 175 ms | 16.5x |
+| 200,000 strings: build, change, sort | 1547 ms | 173 ms | 8.9x |
+| 400,000 hashtable updates | 622 ms | 173 ms | 3.6x |
+| 200,000 regex matches | 744 ms | 180 ms | 4.1x |
+| 200,000 class method calls | 870 ms | 118 ms | 7.4x |
 
-An idle start peaks at 8 MB of memory, PowerShell at 78 MB.
+An idle start peaks at 10 MB of memory, PowerShell at 75 MB.
 
-The gap is widest for function calls, commands and pipelines. In a tight loop
-that runs long enough for the .NET compiler to optimise it, the two are close,
-and PowerShell can be ahead: one million `if` statements in a warm session took
-40 ms there and 50 ms here. Repeat the measurement with
-`python tools/bench/run.py target\release\rustyshell.exe`.
+The gap is widest for function calls, commands and pipelines. It is smaller in a
+tight loop that runs long enough for the .NET compiler to optimise it: in a warm
+session 300,000 rounds with an `if` take 11.3 ms there and 4.6 ms here, and as
+many array assignments 8.0 ms and 5.7 ms. RustyShell translates loops into a flat
+list of steps after a few rounds (`crates/core/src/flat.rs`).
+
+Virus scanners may slow down unsigned programs: with Bitdefender every deletion
+or overwriting of a file takes about 4 ms, so scripts that mostly do that can be
+slower than in PowerShell. They also affect start-up time. Repeat the
+measurement with `python tools\bench\run.py target\release\rustyshell.exe`.
 
 ## Tests
 

@@ -711,6 +711,10 @@ impl NativeObj for StringBuilder {
         b.chars().nth(usize::try_from(n).ok()?).map(Value::Char)
     }
     fn call(&self, sh: &mut Shell, me: &Value, n: &str, a: &[Value]) -> Option<R<Value>> {
+        if let ([Value::Str(s)], true) = (a, n.eq_ignore_ascii_case("Append")) {
+            self.0.borrow_mut().push_str(s);
+            return Some(Ok(me.clone()));
+        }
         Some((|| {
             let mut b = self.0.borrow_mut();
             match (n.to_ascii_lowercase().as_str(), a.len()) {
