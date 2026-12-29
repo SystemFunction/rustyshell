@@ -1,0 +1,939 @@
+Microsoft.PowerShell.AdapterCodeMethods		as
+Microsoft.PowerShell.Cmdletization.MethodInvocationInfo		s
+Microsoft.PowerShell.Cmdletization.MethodParameter		s
+Microsoft.PowerShell.Cmdletization.QueryBuilder		a
+Microsoft.PowerShell.Commands.AliasProvider	Microsoft.PowerShell.Commands.SessionStateProviderBase	s
+Microsoft.PowerShell.Commands.AliasProviderDynamicParameters		
+Microsoft.PowerShell.Commands.BasicHtmlWebResponseObject	Microsoft.PowerShell.Commands.WebResponseObject	
+Microsoft.PowerShell.Commands.ByteCollection		
+Microsoft.PowerShell.Commands.ComputerChangeInfo		s
+Microsoft.PowerShell.Commands.ComputerInfo		
+Microsoft.PowerShell.Commands.DelimiterCompleter		s
+Microsoft.PowerShell.Commands.DeviceGuard		
+Microsoft.PowerShell.Commands.EnvironmentProvider	Microsoft.PowerShell.Commands.SessionStateProviderBase	s
+Microsoft.PowerShell.Commands.ExperimentalFeatureNameCompleter		
+Microsoft.PowerShell.Commands.FileHashInfo		
+Microsoft.PowerShell.Commands.FileSystemClearContentDynamicParameters		
+Microsoft.PowerShell.Commands.FileSystemContentDynamicParametersBase		
+Microsoft.PowerShell.Commands.FileSystemContentReaderDynamicParameters	Microsoft.PowerShell.Commands.FileSystemContentDynamicParametersBase	
+Microsoft.PowerShell.Commands.FileSystemContentWriterDynamicParameters	Microsoft.PowerShell.Commands.FileSystemContentDynamicParametersBase	
+Microsoft.PowerShell.Commands.FileSystemItemProviderDynamicParameters		
+Microsoft.PowerShell.Commands.FileSystemProvider	System.Management.Automation.Provider.NavigationCmdletProvider	s
+Microsoft.PowerShell.Commands.FileSystemProviderGetItemDynamicParameters		
+Microsoft.PowerShell.Commands.FileSystemProviderRemoveItemDynamicParameters		
+Microsoft.PowerShell.Commands.FormObject		
+Microsoft.PowerShell.Commands.FormObjectCollection	System.Collections.ObjectModel.Collection[Microsoft.PowerShell.Commands.FormObject]	
+Microsoft.PowerShell.Commands.FunctionProvider	Microsoft.PowerShell.Commands.SessionStateProviderBase	s
+Microsoft.PowerShell.Commands.FunctionProviderDynamicParameters		
+Microsoft.PowerShell.Commands.GenericMeasureInfo	Microsoft.PowerShell.Commands.MeasureInfo	s
+Microsoft.PowerShell.Commands.GenericObjectMeasureInfo	Microsoft.PowerShell.Commands.MeasureInfo	s
+Microsoft.PowerShell.Commands.GetHelpCodeMethods		as
+Microsoft.PowerShell.Commands.GroupInfo		
+Microsoft.PowerShell.Commands.GroupInfoNoElement	Microsoft.PowerShell.Commands.GroupInfo	s
+Microsoft.PowerShell.Commands.HelpCategoryInvalidException	System.ArgumentException	
+Microsoft.PowerShell.Commands.HelpNotFoundException	System.SystemException	
+Microsoft.PowerShell.Commands.HistoryInfo		
+Microsoft.PowerShell.Commands.HotFix		
+Microsoft.PowerShell.Commands.HttpResponseException	System.Net.Http.HttpRequestException	s
+Microsoft.PowerShell.Commands.Internal.RemotingErrorResources		as
+Microsoft.PowerShell.Commands.InternalSymbolicLinkLinkCodeMethods		as
+Microsoft.PowerShell.Commands.JsonObject		as
+Microsoft.PowerShell.Commands.MatchInfo		
+Microsoft.PowerShell.Commands.MatchInfoContext		s
+Microsoft.PowerShell.Commands.MeasureInfo		a
+Microsoft.PowerShell.Commands.MemberDefinition		
+Microsoft.PowerShell.Commands.ModuleSpecification		
+Microsoft.PowerShell.Commands.NetworkAdapter		
+Microsoft.PowerShell.Commands.NounArgumentCompleter		
+Microsoft.PowerShell.Commands.ProcessCommandException	System.SystemException	
+Microsoft.PowerShell.Commands.Processor		
+Microsoft.PowerShell.Commands.PropertyTypeArgumentCompleter		
+Microsoft.PowerShell.Commands.PSEditionArgumentCompleter		
+Microsoft.PowerShell.Commands.PSHostProcessInfo		s
+Microsoft.PowerShell.Commands.PSPropertyExpression		
+Microsoft.PowerShell.Commands.PSPropertyExpressionResult		
+Microsoft.PowerShell.Commands.PSRunspaceDebug		s
+Microsoft.PowerShell.Commands.PSUserAgent		as
+Microsoft.PowerShell.Commands.RegistryProvider	System.Management.Automation.Provider.NavigationCmdletProvider	s
+Microsoft.PowerShell.Commands.RegistryProviderSetItemDynamicParameter		
+Microsoft.PowerShell.Commands.RenameComputerChangeInfo		s
+Microsoft.PowerShell.Commands.RestartComputerTimeoutException	System.Management.Automation.RuntimeException	s
+Microsoft.PowerShell.Commands.SecurityDescriptorInfo		s
+Microsoft.PowerShell.Commands.SelectXmlInfo		s
+Microsoft.PowerShell.Commands.ServiceCommandException	System.SystemException	
+Microsoft.PowerShell.Commands.SessionStateProviderBase	System.Management.Automation.Provider.ContainerCmdletProvider	a
+Microsoft.PowerShell.Commands.SessionStateProviderBaseContentReaderWriter		
+Microsoft.PowerShell.Commands.ShowCommandExtension.ShowCommandCommandInfo		
+Microsoft.PowerShell.Commands.ShowCommandExtension.ShowCommandModuleInfo		
+Microsoft.PowerShell.Commands.ShowCommandExtension.ShowCommandParameterInfo		
+Microsoft.PowerShell.Commands.ShowCommandExtension.ShowCommandParameterSetInfo		
+Microsoft.PowerShell.Commands.ShowCommandExtension.ShowCommandParameterType		
+Microsoft.PowerShell.Commands.StrictModeVersionArgumentCompleter		
+Microsoft.PowerShell.Commands.TextMeasureInfo	Microsoft.PowerShell.Commands.MeasureInfo	s
+Microsoft.PowerShell.Commands.Utility.FormatStringArgumentCompleter		s
+Microsoft.PowerShell.Commands.Utility.SeparatorArgumentCompleter		s
+Microsoft.PowerShell.Commands.UtilityResources		as
+Microsoft.PowerShell.Commands.ValidateCultureNamesGenerator		
+Microsoft.PowerShell.Commands.ValidateMatchStringCultureNamesGenerator		
+Microsoft.PowerShell.Commands.VariableProvider	Microsoft.PowerShell.Commands.SessionStateProviderBase	s
+Microsoft.PowerShell.Commands.VerbArgumentCompleter		
+Microsoft.PowerShell.Commands.WebCmdletElementCollection	System.Collections.ObjectModel.ReadOnlyCollection[System.Management.Automation.PSObject]	
+Microsoft.PowerShell.Commands.WebRequestSession		
+Microsoft.PowerShell.Commands.WebResponseObject		
+Microsoft.PowerShell.Commands.WriteErrorException	System.SystemException	
+Microsoft.PowerShell.Commands.WSManConfigurationOption	System.Management.Automation.PSTransportOption	
+Microsoft.PowerShell.DeserializingTypeConverter	System.Management.Automation.PSTypeConverter	s
+Microsoft.PowerShell.DesiredStateConfiguration.ArgumentToConfigurationDataTransformationAttribute	System.Management.Automation.ArgumentTransformationAttribute	s
+Microsoft.PowerShell.DesiredStateConfiguration.Internal.DscClassCache		as
+Microsoft.PowerShell.DesiredStateConfiguration.Internal.DscRemoteOperationsClass		as
+Microsoft.PowerShell.ProcessCodeMethods		as
+Microsoft.PowerShell.PSAuthorizationManager	System.Management.Automation.AuthorizationManager	s
+Microsoft.PowerShell.Telemetry.ApplicationInsightsTelemetry		as
+Microsoft.PowerShell.ToStringCodeMethods		as
+System.Management.Automation.ActionPreferenceStopException	System.Management.Automation.RuntimeException	
+System.Management.Automation.AliasAttribute	System.Management.Automation.Internal.ParsingBaseAttribute	s
+System.Management.Automation.AliasInfo	System.Management.Automation.CommandInfo	
+System.Management.Automation.AllowEmptyCollectionAttribute	System.Management.Automation.Internal.CmdletMetadataAttribute	s
+System.Management.Automation.AllowEmptyStringAttribute	System.Management.Automation.Internal.CmdletMetadataAttribute	s
+System.Management.Automation.AllowNullAttribute	System.Management.Automation.Internal.CmdletMetadataAttribute	s
+System.Management.Automation.ApplicationFailedException	System.Management.Automation.RuntimeException	
+System.Management.Automation.ApplicationInfo	System.Management.Automation.CommandInfo	
+System.Management.Automation.ArgumentCompleterAttribute	System.Attribute	
+System.Management.Automation.ArgumentCompleterFactoryAttribute	System.Management.Automation.ArgumentCompleterAttribute	a
+System.Management.Automation.ArgumentCompletionsAttribute	System.Attribute	
+System.Management.Automation.ArgumentTransformationAttribute	System.Management.Automation.Internal.CmdletMetadataAttribute	a
+System.Management.Automation.ArgumentTransformationMetadataException	System.Management.Automation.MetadataException	
+System.Management.Automation.AuthorizationManager		
+System.Management.Automation.BreakException	System.Management.Automation.LoopFlowException	s
+System.Management.Automation.Breakpoint		a
+System.Management.Automation.BreakpointUpdatedEventArgs	System.EventArgs	
+System.Management.Automation.CachedValidValuesGeneratorBase		a
+System.Management.Automation.CallStackFrame		s
+System.Management.Automation.CatalogInformation		
+System.Management.Automation.ChildItemCmdletProviderIntrinsics		s
+System.Management.Automation.Cmdlet	System.Management.Automation.Internal.InternalCommand	a
+System.Management.Automation.CmdletAttribute	System.Management.Automation.CmdletCommonMetadataAttribute	s
+System.Management.Automation.CmdletBindingAttribute	System.Management.Automation.CmdletCommonMetadataAttribute	
+System.Management.Automation.CmdletCommonMetadataAttribute	System.Management.Automation.Internal.CmdletMetadataAttribute	a
+System.Management.Automation.CmdletInfo	System.Management.Automation.CommandInfo	
+System.Management.Automation.CmdletInvocationException	System.Management.Automation.RuntimeException	
+System.Management.Automation.CmdletProviderInvocationException	System.Management.Automation.CmdletInvocationException	
+System.Management.Automation.CmdletProviderManagementIntrinsics		s
+System.Management.Automation.CmsMessageRecipient		
+System.Management.Automation.CommandBreakpoint	System.Management.Automation.Breakpoint	
+System.Management.Automation.CommandCompletion		
+System.Management.Automation.CommandInfo		a
+System.Management.Automation.CommandInvocationIntrinsics		
+System.Management.Automation.CommandLookupEventArgs	System.EventArgs	
+System.Management.Automation.CommandMetadata		s
+System.Management.Automation.CommandNotFoundException	System.Management.Automation.RuntimeException	
+System.Management.Automation.CommandParameterInfo		
+System.Management.Automation.CommandParameterSetInfo		
+System.Management.Automation.CompletionCompleters		as
+System.Management.Automation.CompletionResult		
+System.Management.Automation.ConfigurationInfo	System.Management.Automation.FunctionInfo	
+System.Management.Automation.ContainerParentJob	System.Management.Automation.Job2	s
+System.Management.Automation.ContentCmdletProviderIntrinsics		s
+System.Management.Automation.ContinueException	System.Management.Automation.LoopFlowException	s
+System.Management.Automation.ConvertThroughString	System.Management.Automation.PSTypeConverter	
+System.Management.Automation.CredentialAttribute	System.Management.Automation.ArgumentTransformationAttribute	s
+System.Management.Automation.CustomControl	System.Management.Automation.PSControl	s
+System.Management.Automation.CustomControlBuilder		s
+System.Management.Automation.CustomControlEntry		s
+System.Management.Automation.CustomEntryBuilder		s
+System.Management.Automation.CustomItemBase		a
+System.Management.Automation.CustomItemExpression	System.Management.Automation.CustomItemBase	s
+System.Management.Automation.CustomItemFrame	System.Management.Automation.CustomItemBase	s
+System.Management.Automation.CustomItemNewline	System.Management.Automation.CustomItemBase	s
+System.Management.Automation.CustomItemText	System.Management.Automation.CustomItemBase	s
+System.Management.Automation.DataAddedEventArgs	System.EventArgs	s
+System.Management.Automation.DataAddingEventArgs	System.EventArgs	s
+System.Management.Automation.Debugger		a
+System.Management.Automation.DebuggerCommandResults		s
+System.Management.Automation.DebuggerStopEventArgs	System.EventArgs	
+System.Management.Automation.DebugRecord	System.Management.Automation.InformationalRecord	
+System.Management.Automation.DefaultParameterDictionary	System.Collections.Hashtable	s
+System.Management.Automation.DisplayEntry		s
+System.Management.Automation.DriveManagementIntrinsics		s
+System.Management.Automation.DriveNotFoundException	System.Management.Automation.SessionStateException	
+System.Management.Automation.DscLocalConfigurationManagerAttribute	System.Management.Automation.Internal.CmdletMetadataAttribute	
+System.Management.Automation.DscPropertyAttribute	System.Management.Automation.Internal.CmdletMetadataAttribute	
+System.Management.Automation.DscResourceAttribute	System.Management.Automation.Internal.CmdletMetadataAttribute	
+System.Management.Automation.DscResourceInfo		
+System.Management.Automation.DscResourcePropertyInfo		s
+System.Management.Automation.DynamicClassImplementationAssemblyAttribute	System.Attribute	
+System.Management.Automation.EngineIntrinsics		
+System.Management.Automation.EntrySelectedBy		s
+System.Management.Automation.ErrorCategoryInfo		
+System.Management.Automation.ErrorDetails		
+System.Management.Automation.ErrorRecord		
+System.Management.Automation.ExitException	System.Management.Automation.FlowControlException	
+System.Management.Automation.ExperimentalAttribute	System.Management.Automation.Internal.ParsingBaseAttribute	s
+System.Management.Automation.ExperimentalFeature		
+System.Management.Automation.ExtendedTypeDefinition		s
+System.Management.Automation.ExtendedTypeSystemException	System.Management.Automation.RuntimeException	
+System.Management.Automation.ExternalScriptInfo	System.Management.Automation.CommandInfo	
+System.Management.Automation.FilterInfo	System.Management.Automation.FunctionInfo	
+System.Management.Automation.FlowControlException	System.SystemException	a
+System.Management.Automation.FormatViewDefinition		s
+System.Management.Automation.ForwardedEventArgs	System.EventArgs	
+System.Management.Automation.FunctionInfo	System.Management.Automation.CommandInfo	
+System.Management.Automation.GetSymmetricEncryptionKey	System.MulticastDelegate	s
+System.Management.Automation.GettingValueExceptionEventArgs	System.EventArgs	
+System.Management.Automation.GetValueException	System.Management.Automation.ExtendedTypeSystemException	
+System.Management.Automation.GetValueInvocationException	System.Management.Automation.GetValueException	
+System.Management.Automation.HaltCommandException	System.SystemException	
+System.Management.Automation.HiddenAttribute	System.Management.Automation.Internal.ParsingBaseAttribute	s
+System.Management.Automation.Host.BufferCell	System.ValueType	sv
+System.Management.Automation.Host.ChoiceDescription		s
+System.Management.Automation.Host.Coordinates	System.ValueType	sv
+System.Management.Automation.Host.FieldDescription		
+System.Management.Automation.Host.HostException	System.Management.Automation.RuntimeException	
+System.Management.Automation.Host.IHostSupportsInteractiveSession		i
+System.Management.Automation.Host.IHostUISupportsMultipleChoiceSelection		i
+System.Management.Automation.Host.KeyInfo	System.ValueType	sv
+System.Management.Automation.Host.PromptingException	System.Management.Automation.Host.HostException	
+System.Management.Automation.Host.PSHost		a
+System.Management.Automation.Host.PSHostRawUserInterface		a
+System.Management.Automation.Host.PSHostUserInterface		a
+System.Management.Automation.Host.Rectangle	System.ValueType	sv
+System.Management.Automation.Host.Size	System.ValueType	sv
+System.Management.Automation.HostInformationMessage		
+System.Management.Automation.HostUtilities		as
+System.Management.Automation.IArgumentCompleter		i
+System.Management.Automation.IArgumentCompleterFactory		i
+System.Management.Automation.ICommandRuntime		i
+System.Management.Automation.ICommandRuntime2		i
+System.Management.Automation.IContainsErrorRecord		i
+System.Management.Automation.IDynamicParameters		i
+System.Management.Automation.IJobDebugger		i
+System.Management.Automation.IModuleAssemblyCleanup		i
+System.Management.Automation.IModuleAssemblyInitializer		i
+System.Management.Automation.IncompleteParseException	System.Management.Automation.ParseException	
+System.Management.Automation.InformationalRecord		a
+System.Management.Automation.InformationRecord		
+System.Management.Automation.Internal.AlternateDataStreamUtilities		as
+System.Management.Automation.Internal.AlternateStreamData		
+System.Management.Automation.Internal.AutomationNull		as
+System.Management.Automation.Internal.ClassOps		as
+System.Management.Automation.Internal.CmdletMetadataAttribute	System.Attribute	a
+System.Management.Automation.Internal.CommonParameters		s
+System.Management.Automation.Internal.DebuggerUtils		as
+System.Management.Automation.Internal.InternalCommand		a
+System.Management.Automation.Internal.InternalTestHooks		as
+System.Management.Automation.Internal.ParsingBaseAttribute	System.Management.Automation.Internal.CmdletMetadataAttribute	a
+System.Management.Automation.Internal.PSEmbeddedMonitorRunspaceInfo	System.Management.Automation.Internal.PSMonitorRunspaceInfo	s
+System.Management.Automation.Internal.PSMonitorRunspaceInfo		a
+System.Management.Automation.Internal.PSRemotingCryptoHelper		a
+System.Management.Automation.Internal.PSStandaloneMonitorRunspaceInfo	System.Management.Automation.Internal.PSMonitorRunspaceInfo	s
+System.Management.Automation.Internal.ScriptBlockMemberMethodWrapper		
+System.Management.Automation.Internal.SecuritySupport		as
+System.Management.Automation.Internal.SessionStateKeeper		
+System.Management.Automation.Internal.ShouldProcessParameters		s
+System.Management.Automation.Internal.StringDecorated		
+System.Management.Automation.Internal.TransactionParameters		s
+System.Management.Automation.InvalidJobStateException	System.SystemException	
+System.Management.Automation.InvalidPowerShellStateException	System.SystemException	
+System.Management.Automation.InvocationInfo		
+System.Management.Automation.IResourceSupplier		i
+System.Management.Automation.ItemCmdletProviderIntrinsics		s
+System.Management.Automation.ItemNotFoundException	System.Management.Automation.SessionStateException	
+System.Management.Automation.IValidateSetValuesGenerator		i
+System.Management.Automation.Job		a
+System.Management.Automation.Job2	System.Management.Automation.Job	a
+System.Management.Automation.JobDefinition		
+System.Management.Automation.JobFailedException	System.SystemException	
+System.Management.Automation.JobIdentifier		s
+System.Management.Automation.JobInvocationInfo		
+System.Management.Automation.JobManager		s
+System.Management.Automation.JobRepository	System.Management.Automation.Repository[System.Management.Automation.Job]	
+System.Management.Automation.JobSourceAdapter		a
+System.Management.Automation.JobStateEventArgs	System.EventArgs	s
+System.Management.Automation.JobStateInfo		s
+System.Management.Automation.Language.ArrayTypeName		s
+System.Management.Automation.Language.AstVisitor		a
+System.Management.Automation.Language.AstVisitor2	System.Management.Automation.Language.AstVisitor	a
+System.Management.Automation.Language.CodeGeneration		as
+System.Management.Automation.Language.CommentHelpInfo		s
+System.Management.Automation.Language.DefaultCustomAstVisitor		a
+System.Management.Automation.Language.DefaultCustomAstVisitor2	System.Management.Automation.Language.DefaultCustomAstVisitor	a
+System.Management.Automation.Language.DynamicKeyword		
+System.Management.Automation.Language.DynamicKeywordParameter	System.Management.Automation.Language.DynamicKeywordProperty	
+System.Management.Automation.Language.DynamicKeywordProperty		
+System.Management.Automation.Language.FileRedirectionToken	System.Management.Automation.Language.RedirectionToken	
+System.Management.Automation.Language.GenericTypeName		s
+System.Management.Automation.Language.IAstPostVisitHandler		i
+System.Management.Automation.Language.ICustomAstVisitor		i
+System.Management.Automation.Language.ICustomAstVisitor2		i
+System.Management.Automation.Language.InputRedirectionToken	System.Management.Automation.Language.RedirectionToken	
+System.Management.Automation.Language.IScriptExtent		i
+System.Management.Automation.Language.IScriptPosition		i
+System.Management.Automation.Language.ITypeName		i
+System.Management.Automation.Language.LabelToken	System.Management.Automation.Language.Token	
+System.Management.Automation.Language.MergingRedirectionToken	System.Management.Automation.Language.RedirectionToken	
+System.Management.Automation.Language.NoRunspaceAffinityAttribute	System.Management.Automation.Internal.ParsingBaseAttribute	s
+System.Management.Automation.Language.NullString		
+System.Management.Automation.Language.NumberToken	System.Management.Automation.Language.Token	
+System.Management.Automation.Language.ParameterBindingResult		
+System.Management.Automation.Language.ParameterToken	System.Management.Automation.Language.Token	
+System.Management.Automation.Language.ParseError		
+System.Management.Automation.Language.Parser		s
+System.Management.Automation.Language.RedirectionToken	System.Management.Automation.Language.Token	a
+System.Management.Automation.Language.ReflectionTypeName		s
+System.Management.Automation.Language.ScriptExtent		s
+System.Management.Automation.Language.ScriptPosition		s
+System.Management.Automation.Language.ScriptRequirements		
+System.Management.Automation.Language.StaticBindingError		
+System.Management.Automation.Language.StaticBindingResult		
+System.Management.Automation.Language.StaticParameterBinder		as
+System.Management.Automation.Language.StringExpandableToken	System.Management.Automation.Language.StringToken	
+System.Management.Automation.Language.StringLiteralToken	System.Management.Automation.Language.StringToken	
+System.Management.Automation.Language.StringToken	System.Management.Automation.Language.Token	a
+System.Management.Automation.Language.Token		
+System.Management.Automation.Language.TokenTraits		as
+System.Management.Automation.Language.TypeName		s
+System.Management.Automation.Language.VariableToken	System.Management.Automation.Language.Token	
+System.Management.Automation.LanguagePrimitives		as
+System.Management.Automation.LineBreakpoint	System.Management.Automation.Breakpoint	
+System.Management.Automation.ListControl	System.Management.Automation.PSControl	s
+System.Management.Automation.ListControlBuilder		
+System.Management.Automation.ListControlEntry		s
+System.Management.Automation.ListControlEntryItem		s
+System.Management.Automation.ListEntryBuilder		
+System.Management.Automation.LocationChangedEventArgs	System.EventArgs	
+System.Management.Automation.LoopFlowException	System.Management.Automation.FlowControlException	a
+System.Management.Automation.MemberNamePredicate	System.MulticastDelegate	s
+System.Management.Automation.MetadataException	System.Management.Automation.RuntimeException	
+System.Management.Automation.MethodException	System.Management.Automation.ExtendedTypeSystemException	
+System.Management.Automation.MethodInvocationException	System.Management.Automation.MethodException	
+System.Management.Automation.ModuleIntrinsics		
+System.Management.Automation.NativeCommandExitException	System.Management.Automation.RuntimeException	s
+System.Management.Automation.NullValidationAttributeBase	System.Management.Automation.ValidateArgumentsAttribute	a
+System.Management.Automation.OrderedHashtable	System.Collections.Hashtable	s
+System.Management.Automation.OutputTypeAttribute	System.Management.Automation.Internal.CmdletMetadataAttribute	s
+System.Management.Automation.PagingParameters		s
+System.Management.Automation.ParameterAttribute	System.Management.Automation.Internal.ParsingBaseAttribute	s
+System.Management.Automation.ParameterBindingException	System.Management.Automation.RuntimeException	
+System.Management.Automation.ParameterMetadata		s
+System.Management.Automation.ParameterSetMetadata		s
+System.Management.Automation.ParentContainsErrorRecordException	System.SystemException	
+System.Management.Automation.ParseException	System.Management.Automation.RuntimeException	
+System.Management.Automation.ParsingMetadataException	System.Management.Automation.MetadataException	
+System.Management.Automation.PathInfo		s
+System.Management.Automation.PathInfoStack	System.Collections.Generic.Stack[System.Management.Automation.PathInfo]	s
+System.Management.Automation.PathIntrinsics		s
+System.Management.Automation.PipelineClosedException	System.Management.Automation.RuntimeException	
+System.Management.Automation.PipelineDepthException	System.SystemException	
+System.Management.Automation.PipelineStoppedException	System.Management.Automation.RuntimeException	
+System.Management.Automation.Platform		as
+System.Management.Automation.PowerShell		s
+System.Management.Automation.PowerShellAssemblyLoadContextInitializer		as
+System.Management.Automation.PowerShellUnsafeAssemblyLoad		as
+System.Management.Automation.ProcessRunspaceDebugEndEventArgs	System.EventArgs	s
+System.Management.Automation.ProgressRecord		
+System.Management.Automation.PropertyCmdletProviderIntrinsics		s
+System.Management.Automation.PropertyNotFoundException	System.Management.Automation.ExtendedTypeSystemException	
+System.Management.Automation.Provider.CmdletProvider		a
+System.Management.Automation.Provider.CmdletProviderAttribute	System.Attribute	s
+System.Management.Automation.Provider.ContainerCmdletProvider	System.Management.Automation.Provider.ItemCmdletProvider	a
+System.Management.Automation.Provider.DriveCmdletProvider	System.Management.Automation.Provider.CmdletProvider	a
+System.Management.Automation.Provider.ICmdletProviderSupportsHelp		i
+System.Management.Automation.Provider.IContentCmdletProvider		i
+System.Management.Automation.Provider.IContentReader		i
+System.Management.Automation.Provider.IContentWriter		i
+System.Management.Automation.Provider.IDynamicPropertyCmdletProvider		i
+System.Management.Automation.Provider.IPropertyCmdletProvider		i
+System.Management.Automation.Provider.ISecurityDescriptorCmdletProvider		i
+System.Management.Automation.Provider.ItemCmdletProvider	System.Management.Automation.Provider.DriveCmdletProvider	a
+System.Management.Automation.Provider.NavigationCmdletProvider	System.Management.Automation.Provider.ContainerCmdletProvider	a
+System.Management.Automation.ProviderCmdlet		as
+System.Management.Automation.ProviderInfo		
+System.Management.Automation.ProviderIntrinsics		s
+System.Management.Automation.ProviderInvocationException	System.Management.Automation.RuntimeException	
+System.Management.Automation.ProviderNameAmbiguousException	System.Management.Automation.ProviderNotFoundException	
+System.Management.Automation.ProviderNotFoundException	System.Management.Automation.SessionStateException	
+System.Management.Automation.ProxyCommand		s
+System.Management.Automation.PSAdaptedProperty	System.Management.Automation.PSProperty	
+System.Management.Automation.PSAliasProperty	System.Management.Automation.PSPropertyInfo	
+System.Management.Automation.PSArgumentException	System.ArgumentException	
+System.Management.Automation.PSArgumentNullException	System.ArgumentNullException	
+System.Management.Automation.PSArgumentOutOfRangeException	System.ArgumentOutOfRangeException	
+System.Management.Automation.PSClassInfo		s
+System.Management.Automation.PSClassMemberInfo		s
+System.Management.Automation.PSCodeMethod	System.Management.Automation.PSMethodInfo	
+System.Management.Automation.PSCodeProperty	System.Management.Automation.PSPropertyInfo	
+System.Management.Automation.PSCommand		s
+System.Management.Automation.PSControl		a
+System.Management.Automation.PSControlGroupBy		s
+System.Management.Automation.PSCredential		s
+System.Management.Automation.PSCustomObject		
+System.Management.Automation.PSDataStreams		s
+System.Management.Automation.PSDebugContext		
+System.Management.Automation.PSDefaultValueAttribute	System.Management.Automation.Internal.ParsingBaseAttribute	s
+System.Management.Automation.PSDriveInfo		
+System.Management.Automation.PSDynamicMember	System.Management.Automation.PSMemberInfo	
+System.Management.Automation.PSEngineEvent		s
+System.Management.Automation.PSEvent	System.Management.Automation.PSMemberInfo	
+System.Management.Automation.PSEventArgs	System.EventArgs	
+System.Management.Automation.PSEventArgsCollection		
+System.Management.Automation.PSEventHandler		
+System.Management.Automation.PSEventJob	System.Management.Automation.Job	
+System.Management.Automation.PSEventManager		a
+System.Management.Automation.PSEventReceivedEventHandler	System.MulticastDelegate	s
+System.Management.Automation.PSEventSubscriber		
+System.Management.Automation.PSEventUnsubscribedEventArgs	System.EventArgs	
+System.Management.Automation.PSEventUnsubscribedEventHandler	System.MulticastDelegate	s
+System.Management.Automation.PSInvalidCastException	System.InvalidCastException	
+System.Management.Automation.PSInvalidOperationException	System.InvalidOperationException	
+System.Management.Automation.PSInvocationSettings		s
+System.Management.Automation.PSInvocationStateChangedEventArgs	System.EventArgs	s
+System.Management.Automation.PSInvocationStateInfo		s
+System.Management.Automation.PSJobStartEventArgs	System.EventArgs	s
+System.Management.Automation.PSListModifier		
+System.Management.Automation.PSMemberInfo		a
+System.Management.Automation.PSMemberSet	System.Management.Automation.PSMemberInfo	
+System.Management.Automation.PSMethod	System.Management.Automation.PSMethodInfo	
+System.Management.Automation.PSMethodInfo	System.Management.Automation.PSMemberInfo	a
+System.Management.Automation.PSModuleInfo		s
+System.Management.Automation.PSNoteProperty	System.Management.Automation.PSPropertyInfo	
+System.Management.Automation.PSNotImplementedException	System.NotImplementedException	
+System.Management.Automation.PSNotSupportedException	System.NotSupportedException	
+System.Management.Automation.PSObject		
+System.Management.Automation.PSObjectDisposedException	System.ObjectDisposedException	
+System.Management.Automation.PSObjectPropertyDescriptor	System.ComponentModel.PropertyDescriptor	
+System.Management.Automation.PSObjectTypeDescriptionProvider	System.ComponentModel.TypeDescriptionProvider	
+System.Management.Automation.PSObjectTypeDescriptor	System.ComponentModel.CustomTypeDescriptor	
+System.Management.Automation.PSParameterizedProperty	System.Management.Automation.PSMethodInfo	
+System.Management.Automation.PSParseError		s
+System.Management.Automation.PSParser		s
+System.Management.Automation.PSPrimitiveDictionary	System.Collections.Hashtable	s
+System.Management.Automation.PSProperty	System.Management.Automation.PSPropertyInfo	
+System.Management.Automation.PSPropertyAdapter		a
+System.Management.Automation.PSPropertyInfo	System.Management.Automation.PSMemberInfo	a
+System.Management.Automation.PSPropertySet	System.Management.Automation.PSMemberInfo	
+System.Management.Automation.PSReference		
+System.Management.Automation.PSScriptMethod	System.Management.Automation.PSMethodInfo	
+System.Management.Automation.PSScriptProperty	System.Management.Automation.PSPropertyInfo	
+System.Management.Automation.PSSecurityException	System.Management.Automation.RuntimeException	
+System.Management.Automation.PSSerializer		as
+System.Management.Automation.PSSessionTypeOption		a
+System.Management.Automation.PSSnapInInfo		
+System.Management.Automation.PSSnapInSpecification		
+System.Management.Automation.PSStyle		s
+System.Management.Automation.PSToken		s
+System.Management.Automation.PSTraceSource		
+System.Management.Automation.PSTransactionContext		s
+System.Management.Automation.PSTransportOption		a
+System.Management.Automation.PSTypeConverter		a
+System.Management.Automation.PSTypeName		
+System.Management.Automation.PSTypeNameAttribute	System.Attribute	
+System.Management.Automation.PSVariable		
+System.Management.Automation.PSVariableIntrinsics		s
+System.Management.Automation.PSVariableProperty	System.Management.Automation.PSNoteProperty	
+System.Management.Automation.PSVersionHashTable	System.Collections.Hashtable	s
+System.Management.Automation.PSVersionInfo		as
+System.Management.Automation.RedirectedException	System.Management.Automation.RuntimeException	
+System.Management.Automation.RemoteCommandInfo	System.Management.Automation.CommandInfo	
+System.Management.Automation.RemoteException	System.Management.Automation.RuntimeException	
+System.Management.Automation.Remoting.BaseTransportManager		a
+System.Management.Automation.Remoting.Client.BaseClientSessionTransportManager	System.Management.Automation.Remoting.Client.BaseClientTransportManager	a
+System.Management.Automation.Remoting.Client.BaseClientTransportManager	System.Management.Automation.Remoting.BaseTransportManager	a
+System.Management.Automation.Remoting.Client.ClientSessionTransportManagerBase	System.Management.Automation.Remoting.Client.BaseClientSessionTransportManager	a
+System.Management.Automation.Remoting.Internal.PSStreamObject		
+System.Management.Automation.Remoting.OriginInfo		
+System.Management.Automation.Remoting.PSCertificateDetails		s
+System.Management.Automation.Remoting.PSDirectException	System.Management.Automation.RuntimeException	
+System.Management.Automation.Remoting.PSIdentity		s
+System.Management.Automation.Remoting.PSPrincipal		s
+System.Management.Automation.Remoting.PSRemotingDataStructureException	System.Management.Automation.RuntimeException	
+System.Management.Automation.Remoting.PSRemotingTransportException	System.Management.Automation.RuntimeException	
+System.Management.Automation.Remoting.PSRemotingTransportRedirectException	System.Management.Automation.Remoting.PSRemotingTransportException	
+System.Management.Automation.Remoting.PSSenderInfo		s
+System.Management.Automation.Remoting.PSSessionConfiguration		a
+System.Management.Automation.Remoting.PSSessionConfigurationData		s
+System.Management.Automation.Remoting.PSSessionOption		s
+System.Management.Automation.Remoting.RemoteSessionNamedPipeServer		s
+System.Management.Automation.Remoting.TransportErrorOccuredEventArgs	System.EventArgs	s
+System.Management.Automation.Remoting.WSMan.ActiveSessionsChangedEventArgs	System.EventArgs	s
+System.Management.Automation.Remoting.WSMan.WSManServerChannelEvents		as
+System.Management.Automation.Remoting.WSManPluginManagedEntryInstanceWrapper		s
+System.Management.Automation.Remoting.WSManPluginManagedEntryWrapper		s
+System.Management.Automation.RunspacePoolStateInfo		s
+System.Management.Automation.RunspaceRepository	System.Management.Automation.Repository[System.Management.Automation.Runspaces.PSSession]	
+System.Management.Automation.Runspaces.AliasPropertyData	System.Management.Automation.Runspaces.TypeMemberData	s
+System.Management.Automation.Runspaces.CodeMethodData	System.Management.Automation.Runspaces.TypeMemberData	s
+System.Management.Automation.Runspaces.CodePropertyData	System.Management.Automation.Runspaces.TypeMemberData	s
+System.Management.Automation.Runspaces.Command		s
+System.Management.Automation.Runspaces.CommandCollection	System.Collections.ObjectModel.Collection[System.Management.Automation.Runspaces.Command]	s
+System.Management.Automation.Runspaces.CommandParameter		s
+System.Management.Automation.Runspaces.CommandParameterCollection	System.Collections.ObjectModel.Collection[System.Management.Automation.Runspaces.CommandParameter]	s
+System.Management.Automation.Runspaces.ConstrainedSessionStateEntry	System.Management.Automation.Runspaces.InitialSessionStateEntry	a
+System.Management.Automation.Runspaces.ContainerConnectionInfo	System.Management.Automation.Runspaces.RunspaceConnectionInfo	s
+System.Management.Automation.Runspaces.FormatTable		s
+System.Management.Automation.Runspaces.FormatTableLoadException	System.Management.Automation.RuntimeException	
+System.Management.Automation.Runspaces.InitialSessionState		
+System.Management.Automation.Runspaces.InitialSessionStateEntry		a
+System.Management.Automation.Runspaces.InvalidPipelineStateException	System.SystemException	
+System.Management.Automation.Runspaces.InvalidRunspacePoolStateException	System.SystemException	
+System.Management.Automation.Runspaces.InvalidRunspaceStateException	System.SystemException	
+System.Management.Automation.Runspaces.MemberSetData	System.Management.Automation.Runspaces.TypeMemberData	
+System.Management.Automation.Runspaces.NamedPipeConnectionInfo	System.Management.Automation.Runspaces.RunspaceConnectionInfo	s
+System.Management.Automation.Runspaces.NotePropertyData	System.Management.Automation.Runspaces.TypeMemberData	s
+System.Management.Automation.Runspaces.Pipeline		a
+System.Management.Automation.Runspaces.PipelineStateEventArgs	System.EventArgs	s
+System.Management.Automation.Runspaces.PipelineStateInfo		s
+System.Management.Automation.Runspaces.PipelineWriter		a
+System.Management.Automation.Runspaces.PowerShellProcessInstance		s
+System.Management.Automation.Runspaces.PropertySetData	System.Management.Automation.Runspaces.TypeMemberData	s
+System.Management.Automation.Runspaces.PSConsoleLoadException	System.SystemException	
+System.Management.Automation.Runspaces.PSSession		s
+System.Management.Automation.Runspaces.PSSnapInException	System.Management.Automation.RuntimeException	
+System.Management.Automation.Runspaces.RemotingDebugRecord	System.Management.Automation.DebugRecord	
+System.Management.Automation.Runspaces.RemotingErrorRecord	System.Management.Automation.ErrorRecord	
+System.Management.Automation.Runspaces.RemotingInformationRecord	System.Management.Automation.InformationRecord	
+System.Management.Automation.Runspaces.RemotingProgressRecord	System.Management.Automation.ProgressRecord	
+System.Management.Automation.Runspaces.RemotingVerboseRecord	System.Management.Automation.VerboseRecord	
+System.Management.Automation.Runspaces.RemotingWarningRecord	System.Management.Automation.WarningRecord	
+System.Management.Automation.Runspaces.Runspace		a
+System.Management.Automation.Runspaces.RunspaceAttribute	System.Management.Automation.ArgumentTransformationAttribute	s
+System.Management.Automation.Runspaces.RunspaceAvailabilityEventArgs	System.EventArgs	s
+System.Management.Automation.Runspaces.RunspaceConnectionInfo		a
+System.Management.Automation.Runspaces.RunspaceFactory		as
+System.Management.Automation.Runspaces.RunspaceOpenModuleLoadException	System.Management.Automation.RuntimeException	
+System.Management.Automation.Runspaces.RunspacePool		s
+System.Management.Automation.Runspaces.RunspacePoolStateChangedEventArgs	System.EventArgs	s
+System.Management.Automation.Runspaces.RunspaceStateEventArgs	System.EventArgs	s
+System.Management.Automation.Runspaces.RunspaceStateInfo		s
+System.Management.Automation.Runspaces.ScriptMethodData	System.Management.Automation.Runspaces.TypeMemberData	s
+System.Management.Automation.Runspaces.ScriptPropertyData	System.Management.Automation.Runspaces.TypeMemberData	s
+System.Management.Automation.Runspaces.SessionStateAliasEntry	System.Management.Automation.Runspaces.SessionStateCommandEntry	s
+System.Management.Automation.Runspaces.SessionStateApplicationEntry	System.Management.Automation.Runspaces.SessionStateCommandEntry	s
+System.Management.Automation.Runspaces.SessionStateAssemblyEntry	System.Management.Automation.Runspaces.InitialSessionStateEntry	s
+System.Management.Automation.Runspaces.SessionStateCmdletEntry	System.Management.Automation.Runspaces.SessionStateCommandEntry	s
+System.Management.Automation.Runspaces.SessionStateCommandEntry	System.Management.Automation.Runspaces.ConstrainedSessionStateEntry	a
+System.Management.Automation.Runspaces.SessionStateFormatEntry	System.Management.Automation.Runspaces.InitialSessionStateEntry	s
+System.Management.Automation.Runspaces.SessionStateFunctionEntry	System.Management.Automation.Runspaces.SessionStateCommandEntry	s
+System.Management.Automation.Runspaces.SessionStateProviderEntry	System.Management.Automation.Runspaces.ConstrainedSessionStateEntry	s
+System.Management.Automation.Runspaces.SessionStateProxy		
+System.Management.Automation.Runspaces.SessionStateScriptEntry	System.Management.Automation.Runspaces.SessionStateCommandEntry	s
+System.Management.Automation.Runspaces.SessionStateTypeEntry	System.Management.Automation.Runspaces.InitialSessionStateEntry	s
+System.Management.Automation.Runspaces.SessionStateVariableEntry	System.Management.Automation.Runspaces.ConstrainedSessionStateEntry	s
+System.Management.Automation.Runspaces.SSHConnectionInfo	System.Management.Automation.Runspaces.RunspaceConnectionInfo	s
+System.Management.Automation.Runspaces.TypeData		s
+System.Management.Automation.Runspaces.TypeMemberData		a
+System.Management.Automation.Runspaces.TypeTable		s
+System.Management.Automation.Runspaces.TypeTableLoadException	System.Management.Automation.RuntimeException	
+System.Management.Automation.Runspaces.VMConnectionInfo	System.Management.Automation.Runspaces.RunspaceConnectionInfo	s
+System.Management.Automation.Runspaces.WSManConnectionInfo	System.Management.Automation.Runspaces.RunspaceConnectionInfo	s
+System.Management.Automation.RuntimeDefinedParameter		
+System.Management.Automation.RuntimeDefinedParameterDictionary	System.Collections.Generic.Dictionary[System.String,System.Management.Automation.RuntimeDefinedParameter]	
+System.Management.Automation.RuntimeException	System.SystemException	
+System.Management.Automation.ScopeArgumentCompleter		
+System.Management.Automation.ScriptBlock		
+System.Management.Automation.ScriptBlockToPowerShellNotSupportedException	System.Management.Automation.RuntimeException	
+System.Management.Automation.ScriptCallDepthException	System.SystemException	
+System.Management.Automation.ScriptInfo	System.Management.Automation.CommandInfo	
+System.Management.Automation.ScriptRequiresException	System.Management.Automation.RuntimeException	
+System.Management.Automation.Security.SystemPolicy		s
+System.Management.Automation.SecurityDescriptorCmdletProviderIntrinsics		s
+System.Management.Automation.SemanticVersion		s
+System.Management.Automation.SessionState		s
+System.Management.Automation.SessionStateException	System.Management.Automation.RuntimeException	
+System.Management.Automation.SessionStateUnauthorizedAccessException	System.Management.Automation.SessionStateException	
+System.Management.Automation.SettingValueExceptionEventArgs	System.EventArgs	
+System.Management.Automation.SetValueException	System.Management.Automation.ExtendedTypeSystemException	
+System.Management.Automation.SetValueInvocationException	System.Management.Automation.SetValueException	
+System.Management.Automation.Signature		s
+System.Management.Automation.StartRunspaceDebugProcessingEventArgs	System.EventArgs	s
+System.Management.Automation.SteppablePipeline		s
+System.Management.Automation.Subsystem.DSC.ICrossPlatformDsc		i
+System.Management.Automation.Subsystem.Feedback.FeedbackContext		s
+System.Management.Automation.Subsystem.Feedback.FeedbackHub		as
+System.Management.Automation.Subsystem.Feedback.FeedbackItem		s
+System.Management.Automation.Subsystem.Feedback.FeedbackResult		
+System.Management.Automation.Subsystem.Feedback.IFeedbackProvider		i
+System.Management.Automation.Subsystem.ISubsystem		i
+System.Management.Automation.Subsystem.Prediction.CommandPrediction		as
+System.Management.Automation.Subsystem.Prediction.ICommandPredictor		i
+System.Management.Automation.Subsystem.Prediction.PredictionClient		s
+System.Management.Automation.Subsystem.Prediction.PredictionContext		s
+System.Management.Automation.Subsystem.Prediction.PredictionResult		s
+System.Management.Automation.Subsystem.Prediction.PredictiveSuggestion		s
+System.Management.Automation.Subsystem.Prediction.SuggestionPackage	System.ValueType	sv
+System.Management.Automation.Subsystem.SubsystemInfo		a
+System.Management.Automation.Subsystem.SubsystemManager		as
+System.Management.Automation.SupportsWildcardsAttribute	System.Management.Automation.Internal.ParsingBaseAttribute	s
+System.Management.Automation.SwitchParameter	System.ValueType	sv
+System.Management.Automation.TableControl	System.Management.Automation.PSControl	s
+System.Management.Automation.TableControlBuilder		s
+System.Management.Automation.TableControlColumn		s
+System.Management.Automation.TableControlColumnHeader		s
+System.Management.Automation.TableControlRow		s
+System.Management.Automation.TableRowDefinitionBuilder		s
+System.Management.Automation.TerminateException	System.Management.Automation.FlowControlException	s
+System.Management.Automation.Tracing.BaseChannelWriter		a
+System.Management.Automation.Tracing.CallbackNoParameter	System.MulticastDelegate	s
+System.Management.Automation.Tracing.CallbackWithState	System.MulticastDelegate	s
+System.Management.Automation.Tracing.CallbackWithStateAndArgs	System.MulticastDelegate	s
+System.Management.Automation.Tracing.EtwActivity		a
+System.Management.Automation.Tracing.EtwEvent	System.Attribute	s
+System.Management.Automation.Tracing.EtwEventArgs	System.EventArgs	
+System.Management.Automation.Tracing.EtwEventCorrelator		
+System.Management.Automation.Tracing.IEtwActivityReverter		i
+System.Management.Automation.Tracing.IEtwEventCorrelator		i
+System.Management.Automation.Tracing.NullWriter	System.Management.Automation.Tracing.BaseChannelWriter	s
+System.Management.Automation.Tracing.PowerShellChannelWriter	System.Management.Automation.Tracing.BaseChannelWriter	s
+System.Management.Automation.Tracing.PowerShellTraceSource		s
+System.Management.Automation.Tracing.PowerShellTraceSourceFactory		as
+System.Management.Automation.Tracing.Tracer	System.Management.Automation.Tracing.EtwActivity	s
+System.Management.Automation.ValidateArgumentsAttribute	System.Management.Automation.Internal.CmdletMetadataAttribute	a
+System.Management.Automation.ValidateCountAttribute	System.Management.Automation.ValidateArgumentsAttribute	s
+System.Management.Automation.ValidateDriveAttribute	System.Management.Automation.ValidateArgumentsAttribute	
+System.Management.Automation.ValidateEnumeratedArgumentsAttribute	System.Management.Automation.ValidateArgumentsAttribute	a
+System.Management.Automation.ValidateLengthAttribute	System.Management.Automation.ValidateEnumeratedArgumentsAttribute	s
+System.Management.Automation.ValidateNotNullAttribute	System.Management.Automation.NullValidationAttributeBase	s
+System.Management.Automation.ValidateNotNullOrAttributeBase	System.Management.Automation.NullValidationAttributeBase	a
+System.Management.Automation.ValidateNotNullOrEmptyAttribute	System.Management.Automation.ValidateNotNullOrAttributeBase	s
+System.Management.Automation.ValidateNotNullOrWhiteSpaceAttribute	System.Management.Automation.ValidateNotNullOrAttributeBase	s
+System.Management.Automation.ValidatePatternAttribute	System.Management.Automation.ValidateEnumeratedArgumentsAttribute	s
+System.Management.Automation.ValidateRangeAttribute	System.Management.Automation.ValidateEnumeratedArgumentsAttribute	s
+System.Management.Automation.ValidateScriptAttribute	System.Management.Automation.ValidateEnumeratedArgumentsAttribute	s
+System.Management.Automation.ValidateSetAttribute	System.Management.Automation.ValidateEnumeratedArgumentsAttribute	s
+System.Management.Automation.ValidateTrustedDataAttribute	System.Management.Automation.ValidateArgumentsAttribute	s
+System.Management.Automation.ValidateUserDriveAttribute	System.Management.Automation.ValidateDriveAttribute	s
+System.Management.Automation.ValidationMetadataException	System.Management.Automation.MetadataException	
+System.Management.Automation.VariableBreakpoint	System.Management.Automation.Breakpoint	
+System.Management.Automation.VariablePath		
+System.Management.Automation.VerbInfo		
+System.Management.Automation.VerboseRecord	System.Management.Automation.InformationalRecord	
+System.Management.Automation.VerbsCommon		as
+System.Management.Automation.VerbsCommunications		as
+System.Management.Automation.VerbsData		as
+System.Management.Automation.VerbsDiagnostic		as
+System.Management.Automation.VerbsLifecycle		as
+System.Management.Automation.VerbsOther		as
+System.Management.Automation.VerbsSecurity		as
+System.Management.Automation.VTUtility		s
+System.Management.Automation.WarningRecord	System.Management.Automation.InformationalRecord	
+System.Management.Automation.WideControl	System.Management.Automation.PSControl	s
+System.Management.Automation.WideControlBuilder		s
+System.Management.Automation.WideControlEntryItem		s
+System.Management.Automation.WildcardPattern		s
+System.Management.Automation.WildcardPatternException	System.Management.Automation.RuntimeException	
+Microsoft.Management.Infrastructure.CimClass		s
+Microsoft.Management.Infrastructure.CimConverter		as
+Microsoft.Management.Infrastructure.CimException	System.Exception	
+Microsoft.Management.Infrastructure.CimInstance		s
+Microsoft.Management.Infrastructure.CimProperty		a
+Microsoft.Management.Infrastructure.CimSession		
+Microsoft.Management.Infrastructure.Options.CimSessionOptions		
+Microsoft.Management.Infrastructure.Options.DComSessionOptions	Microsoft.Management.Infrastructure.Options.CimSessionOptions	
+Microsoft.Management.Infrastructure.Options.WSManSessionOptions	Microsoft.Management.Infrastructure.Options.CimSessionOptions	
+Microsoft.Win32.Registry		as
+Microsoft.Win32.RegistryKey	System.MarshalByRefObject	s
+System.Action	System.MulticastDelegate	s
+System.Activator		as
+System.AppContext		as
+System.AppDomain	System.MarshalByRefObject	s
+System.Array		a
+System.Attribute		a
+System.BitConverter		as
+System.Buffer		as
+System.Collections.BitArray		s
+System.Collections.CollectionBase		a
+System.Collections.Concurrent.BlockingCollection		
+System.Collections.Concurrent.ConcurrentBag		
+System.Collections.Concurrent.ConcurrentDictionary		
+System.Collections.Concurrent.ConcurrentQueue		
+System.Collections.Concurrent.ConcurrentStack		
+System.Collections.DictionaryEntry	System.ValueType	sv
+System.Collections.Generic.HashSet		
+System.Collections.Generic.IEnumerable		i
+System.Collections.Generic.IList		i
+System.Collections.Generic.KeyValuePair		as
+System.Collections.Generic.LinkedList		
+System.Collections.Generic.PriorityQueue		
+System.Collections.Generic.Queue		
+System.Collections.Generic.SortedDictionary		
+System.Collections.Generic.SortedList		
+System.Collections.Generic.SortedSet		
+System.Collections.Generic.Stack		
+System.Collections.ICollection		i
+System.Collections.IDictionary		i
+System.Collections.IEnumerable		i
+System.Collections.IList		i
+System.Collections.ObjectModel.ReadOnlyCollection		as
+System.Collections.Queue		
+System.Collections.SortedList		
+System.Collections.Specialized.NameValueCollection	System.Collections.Specialized.NameObjectCollectionBase	
+System.Collections.Stack		
+System.Comparison	System.MulticastDelegate	s
+System.Console		as
+System.Convert		as
+System.Converter	System.MulticastDelegate	s
+System.DBNull		s
+System.Data.DataTable	System.ComponentModel.MarshalByValueComponent	
+System.DateOnly	System.ValueType	sv
+System.DateTimeOffset	System.ValueType	sv
+System.Delegate		a
+System.Diagnostics.Debug		as
+System.Diagnostics.EventLog	System.ComponentModel.Component	
+System.Diagnostics.FileVersionInfo		s
+System.Diagnostics.Process	System.ComponentModel.Component	
+System.Diagnostics.ProcessStartInfo		s
+System.Diagnostics.Stopwatch		
+System.Diagnostics.Trace		s
+System.DirectoryServices.DirectoryEntry	System.ComponentModel.Component	
+System.DirectoryServices.DirectorySearcher	System.ComponentModel.Component	
+System.Drawing.Color	System.ValueType	sv
+System.Drawing.Point	System.ValueType	sv
+System.Drawing.Size	System.ValueType	sv
+System.Enum	System.ValueType	a
+System.Environment		as
+System.EventArgs		
+System.EventHandler	System.MulticastDelegate	s
+System.Func	System.MulticastDelegate	s
+System.GC		as
+System.Globalization.Calendar		a
+System.Globalization.CharUnicodeInfo		as
+System.Globalization.CompareInfo		s
+System.Globalization.CultureInfo		
+System.Globalization.DateTimeFormatInfo		s
+System.Globalization.GregorianCalendar	System.Globalization.Calendar	
+System.Globalization.ISOWeek		as
+System.Globalization.NumberFormatInfo		s
+System.Globalization.TextInfo		s
+System.ICloneable		i
+System.IComparable		i
+System.IDisposable		i
+System.IEquatable		i
+System.IFormattable		i
+System.IO.BinaryReader		
+System.IO.BinaryWriter		
+System.IO.Compression.DeflateStream	System.IO.Stream	
+System.IO.Compression.GZipStream	System.IO.Stream	
+System.IO.Compression.ZLibStream	System.IO.Stream	s
+System.IO.Compression.ZipArchive		
+System.IO.Compression.ZipArchiveEntry		
+System.IO.Compression.ZipFile		as
+System.IO.Compression.ZipFileExtensions		as
+System.IO.Directory		as
+System.IO.DirectoryInfo	System.IO.FileSystemInfo	s
+System.IO.DriveInfo		s
+System.IO.File		as
+System.IO.FileInfo	System.IO.FileSystemInfo	s
+System.IO.FileStream	System.IO.Stream	
+System.IO.FileSystemInfo	System.MarshalByRefObject	a
+System.IO.FileSystemWatcher	System.ComponentModel.Component	
+System.IO.MemoryStream	System.IO.Stream	
+System.IO.Path		as
+System.IO.Stream	System.MarshalByRefObject	a
+System.IO.StreamReader	System.IO.TextReader	
+System.IO.StreamWriter	System.IO.TextWriter	
+System.IO.StringReader	System.IO.TextReader	
+System.IO.StringWriter	System.IO.TextWriter	
+System.IO.TextReader	System.MarshalByRefObject	a
+System.IO.TextWriter	System.MarshalByRefObject	a
+System.IntPtr	System.ValueType	sv
+System.Linq.Enumerable		as
+System.Management.ConnectionOptions	System.Management.ManagementOptions	
+System.Management.DeleteOptions	System.Management.ManagementOptions	
+System.Management.EnumerationOptions	System.Management.ManagementOptions	
+System.Management.EventQuery	System.Management.ManagementQuery	
+System.Management.EventWatcherOptions	System.Management.ManagementOptions	
+System.Management.InvokeMethodOptions	System.Management.ManagementOptions	
+System.Management.ManagementBaseObject	System.ComponentModel.Component	
+System.Management.ManagementClass	System.Management.ManagementObject	
+System.Management.ManagementDateTimeConverter		s
+System.Management.ManagementEventWatcher	System.ComponentModel.Component	
+System.Management.ManagementException	System.SystemException	
+System.Management.ManagementObject	System.Management.ManagementBaseObject	
+System.Management.ManagementObjectCollection		
+System.Management.ManagementObjectSearcher	System.ComponentModel.Component	
+System.Management.ManagementPath		
+System.Management.ManagementScope		
+System.Management.ObjectGetOptions	System.Management.ManagementOptions	
+System.Management.ObjectQuery	System.Management.ManagementQuery	
+System.Management.PutOptions	System.Management.ManagementOptions	
+System.Management.SelectQuery	System.Management.WqlObjectQuery	
+System.Management.WqlEventQuery	System.Management.EventQuery	
+System.Management.WqlObjectQuery	System.Management.ObjectQuery	
+System.Math		as
+System.MathF		as
+System.MulticastDelegate	System.Delegate	a
+System.Net.Cookie		s
+System.Net.CookieCollection		
+System.Net.CookieContainer		
+System.Net.Dns		as
+System.Net.Http.ByteArrayContent	System.Net.Http.HttpContent	
+System.Net.Http.FormUrlEncodedContent	System.Net.Http.ByteArrayContent	
+System.Net.Http.Headers.AuthenticationHeaderValue		
+System.Net.Http.Headers.ContentDispositionHeaderValue		
+System.Net.Http.Headers.MediaTypeHeaderValue		
+System.Net.Http.Headers.MediaTypeWithQualityHeaderValue	System.Net.Http.Headers.MediaTypeHeaderValue	s
+System.Net.Http.HttpClient	System.Net.Http.HttpMessageInvoker	
+System.Net.Http.HttpClientHandler	System.Net.Http.HttpMessageHandler	
+System.Net.Http.HttpContent		a
+System.Net.Http.HttpMethod		
+System.Net.Http.HttpRequestException	System.Exception	
+System.Net.Http.HttpRequestMessage		
+System.Net.Http.HttpResponseMessage		
+System.Net.Http.MultipartContent	System.Net.Http.HttpContent	
+System.Net.Http.MultipartFormDataContent	System.Net.Http.MultipartContent	
+System.Net.Http.SocketsHttpHandler	System.Net.Http.HttpMessageHandler	s
+System.Net.Http.StreamContent	System.Net.Http.HttpContent	
+System.Net.Http.StringContent	System.Net.Http.ByteArrayContent	
+System.Net.HttpWebRequest	System.Net.WebRequest	
+System.Net.HttpWebResponse	System.Net.WebResponse	
+System.Net.IPAddress		
+System.Net.IPEndPoint	System.Net.EndPoint	
+System.Net.Mail.MailAddress		
+System.Net.NetworkCredential		
+System.Net.NetworkInformation.NetworkInterface		a
+System.Net.NetworkInformation.PhysicalAddress		
+System.Net.NetworkInformation.Ping	System.ComponentModel.Component	
+System.Net.NetworkInformation.PingException	System.InvalidOperationException	
+System.Net.NetworkInformation.PingOptions		
+System.Net.NetworkInformation.PingReply		
+System.Net.Security.SslStream	System.Net.Security.AuthenticatedStream	
+System.Net.ServicePointManager		
+System.Net.Sockets.NetworkStream	System.IO.Stream	
+System.Net.Sockets.TcpClient		
+System.Net.Sockets.TcpListener		
+System.Net.Sockets.UdpClient		
+System.Net.WebClient	System.ComponentModel.Component	
+System.Net.WebException	System.InvalidOperationException	
+System.Net.WebProxy		
+System.Net.WebRequest	System.MarshalByRefObject	a
+System.Net.WebResponse	System.MarshalByRefObject	a
+System.Net.WebUtility		as
+System.Predicate	System.MulticastDelegate	s
+System.Random		
+System.Reflection.Assembly		a
+System.Reflection.AssemblyName		s
+System.Reflection.MethodInfo	System.Reflection.MethodBase	a
+System.Reflection.Missing		s
+System.Reflection.PropertyInfo	System.Reflection.MemberInfo	a
+System.Runtime.InteropServices.Marshal		as
+System.Runtime.InteropServices.OSPlatform	System.ValueType	sv
+System.Runtime.InteropServices.RuntimeInformation		as
+System.Security.AccessControl.CommonSecurityDescriptor	System.Security.AccessControl.GenericSecurityDescriptor	s
+System.Security.AccessControl.DirectorySecurity	System.Security.AccessControl.FileSystemSecurity	s
+System.Security.AccessControl.FileSecurity	System.Security.AccessControl.FileSystemSecurity	s
+System.Security.AccessControl.FileSystemAccessRule	System.Security.AccessControl.AccessRule	s
+System.Security.AccessControl.FileSystemAuditRule	System.Security.AccessControl.AuditRule	s
+System.Security.AccessControl.FileSystemSecurity	System.Security.AccessControl.NativeObjectSecurity	a
+System.Security.AccessControl.ObjectSecurity		a
+System.Security.AccessControl.RawSecurityDescriptor	System.Security.AccessControl.GenericSecurityDescriptor	s
+System.Security.AccessControl.RegistryAccessRule	System.Security.AccessControl.AccessRule	s
+System.Security.AccessControl.RegistryAuditRule	System.Security.AccessControl.AuditRule	s
+System.Security.AccessControl.RegistrySecurity	System.Security.AccessControl.NativeObjectSecurity	s
+System.Security.Cryptography.Aes	System.Security.Cryptography.SymmetricAlgorithm	a
+System.Security.Cryptography.HMAC	System.Security.Cryptography.KeyedHashAlgorithm	a
+System.Security.Cryptography.HMACMD5	System.Security.Cryptography.HMAC	
+System.Security.Cryptography.HMACSHA1	System.Security.Cryptography.HMAC	
+System.Security.Cryptography.HMACSHA256	System.Security.Cryptography.HMAC	
+System.Security.Cryptography.HMACSHA384	System.Security.Cryptography.HMAC	
+System.Security.Cryptography.HMACSHA512	System.Security.Cryptography.HMAC	
+System.Security.Cryptography.HashAlgorithm		a
+System.Security.Cryptography.HashAlgorithmName	System.ValueType	sv
+System.Security.Cryptography.IncrementalHash		s
+System.Security.Cryptography.MD5	System.Security.Cryptography.HashAlgorithm	a
+System.Security.Cryptography.MD5CryptoServiceProvider	System.Security.Cryptography.MD5	s
+System.Security.Cryptography.Pkcs.EnvelopedCms		s
+System.Security.Cryptography.ProtectedData		as
+System.Security.Cryptography.RandomNumberGenerator		a
+System.Security.Cryptography.SHA1	System.Security.Cryptography.HashAlgorithm	a
+System.Security.Cryptography.SHA1CryptoServiceProvider	System.Security.Cryptography.SHA1	s
+System.Security.Cryptography.SHA1Managed	System.Security.Cryptography.SHA1	s
+System.Security.Cryptography.SHA256	System.Security.Cryptography.HashAlgorithm	a
+System.Security.Cryptography.SHA256CryptoServiceProvider	System.Security.Cryptography.SHA256	s
+System.Security.Cryptography.SHA256Managed	System.Security.Cryptography.SHA256	s
+System.Security.Cryptography.SHA384	System.Security.Cryptography.HashAlgorithm	a
+System.Security.Cryptography.SHA384Managed	System.Security.Cryptography.SHA384	s
+System.Security.Cryptography.SHA512	System.Security.Cryptography.HashAlgorithm	a
+System.Security.Cryptography.SHA512CryptoServiceProvider	System.Security.Cryptography.SHA512	s
+System.Security.Cryptography.SHA512Managed	System.Security.Cryptography.SHA512	s
+System.Security.Cryptography.X509Certificates.X500DistinguishedName	System.Security.Cryptography.AsnEncodedData	s
+System.Security.Cryptography.X509Certificates.X509Certificate		
+System.Security.Cryptography.X509Certificates.X509Certificate2	System.Security.Cryptography.X509Certificates.X509Certificate	
+System.Security.Cryptography.X509Certificates.X509Certificate2Collection	System.Security.Cryptography.X509Certificates.X509CertificateCollection	
+System.Security.Cryptography.X509Certificates.X509CertificateLoader		as
+System.Security.Cryptography.X509Certificates.X509Extension	System.Security.Cryptography.AsnEncodedData	
+System.Security.Cryptography.X509Certificates.X509ExtensionCollection		s
+System.Security.Cryptography.X509Certificates.X509Store		s
+System.Security.Principal.IdentityReference		a
+System.Security.Principal.NTAccount	System.Security.Principal.IdentityReference	s
+System.Security.Principal.SecurityIdentifier	System.Security.Principal.IdentityReference	s
+System.Security.Principal.WindowsIdentity	System.Security.Claims.ClaimsIdentity	
+System.Security.Principal.WindowsPrincipal	System.Security.Claims.ClaimsPrincipal	
+System.Security.SecureString		s
+System.ServiceProcess.ServiceController	System.ComponentModel.Component	
+System.StringComparer		a
+System.Text.ASCIIEncoding	System.Text.Encoding	
+System.Text.Decoder		a
+System.Text.Encoder		a
+System.Text.Encoding		a
+System.Text.Json.JsonDocument		s
+System.Text.Json.JsonSerializer		as
+System.Text.RegularExpressions.Group	System.Text.RegularExpressions.Capture	
+System.Text.RegularExpressions.Match	System.Text.RegularExpressions.Group	
+System.Text.RegularExpressions.MatchCollection		
+System.Text.RegularExpressions.MatchEvaluator	System.MulticastDelegate	s
+System.Text.RegularExpressions.Regex		
+System.Text.StringBuilder		s
+System.Text.UTF32Encoding	System.Text.Encoding	s
+System.Text.UTF7Encoding	System.Text.Encoding	
+System.Text.UTF8Encoding	System.Text.Encoding	
+System.Text.UnicodeEncoding	System.Text.Encoding	
+System.Threading.AutoResetEvent	System.Threading.EventWaitHandle	s
+System.Threading.CancellationToken	System.ValueType	sv
+System.Threading.CancellationTokenSource		
+System.Threading.CountdownEvent		
+System.Threading.EventWaitHandle	System.Threading.WaitHandle	
+System.Threading.Interlocked		as
+System.Threading.ManualResetEvent	System.Threading.EventWaitHandle	s
+System.Threading.ManualResetEventSlim		
+System.Threading.Monitor		as
+System.Threading.Mutex	System.Threading.WaitHandle	s
+System.Threading.ParameterizedThreadStart	System.MulticastDelegate	s
+System.Threading.Semaphore	System.Threading.WaitHandle	s
+System.Threading.SemaphoreSlim		
+System.Threading.Tasks.Task		
+System.Threading.Thread	System.Runtime.ConstrainedExecution.CriticalFinalizerObject	s
+System.Threading.ThreadStart	System.MulticastDelegate	s
+System.Threading.TimerCallback	System.MulticastDelegate	s
+System.Threading.WaitCallback	System.MulticastDelegate	s
+System.Threading.WaitHandle	System.MarshalByRefObject	a
+System.TimeOnly	System.ValueType	sv
+System.TimeZone		a
+System.TimeZoneInfo		s
+System.Timers.Timer	System.ComponentModel.Component	
+System.Tuple		as
+System.UIntPtr	System.ValueType	sv
+System.Uri		
+System.UriBuilder		
+System.Version		s
+System.WeakReference		
+System.Web.HttpUtility		s
+System.Xml.Linq.XDocument	System.Xml.Linq.XContainer	
+System.Xml.Linq.XElement	System.Xml.Linq.XContainer	
+System.Xml.NameTable	System.Xml.XmlNameTable	
+System.Xml.XmlAttribute	System.Xml.XmlNode	
+System.Xml.XmlCharacterData	System.Xml.XmlLinkedNode	a
+System.Xml.XmlComment	System.Xml.XmlCharacterData	
+System.Xml.XmlDeclaration	System.Xml.XmlLinkedNode	
+System.Xml.XmlDocument	System.Xml.XmlNode	
+System.Xml.XmlElement	System.Xml.XmlLinkedNode	
+System.Xml.XmlLinkedNode	System.Xml.XmlNode	a
+System.Xml.XmlNamedNodeMap		
+System.Xml.XmlNamespaceManager		
+System.Xml.XmlNode		a
+System.Xml.XmlNodeList		a
+System.Xml.XmlReader		a
+System.Xml.XmlReaderSettings		s
+System.Xml.XmlText	System.Xml.XmlCharacterData	
+System.Xml.XmlTextReader	System.Xml.XmlReader	
+System.Xml.XmlTextWriter	System.Xml.XmlWriter	
+System.Xml.XmlWriter		a
+System.Xml.XmlWriterSettings		s

@@ -1,0 +1,9 @@
+name	status	note
+Get-PSReadLineOption	partial	Same properties, order and defaults as PSReadLine 2.4.5; the object is a snapshot, changing its properties has no effect
+Set-PSReadLineOption	partial	Colours, modes, history, bell, prompt and errors compared; no prediction plugins exist, so Plugin and HistoryAndPlugin offer history only
+Get-PSReadLineKeyHandler	full	Default tables of the Windows, Emacs and Vi modes, order, groups and chords compared; descriptions have their own wording
+Set-PSReadLineKeyHandler	full	Functions, script blocks, chords and errors compared; script blocks also run in a pseudo console
+Remove-PSReadLineKeyHandler	full	Compared
+PSConsoleHostReadLine	partial	Run in a pseudo console only; a function with this name replaces the editor
+TabExpansion2	partial	149 inputs compared; types, members and commands are those this shell has; -ast uses the text of the tree; -options is ignored
+Register-ArgumentCompleter	partial	14 inputs compared; completers get simplified command trees (CommandElements, Extent, Value, ParameterName)

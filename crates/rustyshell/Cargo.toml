@@ -1,0 +1,22 @@
+[package]
+name = "rustyshell"
+description = "A fast, standalone PowerShell-compatible shell"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "rustyshell"
+path = "src/main.rs"
+
+[dependencies]
+rsh-core.workspace = true
+rsh-cmd-core.workspace = true
+rsh-cmd-utility.workspace = true
+rsh-cmd-management.workspace = true
+rsh-cmd-net.workspace = true
+rsh-cmd-windows.workspace = true
+rsh-cmd-readline.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_Console", "Win32_UI_WindowsAndMessaging"] }

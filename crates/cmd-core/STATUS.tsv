@@ -1,0 +1,133 @@
+Where-Object	full	
+ForEach-Object	full	-Parallel runs on worker threads
+Select-Object	full	
+Sort-Object	full	
+Group-Object	full	
+Measure-Object	full	
+Compare-Object	full	
+Get-Unique	full	
+New-Object	partial	no COM objects in this crate; .NET types as far as the engine knows them
+Add-Member	partial	compared; no CodeProperty or CodeMethod, the members of a MemberSet are added to the object itself, -TypeName is lost on plain values
+Get-Member	partial	methods of .NET types are listed without their signatures, some static methods and events are missing
+Tee-Object	full	
+Write-Output	full	
+Write-Host	full	
+Write-Error	partial	compared; -RecommendedAction is not shown
+Write-Warning	full	
+Write-Verbose	full	
+Write-Debug	full	
+Write-Information	full	
+Write-Progress	partial	accepted and passed on from jobs; the bar was not compared at a console
+Read-Host	partial	without a console compared; -AsSecureString and -MaskInput not run at a real prompt
+Out-Default	full	
+Out-Host	partial	-Paging not run at a console
+Out-Null	full	
+Out-String	full	
+Out-File	full	
+Format-Table	partial	compared; blank lines between groups and the width of columns with own widths differ in some cases
+Format-List	partial	compared; blank lines between groups differ, types are shown with their accelerator names
+Format-Wide	partial	compared; one short case only
+Format-Custom	partial	one short case compared
+Start-Job	partial	compared; runs on a worker thread of this process, not in a new one; -Credential, -RunAs32 and -PSVersion have no effect
+Start-ThreadJob	full	
+Get-Job	full	
+Wait-Job	full	
+Receive-Job	partial	compared; errors of a job are ErrorRecord, not RemotingErrorRecord
+Stop-Job	partial	compared; a stopped thread job is Stopped, in PowerShell Failed
+Remove-Job	full	
+Debug-Job	partial	clear error: the debugger works in the runspace of the prompt only
+Get-Command	partial	compared; implementing types and .NET parameter objects are reduced, OS version of programs without the Windows manifest
+Get-Help	partial	generated from parameter metadata and comment-based help; no descriptions for built-in commands, about topics are a notice with a link; -Online not run
+Update-Help	partial	notice that there are no help files to download
+Save-Help	partial	notice that there are no help files to download
+Get-Module	partial	compared; -CimSession and -PSSession are not possible for remote computers
+Import-Module	partial	script and manifest modules compared; no binary modules, because there is no .NET runtime, and none from remote computers
+Remove-Module	full	
+New-Module	full	
+Export-ModuleMember	full	
+New-ModuleManifest	partial	compared by reading the file back; comments in the file are own texts
+Test-ModuleManifest	full	
+Get-History	full	
+Add-History	full	
+Clear-History	full	
+Invoke-History	full	
+Invoke-Command	partial	local, local sessions and -AsJob compared; ssh only run against a local stand-in for ssh; no WinRM, VM or container
+New-PSSession	partial	local sessions, and ssh with -HostName run against a local stand-in only; no WinRM
+Get-PSSession	partial	as New-PSSession
+Remove-PSSession	partial	as New-PSSession
+Enter-PSSession	partial	sets the session of the prompt; not run at a real prompt
+Exit-PSSession	partial	as Enter-PSSession
+Connect-PSSession	none	clear error: sessions are kept by the WinRM service only
+Disconnect-PSSession	none	clear error: sessions are kept by the WinRM service only
+Receive-PSSession	none	clear error: sessions are kept by the WinRM service only
+New-PSSessionOption	partial	object compared; the options have no effect on ssh
+New-PSTransportOption	partial	object compared; no use without WinRM
+Import-PSSession	partial	run with local sessions, not compared; -FormatTypeName and -Certificate have no effect
+Export-PSSession	partial	run with local sessions, not compared; no format file
+Enable-PSRemoting	none	clear error: no WinRM service
+Disable-PSRemoting	none	clear error: no WinRM service
+Get-PSSessionConfiguration	none	clear error: no WinRM service
+Set-PSSessionConfiguration	none	clear error: no WinRM service
+Register-PSSessionConfiguration	none	clear error: no WinRM service
+Unregister-PSSessionConfiguration	none	clear error: no WinRM service
+Enable-PSSessionConfiguration	none	clear error: no WinRM service
+Disable-PSSessionConfiguration	none	clear error: no WinRM service
+Get-PSSessionCapability	none	clear error: no WinRM service
+New-PSSessionConfigurationFile	partial	file is read back; comments in the file are own texts; without use here
+Test-PSSessionConfigurationFile	partial	checks the syntax and the keys
+New-PSRoleCapabilityFile	partial	file is read back; without use here
+Get-PSHostProcessInfo	partial	lists PowerShell processes by their pipe; this shell opens none, so it does not list itself
+Enter-PSHostProcess	none	clear error: it cannot attach to the engine of another process
+Exit-PSHostProcess	none	see Enter-PSHostProcess
+Get-ExperimentalFeature	partial	there are none, so the list is empty
+Enable-ExperimentalFeature	partial	there are none: error that the name was not found
+Disable-ExperimentalFeature	partial	there are none: error that the name was not found
+Get-PSSubsystem	partial	fixed list, nothing can be registered
+Set-StrictMode	full	
+Set-PSDebug	partial	-Trace 1 and 2 compared; -Step not run at a real prompt
+Register-ArgumentCompleter	partial	stored for the prompt; needs the REPL to use it
+Get-Variable	full	
+Set-Variable	full	
+New-Variable	full	
+Remove-Variable	full	
+Clear-Variable	full	
+Get-Alias	full	
+Set-Alias	full	
+New-Alias	full	
+Remove-Alias	full	
+Export-Alias	full	
+Import-Alias	full	
+Get-Host	partial	compared; the colours in PrivateData cannot be changed
+Get-PSCallStack	partial	compared; Position holds the command only, order of the bound parameters
+Get-TypeData	partial	compared; the list of built-in types is shorter
+Update-TypeData	partial	compared; no CodeProperty or CodeMethod
+Remove-TypeData	full	
+Get-FormatData	partial	table, list and wide views; custom views are reduced
+Update-FormatData	partial	table, list and wide views of ps1xml files; custom views are reduced
+Export-FormatData	partial	as Get-FormatData
+Register-EngineEvent	full	
+Register-ObjectEvent	partial	Timer, FileSystemWatcher, jobs, processes, PowerShell and runspace states; no other .NET events
+New-Event	full	
+Get-Event	full	
+Wait-Event	full	
+Remove-Event	full	
+Unregister-Event	full	
+Get-EventSubscriber	full	
+Set-PSBreakpoint	partial	line, command and variable breakpoints with -Action compared; the debugger prompt was not run interactively
+Get-PSBreakpoint	full	
+Remove-PSBreakpoint	full	
+Enable-PSBreakpoint	full	
+Disable-PSBreakpoint	full	
+Wait-Debugger	partial	debugger prompt not run interactively
+Trace-Command	partial	runs the command; the engine has no trace points, so nothing is written
+Get-TraceSource	partial	short list of sources
+Set-TraceSource	partial	keeps the options; the engine writes no trace
+Get-Runspace	full	
+Debug-Runspace	none	clear error: the debugger works in the runspace of the prompt only
+Get-RunspaceDebug	partial	object compared
+Enable-RunspaceDebug	partial	the settings are kept; -BreakAll does not enter the debugger
+Disable-RunspaceDebug	partial	as Enable-RunspaceDebug
+Add-Type	partial	-AssemblyName and -Path for known assemblies, C# enums; other C# gives a clear error, because there is no compiler
+Show-Command	partial	asks for the parameters at the prompt, no window; not run interactively
+Start-Transcript	partial	compared; own header texts; default folder (Documents) not run
+Stop-Transcript	full	

@@ -1,0 +1,1804 @@
+#### case csv c1
+[pscustomobject]@{a=1;b='x,y';c='q"r'},[pscustomobject]@{a=2;b=$null;c="l`nm"} | ConvertTo-Csv; 'ab','cde' | ConvertTo-Csv; [pscustomobject]@{a=1;b='x y'} | ConvertTo-Csv -UseQuotes AsNeeded; [pscustomobject]@{a=1;b='x'} | ConvertTo-Csv -UseQuotes Never -Delimiter ';'; [pscustomobject]@{a=1;b='x'} | ConvertTo-Csv -QuoteFields b; [pscustomobject]@{a=1} | ConvertTo-Csv -IncludeTypeInformation; [pscustomobject]@{a=1.5;d=[datetime]'2024-01-02'} | ConvertTo-Csv -NoHeader; [ordered]@{x=1;y=2} | ConvertTo-Csv
+#### expect
+"a","b","c"
+"1","x,y","q""r"
+"2",,"l
+m"
+"Length"
+"2"
+"3"
+a,b
+1,x y
+a;b
+1;x
+a,"b"
+1,"x"
+#TYPE System.Management.Automation.PSCustomObject
+"a"
+"1"
+"1.5","1/2/2024 12:00:00 AM"
+"x","y"
+"1","2"
+
+[exit 0]
+#### case csv c2
+"a,b`n1,2`n""x,y"",""q""""r""`n3" | ConvertFrom-Csv; 'a,b','1,2' | ConvertFrom-Csv | fl; 'a;b','1;2' | ConvertFrom-Csv -Delimiter ';'; '1,2' | ConvertFrom-Csv -Header x,y; 'a,a','1,2' | ConvertFrom-Csv
+#### expect
+
+a   b
+-   -
+1   2
+x,y q"r
+3   
+
+
+a : 1
+b : 2
+
+
+a b
+- -
+1 2
+  
+
+
+[err]
+ConvertFrom-Csv: <dir>\case.ps1:2
+Line |
+   2 |  … '; '1,2' | ConvertFrom-Csv -Header x,y; 'a,a','1,2' | ConvertFrom-Csv
+     |                                                          ~~~~~~~~~~~~~~~
+     | The member "a" is already present.
+
+
+[exit 0]
+#### case csv c3
+'a,,c','1,2,3' | ConvertFrom-Csv; '#TYPE My.T','a','1' | ConvertFrom-Csv | % { $_.PSObject.TypeNames[0] }; '# comment','a','1','','2' | ConvertFrom-Csv; ' a , b ','1 , 2' | ConvertFrom-Csv | % { "[$($_.a)]"; $_.PSObject.Properties.Name }
+#### expect
+WARNING: One or more headers were not specified. Default names starting with "H" have been used in place of any missing headers.
+
+a H1 c
+- -- -
+1 2  3
+My.T
+1    
+2    
+[]
+a 
+b 
+
+
+[exit 0]
+#### case csv c4
+[pscustomobject]@{a=1;b='x'} | Export-Csv t.csv; [IO.File]::ReadAllText("$PWD\t.csv"); [pscustomobject]@{a=2;b='y'} | Export-Csv t.csv -Append; Import-Csv t.csv; [pscustomobject]@{a=3} | Export-Csv t.csv -Append; Import-Csv t.csv -Header p,q | select -first 1; [pscustomobject]@{a=3} | Export-Csv t.csv -NoClobber
+#### expect
+"a","b"
+"1","x"
+
+
+a b
+- -
+1 x
+2 y
+  
+
+
+[err]
+Export-Csv: <dir>\case.ps1:2
+Line |
+   2 |  … -Csv t.csv; [pscustomobject]@{a=3} | Export-Csv t.csv -Append; Import …
+     |                                         ~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot append CSV content to the following file: t.csv. The appended object does not have a property that
+     | corresponds to the following column: b. To continue with mismatched properties, add the -Force parameter, and
+     | then retry the command.
+
+Export-Csv: <dir>\case.ps1:2
+Line |
+   2 |  … select -first 1; [pscustomobject]@{a=3} | Export-Csv t.csv -NoClobber
+     |                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | The file '<dir>\t.csv' already exists.
+
+
+[exit 0]
+#### case csv c5
+[pscustomobject]@{a=1;b=2} | ConvertTo-Html; 1,2 | ConvertTo-Html -Fragment
+#### expect
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>HTML TABLE</title>
+</head><body>
+<table>
+<colgroup><col/><col/></colgroup>
+<tr><th>a</th><th>b</th></tr>
+<tr><td>1</td><td>2</td></tr>
+</table>
+</body></html>
+<table>
+</table>
+
+[exit 0]
+#### case csv c6
+[pscustomobject]@{a='<x>';b=2} | ConvertTo-Html -Title T -As List -PreContent '<p>' -PostContent 'e' -CssUri 's.css'; [pscustomobject]@{a=1;b=2} | ConvertTo-Html -Property a,@{n='Z';e={$_.b*2}} -Fragment; [pscustomobject]@{a=1} | ConvertTo-Html -Head '<style></style>' -Body 'B' -Charset utf-8 -Meta @{author='me'} -Transitional
+#### expect
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>T</title>
+<link rel="stylesheet" type="text/css" href="s.css" />
+</head><body>
+<p>
+<table>
+<tr><td>a:</td><td>&lt;x&gt;</td></tr>
+<tr><td>b:</td><td>2</td></tr>
+</table>
+e
+</body></html>
+<table>
+<colgroup><col/><col/></colgroup>
+<tr><th>a</th><th>Z</th></tr>
+<tr><td>1</td><td>4</td></tr>
+</table>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="me">
+<style></style>
+</head><body>
+B
+<table>
+<colgroup><col/></colgroup>
+<tr><th>a</th></tr>
+<tr><td>1</td></tr>
+</table>
+</body></html>
+
+[exit 0]
+#### case csv c7
+"a=1`nb = x y`n# c`n`nd=e=f`ng=\t|" | ConvertFrom-StringData | % { $_.GetEnumerator() | sort Name | % { "$($_.Key)=[$($_.Value)]" } }; ConvertFrom-StringData 'x:1' -Delimiter ':'; ConvertFrom-StringData "a=1`na=2"
+#### expect
+a=[1]
+b=[x y]
+d=[e=f]
+g=[	|]
+
+Name                           Value
+----                           -----
+x                              1
+
+
+[err]
+ConvertFrom-StringData: <dir>\case.ps1:2
+Line |
+   2 |  … om-StringData 'x:1' -Delimiter ':'; ConvertFrom-StringData "a=1`na=2"
+     |                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Data item 'a' in line 'a=2' is already defined. 
+
+
+[exit 0]
+#### case csv c8
+1..3 | Join-String -Separator ','; 'a','b' | Join-String -SingleQuote -Separator ', '; 'a','b' | Join-String -DoubleQuote; 1..2 | Join-String -FormatString '<{0}>' -OutputPrefix '[' -OutputSuffix ']'; [pscustomobject]@{n='q'},[pscustomobject]@{n='w'} | Join-String n '-'; [pscustomobject]@{n='q'} | Join-String {$_.n*2}; $OFS=';'; 1..3 | Join-String
+#### expect
+1,2,3
+'a', 'b'
+"a""b"
+[<1><2>]
+q-w
+qq
+1;2;3
+
+[exit 0]
+#### case csv c10
+"a,b,c`r`n""x"" y ,z""q,1 , 2 `r`n,,`r`n  s  ,""a`r`nb"",3,4`r`n5" | ConvertFrom-Csv | % { "[$($_.a)][$($_.b)][$($_.c)]" }; 'a','','b' | ConvertFrom-Csv | measure | % Count; '#Fields: a b','1 2' | ConvertFrom-Csv -Delimiter ' '; 'a,b' | ConvertFrom-Csv; $r = 'a,b','1' | ConvertFrom-Csv; $null -eq $r.b; $r.b -eq ''
+#### expect
+[x y ][z"q][1 ]
+[][][]
+[s ][a
+b][3]
+[5][][]
+1
+True
+False
+
+[exit 0]
+#### case csv c14
+'k = a\\b\u0041','','  # c','z' | ConvertFrom-StringData; "k = a\\b\u0041`n`n  # c`nx=`n y = 1 = 2 " | ConvertFrom-StringData | % { $_.Keys.Count; "[$($_.k)][$($_.x)][$($_.y)]"; $_.GetType().Name }; ConvertFrom-StringData ''
+#### expect
+
+Name                           Value
+----                           -----
+k                              a\bA
+3
+[a\bA][][1 = 2]
+Hashtable
+
+
+[err]
+ConvertFrom-StringData: <dir>\case.ps1:2
+Line |
+   2 |  'k = a\\b\u0041','','  # c','z' | ConvertFrom-StringData; "k = a\\b\u …
+     |                                    ~~~~~~~~~~~~~~~~~~~~~~
+     | Data line 'z' is not in 'name=value' format. 
+
+
+[exit 0]
+#### case fmt f1
+[xml]'<a k="1"/>' | % a; [pscustomobject]@{k=5;z=1}; [version]'1.2'
+#### expect
+
+k
+-
+1
+5
+
+
+
+[exit 0]
+#### case fmt f2
+[version]'1.2'; [pscustomobject]@{k=5;Major=1}; [timespan]::Zero
+#### expect
+
+Major  Minor  Build  Revision
+-----  -----  -----  --------
+1      2      -1     -1
+
+k     : 5
+Major : 1
+
+
+Ticks             : 0
+Days              : 0
+Hours             : 0
+Milliseconds      : 0
+Microseconds      : 0
+Nanoseconds       : 0
+Minutes           : 0
+Seconds           : 0
+TotalDays         : 0
+TotalHours        : 0
+TotalMilliseconds : 0
+TotalMicroseconds : 0
+TotalNanoseconds  : 0
+TotalMinutes      : 0
+TotalSeconds      : 0
+
+
+
+[exit 0]
+#### case fmt f3
+[pscustomobject]@{k=5;Major=1}; [version]'1.2'; [xml]'<a k="1"/>' | % a
+#### expect
+
+k Major
+- -----
+5     1
+      1
+1      
+
+
+[exit 0]
+#### case fmt f4
+[xml]'<a k="1"/>'; [version]'1.2'
+#### expect
+
+a
+-
+a
+
+
+
+[exit 0]
+#### case fmt f5
+$x=[xml]'<a xmlns="urn:q"><b/><c></c></a>'; $e=$x.CreateElement('n'); [void]$x.a.AppendChild($e); $x.OuterXml; $x.a.b.GetType().Name; $f=$x.CreateElement('p','m','urn:m'); [void]$x.a.AppendChild($f); $f.SetAttribute('k','urn:k','v'); $x.OuterXml; $f.OuterXml; $x.a.InnerXml; $x.Save("$PWD\q.xml"); [IO.File]::ReadAllText("$PWD\q.xml"); $f.SetAttribute('w','urn:zz','v'); $f.OuterXml
+#### expect
+<a xmlns="urn:q"><b /><c></c><n xmlns="" /></a>
+String
+v
+<a xmlns="urn:q"><b /><c></c><n xmlns="" /><p:m d2p1:k="v" xmlns:d2p1="urn:k" xmlns:p="urn:m" /></a>
+<p:m d1p1:k="v" xmlns:d1p1="urn:k" xmlns:p="urn:m" />
+<b xmlns="urn:q" /><c xmlns="urn:q"></c><n /><p:m d1p1:k="v" xmlns:d1p1="urn:k" xmlns:p="urn:m" />
+<a xmlns="urn:q">
+  <b />
+  <c>
+  </c>
+  <n xmlns="" />
+  <p:m d2p1:k="v" xmlns:d2p1="urn:k" xmlns:p="urn:m" />
+</a>
+v
+<p:m d1p1:k="v" d1p2:w="v" xmlns:d1p2="urn:zz" xmlns:d1p1="urn:k" xmlns:p="urn:m" />
+
+[exit 0]
+#### case fmt f6
+$w=[System.IO.StringWriter]::new(); $s=[System.Xml.XmlWriterSettings]::new(); $s.Indent=$true; $x=[System.Xml.XmlWriter]::Create($w,$s); $x.WriteStartElement('a'); $x.WriteAttributeString('k','v<'); $x.WriteElementString('b','t'); $x.WriteStartElement('c'); $x.WriteEndElement(); $x.WriteStartElement('d'); $x.WriteFullEndElement(); $x.WriteEndElement(); $x.Close(); $w.ToString(); $w=[System.IO.StringWriter]::new(); $t=[System.Xml.XmlTextWriter]::new($w); $t.Formatting='Indented'; ([xml]'<a><b>1</b><c></c></a>').WriteContentTo($t); $t.Flush(); $w.ToString(); $w=[System.IO.StringWriter]::new(); ([xml]'<?xml version="1.0"?><a><b>1</b></a>').Save($w); $w.ToString(); $b=[System.Text.StringBuilder]::new(); $x=[System.Xml.XmlWriter]::Create($b); ([xml]'<a><b>1</b></a>').Save($x); $b.ToString()
+#### expect
+<?xml version="1.0" encoding="utf-16"?>
+<a k="v&lt;">
+  <b>t</b>
+  <c />
+  <d></d>
+</a>
+<a>
+  <b>1</b>
+  <c>
+  </c>
+</a>
+<?xml version="1.0" encoding="utf-16"?>
+<a>
+  <b>1</b>
+</a>
+<?xml version="1.0" encoding="utf-16"?><a><b>1</b></a>
+
+[exit 0]
+#### case fmt f7
+$x=[xml]'<?xml version="1.0" encoding="utf-8"?><a>é</a>'; $x.Save("$PWD\q.xml"); [IO.File]::ReadAllBytes("$PWD\q.xml")[0..4] -join ' '; $y=[xml](Get-Content "$PWD\q.xml"); $y.a; $z=New-Object System.Xml.XmlDocument; $z.PreserveWhitespace=$true; $z.LoadXml("<a>`n <b/>`n</a>"); $z.OuterXml; $z.a.ChildNodes.Count; $z.a.b.GetType().Name
+#### expect
+239 187 191 60 63
+é
+<a>
+ <b />
+</a>
+3
+String
+
+[exit 0]
+#### case fmt f8
+$x=[xml]'<a><b id="1"/><b id="2"/></a>'; try { $x.a.b='q' } catch { $_.Exception.Message; $_.FullyQualifiedErrorId }; try { $x.a.zz='q' } catch { $_.Exception.Message; $_.FullyQualifiedErrorId }; try { $x.SelectNodes('//[') } catch { $_.Exception.Message }; try { [void]$x.AppendChild($x.CreateElement('z')) } catch { $_.Exception.Message; $_.FullyQualifiedErrorId }; $x.a | gm -MemberType Property | % Definition; $x.a.b[0].id = 5; $x.a.b[0].id; $x.a.b | ? id -eq 2 | % { $_.ParentNode.RemoveChild($_) } | Out-Null; $x.OuterXml; $x.a.b.id
+#### expect
+Cannot set "b" because only strings can be used as values to set XmlNode properties.
+XmlNodeSetRestrictionsMoreThanOneNode
+Exception setting "zz": "The property 'zz' cannot be found on this object. Verify that the property exists and can be set."
+ExceptionWhenSetting
+Exception calling "SelectNodes" with "1" argument(s): "Expression must evaluate to a node-set."
+Exception calling "AppendChild" with "1" argument(s): "This document already has a 'DocumentElement' node."
+InvalidOperationException
+System.Object[] b {get;}
+5
+<a><b id="5" /></a>
+5
+
+[exit 0]
+#### case fmt f9
+foreach($t in '<a','<a>x','<a b=1/>','<a b="1" b="2"/>','<a>&zz;</a>','text','<a/><b/>','','<a><b></a></b>','<p:a/>','<a>&</a>','<1a/>') { try { $null=[xml]$t; 'ok' } catch { $_.Exception.Message } }
+#### expect
+Cannot convert value "<a" to type "System.Xml.XmlDocument". Error: "Data at the root level is invalid. Line 1, position 1."
+Cannot convert value "<a>x" to type "System.Xml.XmlDocument". Error: "Unexpected end of file has occurred. The following elements are not closed: a. Line 1, position 5."
+Cannot convert value "<a b=1/>" to type "System.Xml.XmlDocument". Error: "'1' is an unexpected token. The expected token is '"' or '''. Line 1, position 6."
+Cannot convert value "<a b="1" b="2"/>" to type "System.Xml.XmlDocument". Error: "'b' is a duplicate attribute name. Line 1, position 10."
+Cannot convert value "<a>&zz;</a>" to type "System.Xml.XmlDocument". Error: "Reference to undeclared entity 'zz'. Line 1, position 5."
+Cannot convert value "text" to type "System.Xml.XmlDocument". Error: "The specified node cannot be inserted as the valid child of this node, because the specified node is the wrong type."
+Cannot convert value "<a/><b/>" to type "System.Xml.XmlDocument". Error: "This document already has a 'DocumentElement' node."
+ok
+Cannot convert value "<a><b></a></b>" to type "System.Xml.XmlDocument". Error: "The 'b' start tag on line 1 position 5 does not match the end tag of 'a'. Line 1, position 9."
+Cannot convert value "<p:a/>" to type "System.Xml.XmlDocument". Error: "'p' is an undeclared prefix. Line 1, position 2."
+Cannot convert value "<a>&</a>" to type "System.Xml.XmlDocument". Error: "An error occurred while parsing EntityName. Line 1, position 5."
+Cannot convert value "<1a/>" to type "System.Xml.XmlDocument". Error: "Name cannot begin with the '1' character, hexadecimal value 0x31. Line 1, position 2."
+
+[exit 0]
+#### case fmt f10
+foreach($t in '<a','<a>x','text','<a/><b/>','','<a/>x','<!--c-->',' <?xml version="1.0"?><a/>','<?xml version="1.0" encoding="utf-8" standalone="yes"?><!DOCTYPE a><a/>','<a>]]></a>','<a k="<"/>','<a></a >','<a/>  ','<a xmlns:p="u" p:x="1"/>') { $d=[System.Xml.XmlDocument]::new(); try { $d.LoadXml($t); $d.OuterXml } catch { $_.Exception.Message } }
+#### expect
+Exception calling "LoadXml" with "1" argument(s): "Data at the root level is invalid. Line 1, position 1."
+Exception calling "LoadXml" with "1" argument(s): "Unexpected end of file has occurred. The following elements are not closed: a. Line 1, position 5."
+Exception calling "LoadXml" with "1" argument(s): "Data at the root level is invalid. Line 1, position 1."
+Exception calling "LoadXml" with "1" argument(s): "There are multiple root elements. Line 1, position 6."
+Exception calling "LoadXml" with "1" argument(s): "Root element is missing."
+Exception calling "LoadXml" with "1" argument(s): "Data at the root level is invalid. Line 1, position 5."
+Exception calling "LoadXml" with "1" argument(s): "Root element is missing."
+Exception calling "LoadXml" with "1" argument(s): "Unexpected XML declaration. The XML declaration must be the first node in the document, and no whitespace characters are allowed to appear before it. Line 1, position 4."
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!DOCTYPE a[]><a />
+Exception calling "LoadXml" with "1" argument(s): "']]>' is not allowed in character data. Line 1, position 4."
+Exception calling "LoadXml" with "1" argument(s): "'<', hexadecimal value 0x3C, is an invalid attribute character. Line 1, position 7."
+<a></a>
+<a />
+<a xmlns:p="u" p:x="1" />
+
+[exit 0]
+#### case fmt f11
+$x=[xml]'<r><b>1</b><b>2</b><c><b>3</b></c></r>'; $x.GetElementsByTagName('b').Count; $x.r.GetElementsByTagName('b')[1].InnerText; $x.r.b[0]; $x['r'].Name; $x.r['c'].InnerXml; $x.r.c.b; $x.r.c.ParentNode.Name; $x.r.c.OwnerDocument.GetType().Name; $x.r.c.PreviousSibling.InnerText; $x.r.FirstChild.NextSibling.InnerText; $n=$x.CreateElement('d'); [void]$x.r.InsertBefore($n,$x.r.c); [void]$x.r.ReplaceChild($x.CreateTextNode('T'),$x.r.FirstChild); $x.OuterXml; $x.r.InnerXml='<z/>'; $x.OuterXml; $x.r.InnerText='&'; $x.OuterXml; $x.r.RemoveAll(); $x.OuterXml; $x.r.IsEmpty; $x.DocumentElement -eq $x.r; $x.r.NodeType; $x.NodeType; foreach($e in $x.r){ 'one' }; $x.r.ToString(); $x.ToString(); $x.r.Equals($x.r)
+#### expect
+3
+2
+1
+r
+<b>3</b>
+3
+r
+XmlDocument
+2
+2
+<r>T<b>2</b><d /><c><b>3</b></c></r>
+<r><z /></r>
+<r>&amp;</r>
+<r>&amp;</r>
+False
+Document
+one
+&
+#document
+True
+
+[err]
+InvalidOperation: <dir>\case.ps1:2
+Line |
+   2 |  … x.OuterXml; $x.r.InnerText='&'; $x.OuterXml; $x.r.RemoveAll(); $x.Out …
+     |                                                 ~~~~~~~~~~~~~~~~
+     | Method invocation failed because [System.String] does not contain a method named 'RemoveAll'.
+
+
+[exit 0]
+#### case fmt2 g1
+[regex]'a'; [pscustomobject]@{Options=1}; [version]'1.2'
+#### expect
+
+Options RightToLeft MatchTimeout
+------- ----------- ------------
+   None       False -00:00:00.0010000
+      1             
+                    
+
+
+[exit 0]
+#### case fmt2 g2
+class A{$x=1;$y=2}; class B{$x=3;$z=4}; [A]::new(); [B]::new(); [pscustomobject]@{x=9}
+#### expect
+
+x y
+- -
+1 2
+3  
+9  
+
+
+[exit 0]
+#### case fmt2 g3
+$null=5; 'a'
+#### expect
+a
+
+[exit 0]
+#### case fmt2 g4
+foreach($t in 1) { $null=[string]$t; 'ok' }
+#### expect
+ok
+
+[exit 0]
+#### case fmt2 g5
+foreach($t in 1) { try { $null=[string]$t; 'ok' } catch { 1 } }
+#### expect
+ok
+
+[exit 0]
+#### case fmt2 g6
+[System.Collections.Generic.KeyValuePair[string,int]]::new('a',1); [pscustomobject]@{Key=5}
+#### expect
+
+Key Value
+--- -----
+a       1
+5        
+
+
+[exit 0]
+#### case json j1
+@{a=1} | ConvertTo-Json; [pscustomobject]@{a=1;b='x';c=$null;d=$true;e=1.5;f=@(1,2);g=@{};h=@();i=@{z=@{y=1}}} | ConvertTo-Json; 1,2 | ConvertTo-Json; ,@(1) | ConvertTo-Json; 'a"b\/<>&é' | ConvertTo-Json; ConvertTo-Json @(1,2) -Compress; $null | ConvertTo-Json; ConvertTo-Json $null; ConvertTo-Json @(); 5 | ConvertTo-Json -AsArray
+#### expect
+{
+  "a": 1
+}
+{
+  "a": 1,
+  "b": "x",
+  "c": null,
+  "d": true,
+  "e": 1.5,
+  "f": [
+    1,
+    2
+  ],
+  "g": {},
+  "h": [],
+  "i": {
+    "z": {
+      "y": 1
+    }
+  }
+}
+[
+  1,
+  2
+]
+[
+  1
+]
+"a\"b\\/<>&é"
+[1,2]
+null
+null
+[]
+[
+  5
+]
+
+[exit 0]
+#### case json j2
+$o=@{a=@{b=@{c=@{d=1}}}}; $o | ConvertTo-Json; $o | ConvertTo-Json -Depth 1 -Compress; $o | ConvertTo-Json -Depth 0 -Compress; [pscustomobject]@{a=@(@(1,@(2,@(3))))} | ConvertTo-Json -Compress
+#### expect
+WARNING: Resulting JSON is truncated as serialization has exceeded the set depth of 2.
+{
+  "a": {
+    "b": {
+      "c": "System.Collections.Hashtable"
+    }
+  }
+}
+WARNING: Resulting JSON is truncated as serialization has exceeded the set depth of 1.
+{"a":{"b":"System.Collections.Hashtable"}}
+WARNING: Resulting JSON is truncated as serialization has exceeded the set depth of 0.
+{"a":"System.Collections.Hashtable"}
+WARNING: Resulting JSON is truncated as serialization has exceeded the set depth of 2.
+{"a":[1,[2,"3"]]}
+
+[exit 0]
+#### case json j3
+[ordered]@{d=[datetime]'2024-01-02 03:04:05';u=[datetime]::SpecifyKind([datetime]'2024-01-02','Utc');t=[timespan]'01:02:03';g=[guid]'00000000-0000-0000-0000-000000000001';e=[DayOfWeek]::Monday;c=[char]'x';v=[version]'1.2';u2=[uri]'http://a/b';l=[long]5;dec=1.10d;dbl=1.0;f=[float]1.5;big=1e20;n=[double]::NaN;by=[byte]5;by2=[byte[]](1,2)} | ConvertTo-Json -Depth 1
+#### expect
+{
+  "d": "2024-01-02T03:04:05",
+  "u": "2024-01-02T00:00:00Z",
+  "t": {
+    "Ticks": 37230000000,
+    "Days": 0,
+    "Hours": 1,
+    "Milliseconds": 0,
+    "Microseconds": 0,
+    "Nanoseconds": 0,
+    "Minutes": 2,
+    "Seconds": 3,
+    "TotalDays": 0.043090277777777776,
+    "TotalHours": 1.0341666666666667,
+    "TotalMilliseconds": 3723000.0,
+    "TotalMicroseconds": 3723000000.0,
+    "TotalNanoseconds": 3723000000000.0,
+    "TotalMinutes": 62.05,
+    "TotalSeconds": 3723.0
+  },
+  "g": "00000000-0000-0000-0000-000000000001",
+  "e": 1,
+  "c": "x",
+  "v": {
+    "Major": 1,
+    "Minor": 2,
+    "Build": -1,
+    "Revision": -1,
+    "MajorRevision": -1,
+    "MinorRevision": -1
+  },
+  "u2": "http://a/b",
+  "l": 5,
+  "dec": 1.10,
+  "dbl": 1.0,
+  "f": 1.5,
+  "big": 1E+20,
+  "n": "NaN",
+  "by": 5,
+  "by2": [
+    1,
+    2
+  ]
+}
+
+[exit 0]
+#### case json j4
+[DayOfWeek]::Monday | ConvertTo-Json; [DayOfWeek]::Monday | ConvertTo-Json -EnumsAsStrings; "a`tb`n`u{1}`u{7f}`u{2028}é😀'" | ConvertTo-Json; "é<'&" | ConvertTo-Json -EscapeHandling EscapeNonAscii; "é<'&" | ConvertTo-Json -EscapeHandling EscapeHtml
+#### expect
+1
+"Monday"
+"a\tb\n\u0001\u2028é😀'"
+"\u00e9<'&"
+"é\u003c\u0027\u0026"
+
+[exit 0]
+#### case json j5
+$j='{"a":1,"b":[1,2.5,"x",null,true],"c":{"d":"e"},"n":123456789012,"big":123456789012345678901234567890,"f":1e3,"neg":-5}' | ConvertFrom-Json; $j; $j.b.Count; $j.a.GetType().Name; $j.n.GetType().Name; $j.big.GetType().Name; $j.f.GetType().Name; $j.b[1].GetType().Name; $j.c.d; $j.b.GetType().Name
+#### expect
+
+a   : 1
+b   : {1, 2.5, x, $null…}
+c   : @{d=e}
+n   : 123456789012
+big : 123456789012345678901234567890
+f   : 1000
+neg : -5
+
+5
+Int64
+Int64
+BigInteger
+Double
+Double
+e
+Object[]
+
+[exit 0]
+#### case json j6
+'[1,2,3]' | ConvertFrom-Json | % { "i$_" }; ('[1,2,3]' | ConvertFrom-Json).Count; '[1]' | ConvertFrom-Json -NoEnumerate | % { $_.GetType().Name }; '"2024-01-02T03:04:05Z"' | ConvertFrom-Json; '{"d":"2024-01-02T03:04:05"}' | ConvertFrom-Json | % { $_.d.GetType().Name; $_.d.Kind }; '{"d":"2024-01-02T03:04:05Z"}' | ConvertFrom-Json -DateKind String | % d; '{"d":"2024-01-02T03:04:05+02:00"}' | ConvertFrom-Json | % { $_.d; $_.d.Kind }
+#### expect
+i1
+i2
+i3
+3
+Object[]
+
+Tuesday, January 2, 2024 3:04:05 AM
+DateTime
+Unspecified
+2024-01-02T03:04:05Z
+Tuesday, January 2, 2024 2:04:05 AM
+Local
+
+
+[exit 0]
+#### case json j7
+$h='{"a":1,"A":2,"b":{"c":3}}' | ConvertFrom-Json -AsHashtable; $h.GetType().Name; $h.Count; $h['a']; $h['A']; $h.b.GetType().Name; '{"":1}' | ConvertFrom-Json -AsHashtable | % Count
+#### expect
+OrderedHashtable
+3
+1
+2
+OrderedHashtable
+1
+
+[exit 0]
+#### case json j8
+'{"a":1,"A":2}' | ConvertFrom-Json
+#### expect
+
+[err]
+ConvertFrom-Json: <dir>\case.ps1:2
+Line |
+   2 |  '{"a":1,"A":2}' | ConvertFrom-Json
+     |                    ~~~~~~~~~~~~~~~~
+     | Cannot convert the JSON string because it contains keys with different casing. Please use the -AsHashTable
+     | switch instead. The key that was attempted to be added to the existing key 'a' was 'A'.
+
+
+[exit 0]
+#### case json j9
+'{"a":' | ConvertFrom-Json
+#### expect
+
+[err]
+ConvertFrom-Json: <dir>\case.ps1:2
+Line |
+   2 |  '{"a":' | ConvertFrom-Json
+     |            ~~~~~~~~~~~~~~~~
+     | Conversion from JSON failed with error: Unexpected end when deserializing object. Path 'a', line 1, position 5.
+
+
+[exit 0]
+#### case json j10
+'{a:1}' | ConvertFrom-Json; "{'a':'b'}" | ConvertFrom-Json; '{"a":1,}' | ConvertFrom-Json; '/*x*/ {"a":1 // y
+}' | ConvertFrom-Json; '' | ConvertFrom-Json; 'null' | ConvertFrom-Json; 'true' | ConvertFrom-Json; '5' | ConvertFrom-Json
+#### expect
+
+a
+-
+1
+b
+1
+1
+True
+5
+
+
+[exit 0]
+#### case json j11
+'abc' | ConvertFrom-Json
+#### expect
+
+[err]
+ConvertFrom-Json: <dir>\case.ps1:2
+Line |
+   2 |  'abc' | ConvertFrom-Json
+     |          ~~~~~~~~~~~~~~~~
+     | Conversion from JSON failed with error: Unexpected character encountered while parsing value: a. Path '', line
+     | 0, position 0.
+
+
+[exit 0]
+#### case json j12
+'{"a":1}','{"b":2}' | ConvertFrom-Json; '{','"a":1','}' | ConvertFrom-Json; '{"a":1} x' | ConvertFrom-Json
+#### expect
+
+a
+-
+1
+ 
+1
+
+
+[err]
+ConvertFrom-Json: <dir>\case.ps1:2
+Line |
+   2 |  … n; '{','"a":1','}' | ConvertFrom-Json; '{"a":1} x' | ConvertFrom-Json
+     |                                                         ~~~~~~~~~~~~~~~~
+     | Conversion from JSON failed with error: Additional text encountered after finished reading JSON content: x. Path
+     | '', line 1, position 8.
+
+
+[exit 0]
+#### case json j14
+(1..3 | % { [pscustomobject]@{i=$_} }) | ConvertTo-Json; [pscustomobject]@{s=[pscustomobject]@{}} | ConvertTo-Json; 'x' | Add-Member n 5 -PassThru | ConvertTo-Json; @{1='a';'b'=2} | ConvertTo-Json -Compress; ConvertTo-Json "a" -Compress; [ordered]@{a='1';b=@('x',@{c=1})} | ConvertTo-Json
+#### expect
+[
+  {
+    "i": 1
+  },
+  {
+    "i": 2
+  },
+  {
+    "i": 3
+  }
+]
+{
+  "s": {}
+}
+"x"
+"a"
+{
+  "a": "1",
+  "b": [
+    "x",
+    {
+      "c": 1
+    }
+  ]
+}
+
+[err]
+ConvertTo-Json: <dir>\case.ps1:2
+Line |
+   2 |  … u | ConvertTo-Json; @{1='a';'b'=2} | ConvertTo-Json -Compress; Conver …
+     |                                         ~~~~~~~~~~~~~~~~~~~~~~~~
+     | The type 'System.Collections.Hashtable' is not supported for serialization or deserialization of a dictionary.
+     | Keys must be strings.
+
+
+[exit 0]
+#### case json j15
+@{a=[System.Collections.Generic.List[int]](1,2)} | ConvertTo-Json; class P{[int]$X=1;[string]$Y='q'}; [P]::new() | ConvertTo-Json; [pscustomobject]@{a={ x }} | ConvertTo-Json -Depth 1 -WarningAction SilentlyContinue | % Length; $true | ConvertTo-Json; 1.5 | ConvertTo-Json; 100000000000000000000d | ConvertTo-Json
+#### expect
+{
+  "a": [
+    1,
+    2
+  ]
+}
+{
+  "X": 1,
+  "Y": "q"
+}
+388
+true
+1.5
+100000000000000000000.0
+
+[exit 0]
+#### case json2 k1
+$s='{"type":"object","properties":{"a":{"type":"string"},"b":{"type":"integer","minimum":3}},"required":["c"],"additionalProperties":false}'; '{"a":1,"b":2,"z":1}' | Test-Json -Schema $s; '{"c":1}' | Test-Json -Schema '{"properties":{"c":{"type":"integer"}}}'
+#### expect
+False
+True
+
+[err]
+Test-Json: <dir>\case.ps1:2
+Line |
+   2 |  … erties":false}'; '{"a":1,"b":2,"z":1}' | Test-Json -Schema $s; '{"c": …
+     |                                             ~~~~~~~~~~~~~~~~~~~~
+     | The JSON is not valid with the schema: Required properties ["c"] are not present at ''
+
+Test-Json: <dir>\case.ps1:2
+Line |
+   2 |  … erties":false}'; '{"a":1,"b":2,"z":1}' | Test-Json -Schema $s; '{"c": …
+     |                                             ~~~~~~~~~~~~~~~~~~~~
+     | The JSON is not valid with the schema: Value is "integer" but should be "string" at '/a'
+
+Test-Json: <dir>\case.ps1:2
+Line |
+   2 |  … erties":false}'; '{"a":1,"b":2,"z":1}' | Test-Json -Schema $s; '{"c": …
+     |                                             ~~~~~~~~~~~~~~~~~~~~
+     | The JSON is not valid with the schema: 2 should be at least 3 at '/b'
+
+Test-Json: <dir>\case.ps1:2
+Line |
+   2 |  … erties":false}'; '{"a":1,"b":2,"z":1}' | Test-Json -Schema $s; '{"c": …
+     |                                             ~~~~~~~~~~~~~~~~~~~~
+     | The JSON is not valid with the schema: All values fail against the false schema at '/z'
+
+
+[exit 0]
+#### case json2 k2
+function t($j,$s){ $e=$null; $r = $j | Test-Json -Schema $s -ErrorVariable e -ErrorAction SilentlyContinue; "$r"; $e | % { "  " + $_.Exception.Message + ' | ' + $_.FullyQualifiedErrorId } }
+t '5' '{"type":"string"}'; t '5' '{"type":["string","null"]}'; t '"abc"' '{"minLength":4}'; t '"abc"' '{"maxLength":2}'; t '"abc"' '{"pattern":"^x"}'; t '5' '{"enum":[1,2]}'; t '5' '{"const":6}'; t '5' '{"maximum":4}'; t '5' '{"exclusiveMaximum":5}'; t '5' '{"exclusiveMinimum":5}'; t '5' '{"multipleOf":2}'
+t '[1,1]' '{"uniqueItems":true}'; t '[1]' '{"minItems":2}'; t '[1,2]' '{"maxItems":1}'; t '["a"]' '{"items":{"type":"number"}}'; t '[1]' '{"contains":{"type":"string"}}'; t '{}' '{"minProperties":1}'; t '{"a":1,"b":2}' '{"maxProperties":1}'
+t '5' '{"anyOf":[{"type":"string"},{"minimum":6}]}'; t '5' '{"oneOf":[{"type":"integer"},{"minimum":4}]}'; t '5' '{"allOf":[{"type":"integer"},{"minimum":7}]}'; t '5' '{"not":{"type":"integer"}}'; t '{"a":1}' '{"$defs":{"q":{"type":"string"}},"properties":{"a":{"$ref":"#/$defs/q"}}}'; t '{"a":1}' '{"patternProperties":{"^a":{"type":"string"}}}'; t '{"a":1}' '{"dependentRequired":{"a":["b"]}}'; t '5' '{"if":{"type":"integer"},"then":{"minimum":9},"else":false}'; t '5' 'false'; t '{"a":1}' '{"propertyNames":{"minLength":2}}'
+#### expect
+False
+  The JSON is not valid with the schema: Value is "integer" but should be "string" at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Value is "integer" but should be "string, null" at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Value should be at least 4 characters at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Value should be at most 2 characters at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: The string value is not a match for the indicated regular expression at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Value should match one of the values specified by the enum at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Expected "6" at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: 5 should be at most 4 at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: 5 should be less than 5 at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: 5 should be greater than 5 at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: 5 should be a multiple of 2 at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Found duplicates at the following index pairs: "(0, 1)" at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Value should have at least 2 items at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Value should have at most 1 items at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Value is "string" but should be "number" at '/0' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Value should contain at least 1 matching items at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+  The JSON is not valid with the schema: Value is "integer" but should be "string" at '/0' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Value should have at least 1 properties at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Value should have at most 1 properties at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Value is "integer" but should be "string" at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+  The JSON is not valid with the schema: 5 should be at least 6 at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Expected 1 matching subschema but found 2 at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: 5 should be at least 7 at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+False
+  The JSON is not valid with the schema: Value is "integer" but should be "string" at '/a' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Value is "integer" but should be "string" at '/a' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Some required property dependencies are missing: {"a":["b"]} at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: 5 should be at least 9 at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: All values fail against the false schema at '' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+False
+  The JSON is not valid with the schema: Value should be at least 2 characters at '/a' | InvalidJsonAgainstSchemaDetailed,Microsoft.PowerShell.Commands.TestJsonCommand
+
+[exit 0]
+#### case json2 k3
+'{"a":1}' | Test-Json -Schema '{"type":"foo"'; '{"a":1}' | Test-Json -Schema '{"type":"foo"}'; '{"a":1,}' | Test-Json; '{"a":1,}' | Test-Json -Options AllowTrailingCommas; '{"a":1 /*c*/}' | Test-Json -Options IgnoreComments; '' | Test-Json; '"2024"' | Test-Json; '{"a":"2024-13-01"}' | Test-Json -Schema '{"properties":{"a":{"format":"date"}}}'; '{"a":"x"}' | Test-Json -Schema '{"properties":{"a":{"format":"email"}}}'
+#### expect
+True
+True
+False
+True
+True
+True
+True
+True
+
+[err]
+Test-Json: <dir>\case.ps1:2
+Line |
+   2 |  '{"a":1}' | Test-Json -Schema '{"type":"foo"'; '{"a":1}' | Test-Json  …
+     |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot parse the JSON schema.
+
+Test-Json: <dir>\case.ps1:2
+Line |
+   2 |  … "type":"foo"'; '{"a":1}' | Test-Json -Schema '{"type":"foo"}'; '{"a": …
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot parse the JSON schema.
+
+Test-Json: <dir>\case.ps1:2
+Line |
+   2 |  …  | Test-Json -Schema '{"type":"foo"}'; '{"a":1,}' | Test-Json; '{"a": …
+     |                                                        ~~~~~~~~~
+     | Cannot parse the JSON.
+
+Test-Json: <dir>\case.ps1:2
+Line |
+   2 |  … 1 /*c*/}' | Test-Json -Options IgnoreComments; '' | Test-Json; '"2024 …
+     |                                                        ~~~~~~~~~
+     | Cannot bind argument to parameter 'Json' because it is an empty string.
+
+
+[exit 0]
+#### case json2 k4
+'{"a":1}' > j.json; '{"type":"array"}' > s.json; Test-Json -Path j.json; Test-Json -Path j.json -SchemaFile s.json; '{"a":1}' | Test-Json -SchemaFile s.json; Test-Json -LiteralPath nope.json; '{"a":1}' | Test-Json -SchemaFile nope.json
+#### expect
+True
+False
+False
+
+[err]
+Test-Json: <dir>\case.ps1:2
+Line |
+   2 |  … -Json -Path j.json; Test-Json -Path j.json -SchemaFile s.json; '{"a": …
+     |                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | The JSON is not valid with the schema: Value is "object" but should be "array" at ''
+
+Test-Json: <dir>\case.ps1:2
+Line |
+   2 |  …  -SchemaFile s.json; '{"a":1}' | Test-Json -SchemaFile s.json; Test-J …
+     |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | The JSON is not valid with the schema: Value is "object" but should be "array" at ''
+
+Test-Json: <dir>\case.ps1:2
+Line |
+   2 |  … est-Json -SchemaFile s.json; Test-Json -LiteralPath nope.json; '{"a": …
+     |                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find path 'nope.json' because it does not exist.
+
+Test-Json: <dir>\case.ps1:2
+Line |
+   2 |  … n -LiteralPath nope.json; '{"a":1}' | Test-Json -SchemaFile nope.json
+     |                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Can not open JSON schema file: <dir>\nope.json
+
+
+[exit 0]
+#### case json2 k5
+foreach($t in '{"a" 1}','{"a":1 "b":2}','[1,2','[1 2]','{"a":[1,{"b":}]}','"abc','{,}','[1,]','[,1]','[1,,2]','{"a":tru}','nul','{"":1}','{"a":1,"a":2}','01','0x1F','1.','.5','-','+1','NaN','Infinity','undefined','{"a":"\u00e9\n\q"}','"\ud83d\ude00"',"`"a`nb`"",'[1]]','}',"{`n  ""a"": x}",'1.5e400','123456789012345678901.5') { try { $r = $t | ConvertFrom-Json -NoEnumerate; "$t => " + ($r | ConvertTo-Json -Compress) } catch { "$t => " + $_.Exception.Message; $_.FullyQualifiedErrorId } }
+#### expect
+{"a" 1} => Conversion from JSON failed with error: Invalid character after parsing property name. Expected ':' but got: 1. Path '', line 1, position 5.
+System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+{"a":1 "b":2} => Conversion from JSON failed with error: After parsing a value an unexpected character was encountered: ". Path 'a', line 1, position 7.
+System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+[1,2 => [1,2]
+[1 2] => Conversion from JSON failed with error: After parsing a value an unexpected character was encountered: 2. Path '[0]', line 1, position 3.
+System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+{"a":[1,{"b":}]} => Conversion from JSON failed with error: Unexpected character encountered while parsing value: }. Path 'a[1].b', line 1, position 13.
+System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+"abc => Conversion from JSON failed with error: Unterminated string. Expected delimiter: ". Path '', line 1, position 4.
+System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+{,} => Conversion from JSON failed with error: Invalid property identifier character: ,. Path '', line 1, position 1.
+System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+[1,] => 1
+[,1] => [null,1]
+[1,,2] => [1,null,2]
+{"a":tru} => Conversion from JSON failed with error: Error parsing boolean value. Path 'a', line 1, position 8.
+System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+nul => Conversion from JSON failed with error: Unexpected end when reading JSON. Path '', line 1, position 3.
+System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+{"":1} => The provided JSON includes a property whose name is an empty string, this is only supported using the -AsHashTable switch.
+EmptyKeyInJsonString,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+{"a":1,"a":2} => {"a":2}
+01 => 1
+0x1F => 31
+1. => 1.0
+.5 => 0.5
+- => Conversion from JSON failed with error: Input string '-' is not a valid number. Path '', line 1, position 1.
+System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
++1 => Conversion from JSON failed with error: Unexpected character encountered while parsing value: +. Path '', line 0, position 0.
+System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+NaN => "NaN"
+Infinity => "Infinity"
+undefined => null
+{"a":"\u00e9\n\q"} => Conversion from JSON failed with error: Bad JSON escape sequence: \q. Path 'a', line 1, position 16.
+System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+"\ud83d\ude00" => "😀"
+"a
+b" => "a\nb"
+[1]] => Conversion from JSON failed with error: Additional text encountered after finished reading JSON content: ]. Path '', line 1, position 3.
+System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+} => Conversion from JSON failed with error: Unexpected character encountered while parsing value: }. Path '', line 0, position 0.
+System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+{
+  "a": x} => Conversion from JSON failed with error: Unexpected character encountered while parsing value: x. Path 'a', line 2, position 7.
+System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+1.5e400 => "Infinity"
+123456789012345678901.5 => 1.2345678901234568E+20
+
+[exit 0]
+#### case json2 k6
+'{"a":{"b":{"c":1}}}' | ConvertFrom-Json -Depth 1; '{"a":{"b":{"c":1}}}' | ConvertFrom-Json -Depth 3 | % { $_.a.b.c }; 1 | ConvertTo-Json -Depth 101; '{"d":"/Date(0)/","e":"2024-01-02","f":"2024-01-02T03:04:05.123","g":"2024-01-02 03:04:05","h":"2024-01-02T03:04"}' | ConvertFrom-Json | % { $_.d.GetType().Name; $_.e.GetType().Name; $_.f.GetType().Name; $_.g.GetType().Name; $_.h.GetType().Name }; '{"d":"2024-01-02T03:04:05+02:00"}' | ConvertFrom-Json -DateKind Offset | % { $_.d.GetType().Name; "$($_.d)" }; '{"d":"2024-01-02T03:04:05"}' | ConvertFrom-Json -DateKind Utc | % { $_.d.Kind; $_.d.Hour }; '{"d":"2024-01-02T03:04:05Z"}' | ConvertFrom-Json -DateKind Local | % { $_.d.Kind; $_.d.Hour }
+#### expect
+1
+DateTime
+String
+DateTime
+String
+String
+DateTimeOffset
+01/02/2024 03:04:05 +02:00
+Utc
+3
+Local
+4
+
+[err]
+ConvertFrom-Json: <dir>\case.ps1:2
+Line |
+   2 |  '{"a":{"b":{"c":1}}}' | ConvertFrom-Json -Depth 1; '{"a":{"b":{"c":1} …
+     |                          ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Conversion from JSON failed with error: The reader's MaxDepth of 1 has been exceeded. Path 'a', line 1, position
+     | 6.
+
+ConvertTo-Json: <dir>\case.ps1:2
+Line |
+   2 |  … Json -Depth 3 | % { $_.a.b.c }; 1 | ConvertTo-Json -Depth 101; '{"d": …
+     |                                                              ~~~
+     | Cannot validate argument on parameter 'Depth'. The 101 argument is greater than the maximum allowed range of
+     | 100. Supply an argument that is less than or equal to 100 and then try the command again.
+
+
+[exit 0]
+#### case misc m1
+'abc','xbz','none' | Select-String b; 'aXa','b' | Select-String x -CaseSensitive; 'aa b aa' | Select-String aa -AllMatches | % { $_.Matches.Count }; 'a','b' | Select-String b -NotMatch; 'abc' | Select-String b -Quiet; 'q' | Select-String b -Quiet; 'a.c','abc' | Select-String 'a.c' -SimpleMatch; 'abc' | Select-String 'b' -Raw; ('abc' | Select-String b).Line; ('abc' | Select-String b) | fl *
+#### expect
+
+abc
+xbz
+2
+a
+True
+a.c
+abc
+abc
+
+
+IgnoreCase : True
+LineNumber : 1
+Line       : abc
+Filename   : InputStream
+Path       : InputStream
+Pattern    : b
+Context    : 
+Matches    : {0}
+
+
+[exit 0]
+#### case misc m2
+"one`ntwo`nthree`nfour`nfive" > f.txt; Select-String t f.txt; Select-String three f.txt -Context 1; Select-String three f.txt -Context 1,0 | % { $_.Context.PreContext }; Select-String o f.txt -List; (Select-String o f.txt).LineNumber; Select-String -Path *.txt -Pattern 'fiv|on' | % { "$($_.Filename):$($_.LineNumber):$_" }; (Select-String two f.txt).Path -like '*f.txt'; 'x' | Select-String x | % { "$_"; $_.Path; $_.LineNumber }
+#### expect
+
+f.txt:2:two
+f.txt:3:three
+  f.txt:2:two
+> f.txt:3:three
+  f.txt:4:four
+two
+f.txt:1:one
+1
+2
+4
+f.txt:1:<dir>\f.txt:1:one
+f.txt:5:<dir>\f.txt:5:five
+True
+x
+InputStream
+1
+
+
+[exit 0]
+#### case misc m4
+'abc' | Out-File k.txt -NoNewline; Get-FileHash k.txt | % { $_.Algorithm; $_.Hash }; foreach($a in 'MD5','SHA1','SHA384','SHA512'){ (Get-FileHash k.txt -Algorithm $a).Hash }; $b=[Text.Encoding]::UTF8.GetBytes('abc'); [BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash($b)); [Convert]::ToHexString([System.Security.Cryptography.MD5]::HashData($b)); $h=[System.Security.Cryptography.HMACSHA256]::new($b); [Convert]::ToHexString($h.ComputeHash($b)); [Convert]::ToHexString([System.Security.Cryptography.HMACSHA1]::HashData($b,$b)); [System.Security.Cryptography.SHA256]::Create().HashSize; Get-FileHash nope.txt
+#### expect
+SHA256
+BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD
+900150983CD24FB0D6963F7D28E17F72
+A9993E364706816ABA3E25717850C26C9CD0D89D
+CB00753F45A35E8BB5A03D699AC65007272C32AB0EDED1631A8B605A43FF5BED8086072BA1E7CC2358BAECA134C825A7
+DDAF35A193617ABACC417349AE20413112E6FA4E89A97EA20A9EEEE64B55D39A2192992A274FC1A836BA3C23A3FEEBBD454D4423643CE80E2A9AC94FA54CA49F
+BA-78-16-BF-8F-01-CF-EA-41-41-40-DE-5D-AE-22-23-B0-03-61-A3-96-17-7A-9C-B4-10-FF-61-F2-00-15-AD
+900150983CD24FB0D6963F7D28E17F72
+2F02E24AE2E1FE880399F27600AFA88364E6062BF9BBE114B32FA8F23D03608A
+5B333A389B4E9A2358AC5392BF2A64DC68E3C943
+256
+
+[err]
+Get-FileHash: <dir>\case.ps1:2
+Line |
+   2 |  … curity.Cryptography.SHA256]::Create().HashSize; Get-FileHash nope.txt
+     |                                                    ~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find path '<dir>\nope.txt' because it
+     | does not exist.
+
+
+[exit 0]
+#### case misc m6
+New-TimeSpan -Hours 1 -Minutes 30; New-TimeSpan '2024-01-01' '2024-01-03' | % TotalDays; (New-TimeSpan).Ticks; New-TimeSpan -Days 2 | % ToString; [datetime]'2024-01-01' | New-TimeSpan -End '2024-01-02' | % Hours; (New-TimeSpan -Milliseconds 5).Ticks
+#### expect
+
+Days              : 0
+Hours             : 1
+Minutes           : 30
+Seconds           : 0
+Milliseconds      : 0
+Ticks             : 54000000000
+TotalDays         : 0.0625
+TotalHours        : 1.5
+TotalMinutes      : 90
+TotalSeconds      : 5400
+TotalMilliseconds : 5400000
+
+2
+0
+2.00:00:00
+0
+50000
+
+[exit 0]
+#### case misc m10
+$o=[pscustomobject]@{l=[System.Collections.ArrayList](1,2,3)}; $o | Update-List l -Add 4 -Remove 1 | % l; Update-List -Add 1 -Remove 2 | % { $_.GetType().Name }; $o | Update-List -Property l -Replace 9 | % l
+#### expect
+2
+3
+4
+Hashtable
+9
+
+[exit 0]
+#### case misc m14
+@{a=1;b=[pscustomobject]@{c=1.5;d=$null;e=@(1,'x')};f=[datetime]'2024-01-02';g=$true;h=[DayOfWeek]::Friday} | Export-Clixml o.xml; $r=Import-Clixml o.xml; $r.a; $r.b.c; $r.b.e.Count; $r.f; $r.g; $r.h; $r.b.PSObject.TypeNames; 'x' | ConvertTo-CliXml; 'x' | ConvertTo-CliXml | ConvertFrom-CliXml; [pscustomobject]@{n=1} | ConvertTo-CliXml
+#### expect
+1
+1.5
+2
+
+Tuesday, January 2, 2024 12:00:00 AM
+True
+
+Value : Friday
+
+Deserialized.System.Management.Automation.PSCustomObject
+Deserialized.System.Object
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <S>x</S>
+</Objs>
+x
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <Obj RefId="0">
+    <TN RefId="0">
+      <T>System.Management.Automation.PSCustomObject</T>
+      <T>System.Object</T>
+    </TN>
+    <MS>
+      <I32 N="n">1</I32>
+    </MS>
+  </Obj>
+</Objs>
+
+
+[exit 0]
+#### case misc m15
+1,2 | Export-Clixml p.xml; Import-Clixml p.xml; [ordered]@{z=1;y=2} | ConvertTo-CliXml; [timespan]'1.02:03:04' | ConvertTo-CliXml; [regex]'a' | ConvertTo-CliXml -Depth 1; [byte[]](1,2) | ConvertTo-CliXml; ,[byte[]](1,2) | ConvertTo-CliXml; "a`nb`u{1}_x0041_" | ConvertTo-CliXml; { x } | ConvertTo-CliXml; [version]'1.2' | ConvertTo-CliXml; [xml]'<a/>' | ConvertTo-CliXml; [guid]::Empty | ConvertTo-CliXml; 1.5d | ConvertTo-CliXml; [char]'c' | ConvertTo-CliXml
+#### expect
+1
+2
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <Obj RefId="0">
+    <TN RefId="0">
+      <T>System.Collections.Specialized.OrderedDictionary</T>
+      <T>System.Object</T>
+    </TN>
+    <DCT>
+      <En>
+        <S N="Key">z</S>
+        <I32 N="Value">1</I32>
+      </En>
+      <En>
+        <S N="Key">y</S>
+        <I32 N="Value">2</I32>
+      </En>
+    </DCT>
+  </Obj>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <TS>P1DT2H3M4S</TS>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <Obj RefId="0">
+    <TN RefId="0">
+      <T>System.Text.RegularExpressions.Regex</T>
+      <T>System.Object</T>
+    </TN>
+    <ToString>a</ToString>
+    <Props>
+      <S N="Options">None</S>
+      <B N="RightToLeft">false</B>
+      <TS N="MatchTimeout">-PT0.001S</TS>
+    </Props>
+  </Obj>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <By>1</By>
+  <By>2</By>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <BA>AQI=</BA>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <S>a_x000A_b_x0001__x005F_x0041_</S>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <SBK> x </SBK>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <Version>1.2</Version>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <XD>&lt;a /&gt;</XD>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <G>00000000-0000-0000-0000-000000000000</G>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <D>1.5</D>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <C>99</C>
+</Objs>
+
+[exit 0]
+#### case misc s1
+"l1`nl2 x`nl3`nl4 x`nl5`nl6`nl7`nl8 x`nl9" > c.txt; sls x c.txt -Context 2; '---'; sls x c.txt -Context 1,2 | % { "$($_.LineNumber): $($_.Context.PreContext -join '|') / $($_.Context.PostContext -join '|') / $($_.Context.DisplayPreContext -join '|') / $($_.Context.DisplayPostContext -join '|')" }; 'l1','l2 x','l3','l4 x' | sls x -Context 1; (sls x c.txt -Context 1)[0].ToString(); (sls x c.txt)[0].RelativePath($PWD); sls x c.txt -Quiet; sls zz c.txt -Quiet; sls x c.txt -Raw; sls x c.txt -NotMatch -List | % Line
+#### expect
+
+  c.txt:1:l1
+> c.txt:2:l2 x
+  c.txt:3:l3
+> c.txt:4:l4 x
+  c.txt:5:l5
+  c.txt:6:l6
+  c.txt:7:l7
+> c.txt:8:l8 x
+  c.txt:9:l9
+---
+2: l1 / l3|l4 x / l1 / l3
+4: l3 / l5|l6 /  / l5|l6
+8: l7 / l9 / l7 / l9
+  l1
+> l2 x
+  l3
+> l4 x
+  <dir>\c.txt:1:l1
+> <dir>\c.txt:2:l2 x
+  <dir>\c.txt:3:l3
+c.txt
+True
+False
+l2 x
+l4 x
+l8 x
+l1
+
+
+[exit 0]
+#### case misc s3
+'x' | Format-Hex -Raw | % { $_.GetType().Name; $_.Offset64; $_.Ascii; $_.HexBytes; $_.HexOffset; $_.Path; "$_" }; 'hello' | Format-Hex -Offset 1 -Count 3 | % HexBytes; 1.5 | Format-Hex | % HexBytes; [int[]](1,2) | Format-Hex | % HexBytes; @{} | Format-Hex; $true,$false | Format-Hex | % HexBytes; [DayOfWeek]::Friday | Format-Hex | % HexBytes; [IO.File]::WriteAllBytes("$PWD\b.bin",[byte[]](0..40)); Format-Hex b.bin -Offset 5 -Count 20 | % { $_.HexOffset; $_.HexBytes; $_.Label }; Format-Hex nope.bin; Format-Hex -LiteralPath nope.bin; [char]'a' | Format-Hex | % HexBytes; 'aé' | Format-Hex -Encoding unicode | % HexBytes; (1 | Format-Hex)[0].Bytes.GetType().Name
+#### expect
+WARNING: Parameter 'Raw' is obsolete. Raw parameter is deprecated.
+ByteCollection
+0
+x
+78
+0000000000000000
+0000000000000000   78                                               x               
+65 6C 6C
+00 00 00 00 00 00 F8 3F
+01 00 00 00 02 00 00 00
+01 00 00 00 00 00 00 00
+05 00 00 00
+0000000000000005
+05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 14
+<dir>\b.bin
+0000000000000015
+15 16 17 18
+<dir>\b.bin
+61
+61 00 E9 00
+Byte[]
+
+[err]
+Format-Hex: <dir>\case.ps1:2
+Line |
+   2 |  … tes; [int[]](1,2) | Format-Hex | % HexBytes; @{} | Format-Hex; $true, …
+     |                                                       ~~~~~~~~~~
+     | Cannot convert input of type 'System.Collections.Hashtable' to hexadecimal. To view the hexadecimal formatting
+     | of its string representation, pipe it to the Out-String cmdlet before piping it to Format-Hex.
+
+Format-Hex: <dir>\case.ps1:2
+Line |
+   2 |  …  { $_.HexOffset; $_.HexBytes; $_.Label }; Format-Hex nope.bin; Format …
+     |                                              ~~~~~~~~~~~~~~~~~~~
+     | Cannot find path '<dir>\nope.bin' because it
+     | does not exist.
+
+Format-Hex: <dir>\case.ps1:2
+Line |
+   2 |  … abel }; Format-Hex nope.bin; Format-Hex -LiteralPath nope.bin; [char] …
+     |                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Could not find file '<dir>\nope.bin'.
+
+
+[exit 0]
+#### case more a4
+iex 'function f { 7 }'; f; iex '1; throw "e"' ; iex '$(' ; iex ''; 'a b'.Split() | % { iex "'$_'" }; $x = iex '1..3'; $x.Count; iex 'return 4'; iex 'nosuchcmd'; '1','2' | iex; iex -Command '"é"'; & { iex '$loc=3'; $loc }; $loc; iex 1
+#### expect
+7
+1
+
+[err]
+Exception: e
+
+[exit 1]
+#### case more a9
+$ErrorActionPreference='SilentlyContinue'; Get-Item nope1; [int]'x'; Get-Error -Newest 5 | measure | % Count; (Get-Error).GetType().Name; (Get-Error).PSObject.TypeNames[0]; (Get-Error).Exception.Message; $e=$Error[0]; ($e | Get-Error).FullyQualifiedErrorId; $e.Exception | Get-Error | % { $_.PSObject.TypeNames[0] }; 5 | Get-Error; $Error.Clear(); Get-Error; 'done'
+#### expect
+2
+ErrorRecord
+System.Management.Automation.ErrorRecord#PSExtendedError
+Cannot convert value "x" to type "System.Int32". Error: "The input string 'x' was not in a correct format."
+InvalidCastFromStringToInteger
+System.Exception#PSExtendedError
+done
+
+[exit 0]
+#### case more2 b2
+"a`r`nb`nc`rd" > e.txt; sls . e.txt | % { "$($_.LineNumber)$($_.Line)" }; sls 'zz|b' e.txt -CaseSensitive | % Line; sls -Pattern b -Path e.txt,nope.txt; [IO.File]::WriteAllBytes("$PWD\l1.txt",[byte[]](228,10,98)); sls ([string][char]228) l1.txt -Encoding latin1 | % Line; sls b *.txt | % Filename; sls b *.txt -Include l* ; sls b *.txt -List -Raw; sls 'a','b' e.txt | % Pattern; mkdir sub | Out-Null; 'b' > sub/x.txt; sls b sub; sls b sub/*.txt | % { $_.RelativePath("$PWD\sub") }; sls b .\e.txt; (sls b e.txt).ToEmphasizedString($PWD).Replace("`e",'^'); (sls b e.txt -NoEmphasis).ToEmphasizedString($PWD).Replace("`e",'^')
+#### expect
+1a
+2b
+3c
+4d
+b
+ä
+e.txt
+l1.txt
+b
+b
+a
+b
+x.txt
+
+e.txt:2:b
+e.txt:2:^[7mb^[0m
+e.txt:2:b
+
+
+[err]
+Select-String: <dir>\case.ps1:2
+Line |
+   2 |  …  -CaseSensitive | % Line; sls -Pattern b -Path e.txt,nope.txt; [IO.Fi …
+     |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find path '<dir>\nope.txt' because it
+     | does not exist.
+
+
+[exit 0]
+#### case more2 b3
+'one two','three' | sls -Pattern 'o' -AllMatches | fl *; $m='x=1' | sls '(\w)=(\d)'; $m.Matches[0].Groups[2].Value; $m.Matches.Groups.Count; "$m"; $m | Out-String | % Length; 'a' | sls a | gm -MemberType Property,Method | % Name; 'x' | sls x | ConvertTo-Json -Depth 1 | % Length; [string[]]('a','ba') | sls a -NotMatch; 'ab','b' | sls a -Quiet; 'b' | sls a -Quiet; 'abc' | sls 'B' -SimpleMatch -Raw; sls x
+#### expect
+
+IgnoreCase : True
+LineNumber : 1
+Line       : one two
+Filename   : InputStream
+Path       : InputStream
+Pattern    : o
+Context    : 
+Matches    : {0, 0}
+
+1
+3
+x=1
+9
+Equals
+GetHashCode
+GetType
+RelativePath
+ToEmphasizedString
+ToString
+Context
+Filename
+IgnoreCase
+Line
+LineNumber
+Matches
+Path
+Pattern
+WARNING: Resulting JSON is truncated as serialization has exceeded the set depth of 1.
+188
+True
+abc
+
+[err]
+Select-String: <dir>\case.ps1:2
+Line |
+   2 |  …  -Quiet; 'b' | sls a -Quiet; 'abc' | sls 'B' -SimpleMatch -Raw; sls x
+     |                                                                    ~~~~~
+     | Cannot process command because of one or more missing mandatory parameters: Path.
+
+
+[exit 0]
+#### case more2 b5
+Format-Hex -InputObject 'hello world, this is longer' | ft HexOffset,Ascii; [byte[]](65..70) | Format-Hex | % Ascii; 1,2L | Format-Hex | % HexBytes; ,(1,2) | Format-Hex | % HexBytes; 'a','b' | Format-Hex | % HexBytes; Format-Hex -InputObject ([byte]1),([byte]2) | % HexBytes; 5.5 | Format-Hex -Count 2 | % HexBytes; [IO.File]::WriteAllBytes("$PWD\e.bin",[byte[]]@()); Format-Hex e.bin; Format-Hex . ; 'x' | Format-Hex | gm -MemberType Property | % Name; Format-Hex -InputObject 'ä' -Encoding latin1 | % HexBytes; $null | Format-Hex; 1.5d | Format-Hex | % HexBytes
+#### expect
+
+HexOffset        Ascii
+---------        -----
+0000000000000000 hello world, thi
+0000000000000010 s is longer
+
+ABCDEF
+01 00 00 00
+02 00 00 00 00 00 00 00
+61
+62
+00 00
+Ascii
+Bytes
+HexBytes
+HexOffset
+Label
+Offset
+Offset64
+Path
+E4
+
+[err]
+Format-Hex: <dir>\case.ps1:2
+Line |
+   2 |  …  % Ascii; 1,2L | Format-Hex | % HexBytes; ,(1,2) | Format-Hex | % Hex …
+     |                                                       ~~~~~~~~~~
+     | Cannot convert input of type 'System.Object[]' to hexadecimal. To view the hexadecimal formatting of its string
+     | representation, pipe it to the Out-String cmdlet before piping it to Format-Hex.
+
+Format-Hex: <dir>\case.ps1:2
+Line |
+   2 |  … Hex | % HexBytes; Format-Hex -InputObject ([byte]1),([byte]2) | % Hex …
+     |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot convert input of type 'System.Object[]' to hexadecimal. To view the hexadecimal formatting of its string
+     | representation, pipe it to the Out-String cmdlet before piping it to Format-Hex.
+
+Format-Hex: <dir>\case.ps1:2
+Line |
+   2 |  … tes("$PWD\e.bin",[byte[]]@()); Format-Hex e.bin; Format-Hex . ; 'x' | …
+     |                                                     ~~~~~~~~~~~~
+     | Access to the path '<dir>' is denied.
+
+Format-Hex: <dir>\case.ps1:2
+Line |
+   2 |  … tObject 'ä' -Encoding latin1 | % HexBytes; $null | Format-Hex; 1.5d | …
+     |                                                       ~~~~~~~~~~
+     | Cannot bind argument to parameter 'InputObject' because it is null.
+
+Format-Hex: <dir>\case.ps1:2
+Line |
+   2 |  … ng latin1 | % HexBytes; $null | Format-Hex; 1.5d | Format-Hex | % Hex …
+     |                                                       ~~~~~~~~~~
+     | Cannot convert input of type 'System.Decimal' to hexadecimal. To view the hexadecimal formatting of its string
+     | representation, pipe it to the Out-String cmdlet before piping it to Format-Hex.
+
+
+[exit 0]
+#### case xml x1
+$x=[xml]'<root a="1"><b>x</b><b>y</b><c d="2">t</c><e/><f><g>z</g></f></root>'; $x; $x.root; $x.root.b; $x.root.c; $x.root.e -eq ''; $x.root.f; $x.root.a
+#### expect
+
+root
+----
+root
+
+x
+y
+
+True
+
+1
+
+
+[exit 0]
+#### case xml x2
+$x=[xml]'<?xml version="1.0" encoding="utf-8"?><root><!--c--><b>x</b></root>'; $x; $x.xml; $x.root.'#comment'; $x.OuterXml; $x.root.InnerXml; $x.root.InnerText; $x.DocumentElement.Name; $x.GetType().FullName; $x.root.GetType().FullName; $x.root.b.GetType().FullName; "$x"; "$($x.root)"
+#### expect
+
+xml                            root
+---                            ----
+version="1.0" encoding="utf-8" root
+version="1.0" encoding="utf-8"
+c
+<?xml version="1.0" encoding="utf-8"?><root><!--c--><b>x</b></root>
+<!--c--><b>x</b>
+x
+root
+System.Xml.XmlDocument
+System.Xml.XmlElement
+System.String
+System.Xml.XmlDocument
+System.Xml.XmlElement
+
+
+[exit 0]
+#### case xml x3
+$x=[xml]'<r><i id="1"/><i id="2"/></r>'; $x.r.i[0].id; $x.r.i.id; $x.r.i.Count; $x.SelectNodes('//i').Count; $x.SelectSingleNode('//i[@id="2"]').OuterXml; $x.SelectNodes('//i') | % { $_.id }; $x.r.ChildNodes.Count; $x.r.HasChildNodes; $x.r.FirstChild.id; $x.r.LastChild.id; $x.r.i[0].Attributes['id'].Value; $x.r.i[0].GetAttribute('id')
+#### expect
+1
+1
+2
+2
+2
+<i id="2" />
+1
+2
+2
+True
+1
+2
+1
+1
+
+[exit 0]
+#### case xml x4
+$x=[xml]'<r><b>1</b></r>'; $x.r.b='2'; $e=$x.CreateElement('n'); $e.InnerText='v<&'; [void]$x.r.AppendChild($e); $e.SetAttribute('k','a"b'); $x.OuterXml; [void]$x.r.RemoveChild($e); $x.OuterXml; $a=$x.CreateAttribute('z'); $a.Value='9'; [void]$x.r.Attributes.Append($a); $x.OuterXml; $x.r.b
+#### expect
+<r><b>2</b><n k="a&quot;b">v&lt;&amp;</n></r>
+<r><b>2</b></r>
+<r z="9"><b>2</b></r>
+2
+
+[exit 0]
+#### case xml x5
+$x=[xml]'<r><b>1</b><c x="1"><d/>text</c></r>'; $x.Save("$PWD\o.xml"); [IO.File]::ReadAllText("$PWD\o.xml"); $y=[System.Xml.XmlDocument]::new(); $y.Load("$PWD\o.xml"); $y.r.b; $y.LoadXml('<q>5</q>'); $y.q
+#### expect
+<r>
+  <b>1</b>
+  <c x="1">
+    <d />text</c>
+</r>
+1
+5
+
+[exit 0]
+#### case xml x6
+[xml]'<a><b></a>'
+#### expect
+
+[err]
+InvalidArgument: <dir>\case.ps1:2
+Line |
+   2 |  [xml]'<a><b></a>'
+     |  ~~~~~~~~~~~~~~~~~
+     | Cannot convert value "<a><b></a>" to type "System.Xml.XmlDocument". Error: "The 'b' start tag on line 1 position
+     | 5 does not match the end tag of 'a'. Line 1, position 9."
+
+
+[exit 0]
+#### case xml x7
+$x=[xml]'<r xmlns="urn:a" xmlns:p="urn:b"><p:i>1</p:i><j>2</j></r>'; $x.r.i; $x.r.j; $ns=[System.Xml.XmlNamespaceManager]::new($x.NameTable); $ns.AddNamespace('n','urn:a'); $x.SelectSingleNode('//n:j',$ns).InnerText; $x.SelectNodes('//j').Count; $x.r.NamespaceURI; $x.r.ChildNodes[0].Name; $x.r.ChildNodes[0].LocalName; $x.r.ChildNodes[0].Prefix; $x.r.PSObject.TypeNames[0]
+#### expect
+1
+2
+2
+0
+urn:a
+p:i
+i
+p
+System.Xml.XmlElement#urn:a#r
+
+[exit 0]
+#### case xml x8
+$r = Select-Xml -Content '<r><i id="1">a</i><i id="2">b</i></r>' -XPath '//i'; $r; $r.Count; $r[0].Node.id; $r | % { $_.Node.InnerText }; $r[1].Pattern; $r[1].Path; Select-Xml -Xml ([xml]'<a><b/></a>') -XPath '/a/b'
+#### expect
+
+Node Path        Pattern
+---- ----        -------
+i    InputStream //i
+i    InputStream //i
+2
+1
+a
+b
+//i
+InputStream
+b    InputStream /a/b
+
+
+[exit 0]
+#### case xml x9
+$x=[xml]'<r><i p="5">a</i><i p="15">b</i><k><i p="7">c</i></k></r>'; foreach($q in '/r/i[1]','/r/i[last()]','//i[@p>6]','//i[text()="c"]','/r/*','//@p','//i[position()=2]','//k/..','/r/i[contains(.,"b")]','//i[not(@p=5)]','//k/i | /r/i','/r/i[@p and .="a"]','descendant::i[2]','/r/k/parent::r/i[1]','//i[starts-with(.,"c")]','//i[string-length(.)=1][1]','self::node()'){ "$q => " + (($x.SelectNodes($q) | % { $_.OuterXml }) -join ' ') }
+#### expect
+/r/i[1] => <i p="5">a</i>
+/r/i[last()] => <i p="15">b</i>
+//i[@p>6] => <i p="15">b</i> <i p="7">c</i>
+//i[text()="c"] => <i p="7">c</i>
+/r/* => <i p="5">a</i> <i p="15">b</i> <k><i p="7">c</i></k>
+//@p => p="5" p="15" p="7"
+//i[position()=2] => <i p="15">b</i>
+//k/.. => <r><i p="5">a</i><i p="15">b</i><k><i p="7">c</i></k></r>
+/r/i[contains(.,"b")] => <i p="15">b</i>
+//i[not(@p=5)] => <i p="15">b</i> <i p="7">c</i>
+//k/i | /r/i => <i p="5">a</i> <i p="15">b</i> <i p="7">c</i>
+/r/i[@p and .="a"] => <i p="5">a</i>
+descendant::i[2] => <i p="15">b</i>
+/r/k/parent::r/i[1] => <i p="5">a</i>
+//i[starts-with(.,"c")] => <i p="7">c</i>
+//i[string-length(.)=1][1] => <i p="5">a</i> <i p="7">c</i>
+self::node() => <r><i p="5">a</i><i p="15">b</i><k><i p="7">c</i></k></r>
+
+[exit 0]
+#### case xml x10
+ConvertTo-Xml -InputObject ([pscustomobject]@{a=1;b='x'}) -As String; (ConvertTo-Xml 5).OuterXml; 1,'a' | ConvertTo-Xml -As String -NoTypeInformation; ConvertTo-Xml @{k=1} -As Stream
+#### expect
+<?xml version="1.0" encoding="utf-8"?>
+<Objects>
+  <Object Type="System.Management.Automation.PSCustomObject">
+    <Property Name="a" Type="System.Int32">1</Property>
+    <Property Name="b" Type="System.String">x</Property>
+  </Object>
+</Objects>
+<?xml version="1.0" encoding="utf-8"?><Objects><Object Type="System.Int32">5</Object></Objects>
+<?xml version="1.0" encoding="utf-8"?>
+<Objects>
+  <Object>1</Object>
+  <Object>a</Object>
+</Objects>
+<?xml version="1.0" encoding="utf-8"?>
+<Objects>
+<Object Type="System.Collections.Hashtable">
+  <Property Name="Key" Type="System.String">k</Property>
+  <Property Name="Value" Type="System.Int32">1</Property>
+</Object>
+</Objects>
+
+[exit 0]
+#### case xml x11
+[pscustomobject]@{a=1;b=@(1,2);c=[pscustomobject]@{d=$null}} | ConvertTo-Xml -As String -Depth 3
+#### expect
+<?xml version="1.0" encoding="utf-8"?>
+<Objects>
+  <Object Type="System.Management.Automation.PSCustomObject">
+    <Property Name="a" Type="System.Int32">1</Property>
+    <Property Name="b" Type="System.Object[]">
+      <Property Type="System.Int32">1</Property>
+      <Property Type="System.Int32">2</Property>
+    </Property>
+    <Property Name="c" Type="System.Management.Automation.PSCustomObject">
+      <Property Name="d" Type="System.Object" />
+    </Property>
+  </Object>
+</Objects>
+
+[exit 0]
+#### case xml x12
+$x=[xml]'<r><b>1</b></r>'; $x | gm -Type Property | % name; $x.r | gm b | % Definition; $x.r.PSObject.Properties.Name; $x -is [xml]; $x.r | fl *; $x.r.b | gm -name Length | % name
+#### expect
+r
+string b {get;set;}
+b
+Name
+LocalName
+NamespaceURI
+Prefix
+NodeType
+ParentNode
+OwnerDocument
+IsEmpty
+Attributes
+HasAttributes
+SchemaInfo
+InnerXml
+InnerText
+NextSibling
+PreviousSibling
+Value
+ChildNodes
+FirstChild
+LastChild
+HasChildNodes
+IsReadOnly
+OuterXml
+BaseURI
+PreviousText
+True
+
+b               : 1
+Name            : r
+LocalName       : r
+NamespaceURI    : 
+Prefix          : 
+NodeType        : Element
+ParentNode      : #document
+OwnerDocument   : #document
+IsEmpty         : False
+Attributes      : {}
+HasAttributes   : False
+SchemaInfo      : System.Xml.XmlName
+InnerXml        : <b>1</b>
+InnerText       : 1
+NextSibling     : 
+PreviousSibling : 
+Value           : 
+ChildNodes      : {b}
+FirstChild      : b
+LastChild       : b
+HasChildNodes   : True
+IsReadOnly      : False
+OuterXml        : <r><b>1</b></r>
+BaseURI         : 
+PreviousText    : 
+
+Length
+
+[exit 0]
+#### case xml x13
+$x=[xml]@'
+<cfg>
+  <add key="a" value="1" />
+  <add key="b" value="2" />
+  <![CDATA[ raw <x> ]]>
+  <t>&lt;&#65;&amp;</t>
+</cfg>
+'@; $x.cfg.add; $x.cfg.t; $x.cfg.'#cdata-section'; $x.OuterXml; $x.cfg.add | ? key -eq b | % value; $x.cfg.add | select key; $x.CreateNode('element','q','').OuterXml; $x.CreateTextNode('a&b').OuterXml; $x.ImportNode($x.cfg,$false).OuterXml; $x.cfg.CloneNode($true).ChildNodes.Count
+#### expect
+
+key value
+--- -----
+a   1
+b   2
+<A&
+ raw <x> 
+<cfg><add key="a" value="1" /><add key="b" value="2" /><![CDATA[ raw <x> ]]><t>&lt;A&amp;</t></cfg>
+2
+a   
+b   
+<q />
+a&amp;b
+<cfg />
+4
+
+
+[exit 0]
+#### case e1 o3
+$x=[pscustomobject]@{a=1}; $x.PSObject.TypeNames.Insert(0,'Deserialized.Foo'); $x.GetType().Name; "$x"
+#### expect
+PSCustomObject
+@{a=1}
+
+[exit 0]
+#### case e2 p2
+try { [int]::Parse('x') } catch { $_.FullyQualifiedErrorId }; try { 1 | % { [int]::Parse('x') } } catch { $_.FullyQualifiedErrorId }; try { nocmd } catch { $_.FullyQualifiedErrorId }; try { throw 'x' } catch { $_.FullyQualifiedErrorId }; try { 1 | % { throw 'x' } } catch { $_.FullyQualifiedErrorId }; function f { [CmdletBinding()]param([int]$x) } ; try { f -x q } catch { $_.FullyQualifiedErrorId }; try { sort -zz } catch { $_.FullyQualifiedErrorId }; Write-Error w -ea 0; $error[0].FullyQualifiedErrorId; $x = 1/1; try { 1 | % { 1/0 } } catch { $_.FullyQualifiedErrorId }
+#### expect
+FormatException
+FormatException,Microsoft.PowerShell.Commands.ForEachObjectCommand
+CommandNotFoundException
+x
+x
+ParameterArgumentTransformationError,f
+NamedParameterNotFound,Microsoft.PowerShell.Commands.SortObjectCommand
+Microsoft.PowerShell.Commands.WriteErrorException,case.ps1
+RuntimeException,Microsoft.PowerShell.Commands.ForEachObjectCommand
+
+[exit 0]
+#### case z z2
+$x=[xml]'<a><b c="1">t</b></a>'; $x.a.b.c; ($x | Select-Xml '//b').Node.InnerText; 1..3 | Export-Clixml z.xml; (Import-Clixml z.xml) -join ','; 'a=1' | ConvertFrom-StringData | % a; '@{q=5}' > z.psd1; (Import-PowerShellDataFile z.psd1).q
+#### expect
+1
+t
+1,2,3
+1
+5
+
+[exit 0]

@@ -1,0 +1,46 @@
+Select-Xml	full	
+ConvertTo-Xml	full	
+ConvertTo-CliXml	partial	compared; restored hashtables, ordered dictionaries and lists lack the Deserialized. type names; file objects made through .NET carry provider properties; credentials not compared, ConvertTo-SecureString is missing in this branch
+ConvertFrom-CliXml	partial	see ConvertTo-CliXml
+Export-Clixml	partial	see ConvertTo-CliXml; files are read by pwsh and the other way round
+Import-Clixml	partial	see ConvertTo-CliXml
+ConvertTo-Json	full	
+ConvertFrom-Json	full	
+Test-Json	partial	schema subset of draft 2020-12 without external references; a positional -Json together with -Schema works, pwsh 7.7.1 calls it ambiguous
+ConvertTo-Csv	partial	arrays wrapped in objects print their type name where pwsh prints the items
+ConvertFrom-Csv	full	
+Export-Csv	partial	see ConvertTo-Csv
+Import-Csv	full	
+ConvertTo-Html	full	
+ConvertFrom-StringData	full	
+Import-PowerShellDataFile	full	
+Import-LocalizedData	full	
+ConvertFrom-Markdown	partial	CommonMark, tables, task lists, footnotes, extra emphasis, bare links; no maths, definition lists, attributes or containers; Tokens is a plain list; terminal text keeps nested emphasis and code in lists, which pwsh drops
+Show-Markdown	partial	-UseBrowser written but not run
+Get-MarkdownOption	full	
+Set-MarkdownOption	full	
+Select-String	partial	-Culture is accepted, but the comparison is always ordinal
+Format-Hex	full	
+Join-String	full	
+Get-FileHash	full	
+Get-Date	full	
+Set-Date	partial	run with -WhatIf only, the clock was never set
+New-TimeSpan	full	
+Get-Random	full	seeded sequences equal pwsh
+Get-SecureRandom	full	
+New-Guid	full	version 7 like pwsh
+New-TemporaryFile	full	
+New-TemporaryDirectory	full	
+Get-Uptime	full	
+Get-Verb	full	
+Get-Culture	partial	-NoUserOverrides has no effect
+Get-UICulture	full	
+Start-Sleep	full	
+Measure-Command	full	
+Invoke-Expression	full	
+Unblock-File	full	
+Update-List	full	
+Get-Error	partial	no TargetSite, Source, StackTrace, nested ErrorRecord, HistoryId or CommandOrigin
+ConvertFrom-SddlString	full	
+Out-GridView	partial	list in the console; -PassThru asks for numbers, which was not run interactively
+Out-Printer	partial	only the error for an unknown printer was run, nothing was printed

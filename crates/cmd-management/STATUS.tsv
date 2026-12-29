@@ -1,0 +1,61 @@
+Add-Content	full	compared with pwsh 7.7.1
+Clear-Content	full	compared with pwsh 7.7.1
+Clear-Item	full	compared with pwsh 7.7.1
+Clear-ItemProperty	full	compared with pwsh 7.7.1
+Clear-RecycleBin	partial	written, but never run: changes the system
+Convert-Path	full	compared with pwsh 7.7.1
+Copy-Item	partial	compared, except -FromSession/-ToSession, which are not implemented
+Copy-ItemProperty	full	compared with pwsh 7.7.1
+Debug-Process	partial	only the missing process case run; no debugger was started
+Get-ChildItem	full	order, links, filters and errors compared; ß sorts last
+Get-Clipboard	partial	written, but never run: would read the clipboard of the user
+Get-ComputerInfo	none	not part of this package
+Get-Content	partial	compared; lines carry no PSPath/ReadCount notes (left out for speed)
+Get-HotFix	none	not part of this package
+Get-Item	full	compared with pwsh 7.7.1
+Get-ItemProperty	full	compared with pwsh 7.7.1
+Get-ItemPropertyValue	full	compared with pwsh 7.7.1
+Get-Location	full	compared with pwsh 7.7.1
+Get-PSDrive	full	compared with pwsh 7.7.1
+Get-PSProvider	full	compared with pwsh 7.7.1
+Get-Process	full	-IncludeUserName and -Module compared for the own process and pid 4
+Get-Service	full	read-only, compared with EventLog, Schedule and RpcSs
+Get-TimeZone	full	read-only; names follow the display language
+Invoke-Item	partial	only -WhatIf and error cases run
+Join-Path	full	compared with pwsh 7.7.1
+Move-Item	full	compared with pwsh 7.7.1
+Move-ItemProperty	full	compared with pwsh 7.7.1
+New-Item	full	files, directories, junctions, hard links, registry keys; symbolic links only the error cases
+New-ItemProperty	full	compared with pwsh 7.7.1
+New-PSDrive	partial	compared; -Persist (network drives) written but not run
+New-Service	partial	written, but never run: changes services
+Pop-Location	full	compared with pwsh 7.7.1
+Push-Location	full	compared with pwsh 7.7.1
+Remove-Item	full	the prompt for full directories is compared in -NonInteractive only
+Remove-ItemProperty	full	compared with pwsh 7.7.1
+Remove-PSDrive	full	compared with pwsh 7.7.1
+Remove-Service	partial	written, but never run: changes services
+Rename-Computer	partial	written, but never run: local computer only, remote computers report an error
+Rename-Item	full	compared with pwsh 7.7.1
+Rename-ItemProperty	full	compared with pwsh 7.7.1
+Resolve-Path	full	compared with pwsh 7.7.1
+Restart-Computer	partial	written, but never run: local computer only, remote computers report an error
+Restart-Service	partial	written, but never run: changes services
+Resume-Service	partial	written, but never run: changes services
+Set-Clipboard	partial	written, but never run: would replace the clipboard of the user
+Set-Content	full	compared with pwsh 7.7.1
+Set-Item	full	compared with pwsh 7.7.1
+Set-ItemProperty	full	compared with pwsh 7.7.1
+Set-Location	full	compared with pwsh 7.7.1
+Set-Service	partial	written, but never run: changes services
+Set-TimeZone	partial	written, but never run: changes the system
+Split-Path	full	compared with pwsh 7.7.1
+Start-Process	partial	compared; -Credential, -Verb RunAs and -LoadUserProfile written but not run
+Start-Service	partial	written, but never run: changes services
+Stop-Computer	partial	written, but never run: local computer only, remote computers report an error
+Stop-Process	full	compared with processes the test started
+Stop-Service	partial	written, but never run: changes services
+Suspend-Service	partial	written, but never run: changes services
+Test-Connection	none	not part of this package
+Test-Path	full	-OlderThan/-NewerThan compared with fixed dates only
+Wait-Process	full	compared with pwsh 7.7.1

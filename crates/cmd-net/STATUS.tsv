@@ -1,0 +1,79 @@
+Compress-Archive	full	compared with pwsh 7.7.1; compressed sizes differ, content is the same; no entries with passwords
+Compress-PSResource	full	compared: package parts, nuspec and manifest checks
+ConvertFrom-SecureString	full	compared: DPAPI and -Key text is readable in both directions
+ConvertTo-SecureString	full	compared; the error position marks the whole command
+Expand-Archive	partial	compared, also with hostile archives; an invalid file is reported with another text, archives with passwords are not supported
+Find-Command	partial	compared with -ModuleName; without it a folder feed finds nothing because its packages carry no command tags
+Find-DscResource	partial	found resources compared, other parameters not run
+Find-Module	full	compared: names, wildcards, version parameters, tags, -Command, errors; order inside Includes and AdditionalMetadata differs
+Find-Package	partial	PowerShellGet provider compared; NuGet provider run but not compared (pwsh took more than 30 s)
+Find-PackageProvider	partial	only the not-found case compared
+Find-PSResource	partial	compared; -Tag finds the exact word only and lists a package once; a miss in one of several repositories is reported only when no repository has the package; registries cannot be searched by tag
+Find-RoleCapability	partial	only the not-found case run
+Find-Script	full	compared: names, versions, errors
+Get-Acl	partial	compared for files, folders and the registry (read only); -Audit needs a privilege and was not run
+Get-AuthenticodeSignature	full	compared for signed, unsigned, changed and missing files
+Get-CmsMessage	full	compared; shown list items are named differently
+Get-Credential	partial	-Credential and errors compared; the prompt itself was not run
+Get-CredsFromCredentialProvider	none	only warns: credential providers are programs of NuGet and are not started
+Get-ExecutionPolicy	full	compared; rustyshell -ExecutionPolicy on the command line has no effect yet (crates/rustyshell/src/cli.rs)
+Get-InstalledModule	partial	not-found case compared, lists run in a test folder only
+Get-InstalledPSResource	full	compared with -Path for metadata of PSResourceGet and PowerShellGet
+Get-InstalledScript	partial	not-found case compared, lists run in a test folder only
+Get-Package	partial	PowerShellGet and NuGet packages only, no msi or programs; run in a test folder
+Get-PackageProvider	partial	NuGet and PowerShellGet are built in; the detail properties of the software identity are missing
+Get-PackageSource	full	compared
+Get-PfxCertificate	full	compared, except certificates with other names (SAN)
+Get-PSRepository	full	compared
+Get-PSResourceRepository	full	compared; method SetNetworkCredentials is missing
+Get-PSScriptFileInfo	full	compared
+Import-PackageProvider	partial	only the two built in providers
+Import-PSGetRepository	partial	run in a test folder, not compared
+Install-Module	partial	-WhatIf compared; install run from a folder feed into a test folder; clashing commands and other publishers are not reported, so -AllowClobber and -SkipPublisherCheck have no effect
+Install-Package	partial	PowerShellGet provider run from a folder feed into a test folder; NuGet provider only with -WhatIf
+Install-PackageProvider	partial	only the two built in providers
+Install-PSResource	partial	-WhatIf and errors compared; install, dependencies, -Reinstall, -NoClobber, -AcceptLicense, -AuthenticodeCheck and -RequiredResource run from a folder feed into a test folder; an unknown package is an error also with -WhatIf
+Install-Script	partial	-WhatIf compared; install run in a test folder; PATH is not changed
+Invoke-RestMethod	full	compared against a local server; no brotli or zstd, HTTP/1.1 only
+Invoke-WebRequest	full	compared against a local server; no brotli or zstd, HTTP/1.1 only; client certificates not run
+New-FileCatalog	full	compared, files are the same byte for byte except identifier and time
+New-PSScriptFileInfo	full	compared
+New-ScriptFileInfo	full	compared
+Protect-CmsMessage	full	compared, messages are readable in both directions; certificates in the store were not used
+Publish-Module	partial	run to a folder feed only
+Publish-PSResource	partial	run to a folder feed and a local server; container registries cannot be published to
+Publish-Script	partial	run to a folder feed only
+Register-PackageSource	partial	PowerShellGet only, run in a test folder; the configuration file of NuGet is not written
+Register-PSRepository	partial	run in a test folder, errors not compared
+Register-PSResourceRepository	partial	-WhatIf and errors compared, run in a test folder; stored credentials (-CredentialInfo) are saved but not read
+Reset-PSResourceRepository	partial	-WhatIf compared, run in a test folder
+Save-Module	full	compared, files and metadata
+Save-Package	partial	PowerShellGet provider compared; NuGet provider run but not compared
+Save-PSResource	full	compared: files, metadata, -AsNupkg, dependencies
+Save-Script	full	compared
+Send-MailMessage	partial	conversation with a local server compared; STARTTLS not run
+Set-Acl	partial	compared on own files; owner changes that need a privilege not run
+Set-AuthenticodeSignature	partial	compared with an own certificate; -TimestampServer not run
+Set-ExecutionPolicy	partial	-Scope Process compared; CurrentUser and LocalMachine never run (only -WhatIf): changes the system
+Set-PackageSource	partial	PowerShellGet only, run in a test folder
+Set-PSRepository	partial	run in a test folder, not compared
+Set-PSResourceRepository	partial	-WhatIf and errors compared, run in a test folder
+Test-Connection	full	compared: ping, -TcpPort, -Quiet, errors; -Traceroute only to this machine
+Test-FileCatalog	full	compared, each shell accepts the catalogs of the other
+Test-PSScriptFileInfo	full	compared
+Test-ScriptFileInfo	full	compared; functions are found by a simple text search
+Uninstall-Module	partial	not-found case compared, removal run in a test folder
+Uninstall-Package	partial	removal run in a test folder; NuGet provider not run
+Uninstall-PSResource	partial	-WhatIf and errors compared, removal run in a test folder
+Uninstall-Script	partial	not-found case compared, removal run in a test folder
+Unprotect-CmsMessage	full	compared; certificates in the store were not used
+Unregister-PackageSource	partial	PowerShellGet only, run in a test folder
+Unregister-PSRepository	partial	run in a test folder, not compared
+Unregister-PSResourceRepository	partial	-WhatIf compared, run in a test folder
+Update-Module	partial	not-found case compared, update run in a test folder
+Update-ModuleManifest	partial	one manifest compared; not every parameter run
+Update-PSModuleManifest	partial	one manifest compared; not every parameter run
+Update-PSResource	partial	errors compared, update run in a test folder
+Update-PSScriptFileInfo	full	compared
+Update-Script	partial	not-found case compared, update run in a test folder
+Update-ScriptFileInfo	full	compared; signed scripts not run

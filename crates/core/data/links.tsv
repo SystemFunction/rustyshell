@@ -1,0 +1,285 @@
+Add-Content	2096489		
+Add-History	2096479		
+Add-Member	2097109	None	
+Add-Type	2096601		
+Clear-Content	2096807		
+Clear-History	2096691		
+Clear-Item	2096491		
+Clear-ItemProperty	2096903		
+Clear-RecycleBin	2109377		High
+Clear-Variable	2096923		
+Compare-Object	2096605	None	
+Connect-PSSession	2096694	OwnedByCommand	
+Connect-WSMan	2096841	SupportedByCommand	
+Convert-Path	2096588	None	
+ConvertFrom-CliXml	2280770		
+ConvertFrom-Csv	2096830	None	
+ConvertFrom-Json	2096606	None	
+ConvertFrom-Markdown	2006503		
+ConvertFrom-SddlString	623636	None	
+ConvertFrom-SecureString	2096497		
+ConvertFrom-StringData	2096602	None	
+ConvertTo-CliXml	2280866		
+ConvertTo-Csv	2096832	None	
+ConvertTo-Html	2096595	None	
+ConvertTo-Json	2096925	None	
+ConvertTo-SecureString	2096916		
+ConvertTo-Xml	2096603	None	
+Copy-Item	2096990		
+Copy-ItemProperty	2096589		
+Debug-Job	330208		
+Debug-Process	2096809		
+Debug-Runspace	2096917		
+Disable-ExperimentalFeature	2046963		
+Disable-PSBreakpoint	2096498		
+Disable-PSRemoting	2096482		
+Disable-PSSessionConfiguration	2096692		Low
+Disable-RunspaceDebug	2096924		
+Disable-WSManCredSSP	2096628		
+Disconnect-PSSession	2096576	OwnedByCommand	
+Disconnect-WSMan	2096839	SupportedByCommand	
+Enable-ExperimentalFeature	2046964		
+Enable-PSBreakpoint	2096700		
+Enable-PSRemoting	2096577		
+Enable-PSSessionConfiguration	2096785		
+Enable-RunspaceDebug	2096831		
+Enable-WSManCredSSP	2096719		
+Enter-PSHostProcess	2096580		
+Enter-PSSession	2096695	OwnedByCommand	
+Exit-PSHostProcess	2096583		
+Exit-PSSession	2096787		
+Export-Alias	2096597		
+Export-Clixml	2096926		
+Export-Csv	2096608		
+Export-FormatData	2096834		
+Export-ModuleMember	2096578		
+Export-PSSession	2096604		
+ForEach-Object	2096867	None	Low
+Format-Custom	2096929		
+Format-Hex	2096611		
+Format-List	2096928		
+Format-Table	2096703		
+Format-Wide	2096930		
+Get-Acl	2096593		
+Get-Alias	2096702		
+Get-AuthenticodeSignature	2096823		
+Get-ChildItem	2096492		
+Get-CimAssociatedInstance	227958	SupportedByCommand	
+Get-CimClass	227959	SupportedByCommand	
+Get-CimInstance	227961	SupportedByCommand	
+Get-CimSession	227966	SupportedByCommand	
+Get-Clipboard	2109905		
+Get-CmsMessage	2096598		
+Get-Command	2096579		
+Get-ComputerInfo	2096810		
+Get-Content	2096490		
+Get-Counter	2109647	SupportedByCommand	
+Get-Credential	2096824		
+Get-Culture	2097017		
+Get-Date	2096615		
+Get-Error	2241804		
+Get-Event	2097014		
+Get-EventSubscriber	2096607		
+Get-ExecutionPolicy	2096594		
+Get-ExperimentalFeature	2096786		
+Get-FileHash	517145		
+Get-FormatData	2096614		
+Get-Help	2096483		
+Get-History	2096788		
+Get-Host	2097110	None	
+Get-HotFix	2109716	SupportedByCommand	
+Get-Item	2096812		
+Get-ItemProperty	2096493		
+Get-ItemPropertyValue	2096906		
+Get-Job	2096582		
+Get-Location	2096495		
+Get-MarkdownOption	2006371		
+Get-Member	2096704	None	
+Get-Module	2096696		
+Get-PfxCertificate	2096918		
+Get-Process	2096814	SupportedByCommand	
+Get-PSBreakpoint	2097108		
+Get-PSCallStack	2096705		
+Get-PSDrive	2096494		
+Get-PSHostProcessInfo	517012		
+Get-PSProvider	2096816		
+Get-PSSession	2096697	OwnedByCommand	
+Get-PSSessionCapability	623709		
+Get-PSSessionConfiguration	2096790		
+Get-PSSubsystem			
+Get-Random	2097016	None	
+Get-Runspace	2096616		
+Get-RunspaceDebug	2097015		
+Get-SecureRandom	2235055	None	
+Get-Service	2096496	SupportedByCommand	
+Get-TimeZone	2096904		
+Get-TraceSource	2096707		
+Get-TypeData	2097018		
+Get-UICulture	2096613		
+Get-Unique	2097028	None	
+Get-Uptime	834862		
+Get-Variable	2096711		
+Get-Verb	2097026		
+Get-WinEvent	2096581	SupportedByCommand	
+Get-WSManCredSSP	2096838		
+Get-WSManInstance	2096627	SupportedByCommand	
+Group-Object	2096619	None	
+Import-Alias	2097125		
+Import-Clixml	2096618		
+Import-Csv	2097020		
+Import-LocalizedData	2096710		
+Import-Module	2096585		
+Import-PowerShellDataFile	623621	None	
+Import-PSSession	2096712		
+Invoke-CimMethod	227965	SupportedByCommand	
+Invoke-Command	2096789	OwnedByCommand	
+Invoke-Expression	2097030		
+Invoke-History	2096586		
+Invoke-Item	2096590		
+Invoke-RestMethod	2096706		
+Invoke-WebRequest	2097126		
+Invoke-WSManAction	2096843	SupportedByCommand	
+Join-Path	2096811		
+Join-String		None	
+Measure-Command	2097029	None	
+Measure-Object	2096617	None	
+Move-Item	2096591		
+Move-ItemProperty	2096817		
+New-Alias	2097022		Low
+New-CimInstance	227963	SupportedByCommand	
+New-CimSession	227967	SupportedByCommand	
+New-CimSessionOption	227969		
+New-Event	2096708		
+New-FileCatalog	2096596		
+New-Guid	2097130		
+New-Item	2096592		
+New-ItemProperty	2096813		
+New-Module	2096698		
+New-ModuleManifest	2096487		Low
+New-Object	2096620		
+New-PSDrive	2096815		Low
+New-PSRoleCapabilityFile	623708		
+New-PSSession	2096484	OwnedByCommand	
+New-PSSessionConfigurationFile	2096791		
+New-PSSessionOption	2096488	None	
+New-PSTransportOption	210608	None	
+New-Service	2096905		
+New-TemporaryDirectory	2378273		Low
+New-TemporaryFile	2097032		Low
+New-TimeSpan	2096709	None	
+New-Variable	2097121		Low
+New-WinEvent	2096808		
+New-WSManInstance	2096933	SupportedByCommand	
+New-WSManSessionOption	2096845		
+Out-Default	2096486	None	
+Out-File	2096621		
+Out-GridView	2109378		
+Out-Host	2096863	None	
+Out-Null	2096792	None	
+Out-Printer	2109553		
+Out-String	2097024	None	
+Pop-Location	2096907		
+Protect-CmsMessage	2096826		
+Push-Location	2097105		
+Read-Host	2096610		
+Receive-Job	2096965	SupportedByCommand	
+Receive-PSSession	2096800	OwnedByCommand	Low
+Register-ArgumentCompleter	528576		
+Register-CimIndicationEvent	227960	SupportedByCommand	
+Register-EngineEvent	2097128		
+Register-ObjectEvent	2096714		
+Register-PSSessionConfiguration	2096793		
+Remove-Alias	2097127		
+Remove-CimInstance	227964	SupportedByCommand	
+Remove-CimSession	227968	SupportedByCommand	
+Remove-Event	2096715		
+Remove-Item	2097103		
+Remove-ItemProperty	2097013		
+Remove-Job	2096868		
+Remove-Module	2096802		
+Remove-PSBreakpoint	2097134		
+Remove-PSDrive	2097050		
+Remove-PSSession	2096963	OwnedByCommand	
+Remove-Service	2248980		
+Remove-TypeData	2096622		
+Remove-Variable	2097123		
+Remove-WSManInstance	2096721	SupportedByCommand	
+Rename-Computer	2097054	SupportedByCommand	
+Rename-Item	2097153		
+Rename-ItemProperty	2097152		
+Resolve-Path	2097143		
+Restart-Computer	2097060	OwnedByCommand	
+Restart-Service	2097059		
+Resume-Service	2097150		
+Save-Help	2096794		
+Select-Object	2096716	None	
+Select-String	2097119		
+Select-Xml	2097031		
+Send-MailMessage	2097115		
+Set-Acl	2096600		
+Set-Alias	2096625		
+Set-AuthenticodeSignature	2096919		
+Set-CimInstance	227962	SupportedByCommand	
+Set-Clipboard	2109826		
+Set-Content	2097142		
+Set-Date	2097133		
+Set-ExecutionPolicy	2096612		
+Set-Item	2097055		
+Set-ItemProperty	2097147		
+Set-Location	2097049		
+Set-MarkdownOption	2006265		
+Set-PSBreakpoint	2096623		
+Set-PSDebug	2096959		
+Set-PSSessionConfiguration	2096901		
+Set-Service	2097148	SupportedByCommand	
+Set-StrictMode	2096804		
+Set-TimeZone	2097056		
+Set-TraceSource	2097129		
+Set-Variable	2096624		
+Set-WSManInstance	2096937	SupportedByCommand	
+Set-WSManQuickConfig	2097112		
+Show-Command	2109589		
+Show-Markdown	2102329		
+Sort-Object	2097038	None	
+Split-Path	2097149		
+Start-Job	2096796		
+Start-Process	2097141		
+Start-Service	2097051		
+Start-Sleep	2097041		
+Start-Transcript	2096485		
+Stop-Computer	2097151	SupportedByCommand	
+Stop-Job	2096795		
+Stop-Process	2097058		
+Stop-Service	2097052		
+Stop-Transcript	2096798		None
+Suspend-Service	2097053		
+Tee-Object	2097034		
+Test-Connection	2097144		
+Test-FileCatalog	2096921		
+Test-Json	2096609		
+Test-ModuleManifest	2096900		
+Test-Path	2097057		
+Test-PSSessionConfigurationFile	2096797		
+Test-WSMan	2097114	SupportedByCommand	
+Trace-Command	2097136		
+Unblock-File	2097033		
+Unprotect-CmsMessage	2096701		
+Unregister-Event	2097037		
+Unregister-PSSessionConfiguration	2096803		Low
+Update-FormatData	2097135		Low
+Update-Help	2096805		
+Update-List	2109383	None	
+Update-TypeData	2097131		Low
+Wait-Debugger	2097035		
+Wait-Event	2097042		
+Wait-Job	2096902		
+Wait-Process	2097146		
+Where-Object	2096806	None	
+Write-Debug	2097132	None	
+Write-Error	2097039	None	
+Write-Host	2097137	None	
+Write-Information	2097040	None	
+Write-Output	2097117	None	
+Write-Progress	2097036	None	
+Write-Verbose	2097043	None	
+Write-Warning	2097044	None	

@@ -1,0 +1,22 @@
+[package]
+name = "rsh-cmd-utility"
+description = "RustyShell commands of Microsoft.PowerShell.Utility: data formats, text and dates"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rsh-core.workspace = true
+rustc-hash.workspace = true
+indexmap.workspace = true
+num-bigint.workspace = true
+num-traits.workspace = true
+rust_decimal.workspace = true
+fancy-regex.workspace = true
+memchr = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = [
+  "Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_SystemInformation", "Win32_System_Memory",
+  "Win32_Graphics_Gdi", "Win32_Graphics_Printing", "Win32_Storage_Xps",
+] }

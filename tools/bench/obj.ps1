@@ -1,0 +1,1 @@
+$o = foreach($i in 1..100000){ [pscustomobject]@{Id=$i;Name="n$i";G=$i % 10} }; ($o | Group-Object G | Measure-Object).Count; ($o | Sort-Object Id -Descending | Select-Object -First 1).Id; ($o | Where-Object Id -gt 99990).Count

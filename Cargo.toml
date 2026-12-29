@@ -1,0 +1,56 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.85"
+
+[workspace.dependencies]
+rsh-core = { path = "crates/core" }
+rsh-cmd-core = { path = "crates/cmd-core" }
+rsh-cmd-utility = { path = "crates/cmd-utility" }
+rsh-cmd-management = { path = "crates/cmd-management" }
+rsh-cmd-readline = { path = "crates/cmd-readline" }
+rsh-cmd-net = { path = "crates/cmd-net" }
+rsh-cmd-windows = { path = "crates/cmd-windows" }
+indexmap = "2"
+rustc-hash = "2"
+rust_decimal = { version = "1", default-features = false, features = ["std", "maths"] }
+num-bigint = "0.4"
+num-traits = "0.2"
+fancy-regex = "0.14"
+windows-sys = "0.59"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+
+# A smaller program starts faster: virus scanners read all of it each time.
+# Only the engine and the pipeline commands need every last bit of speed.
+[profile.release.package.rsh-cmd-net]
+opt-level = "s"
+[profile.release.package.rsh-cmd-windows]
+opt-level = "s"
+[profile.release.package.rsh-cmd-management]
+opt-level = "s"
+[profile.release.package.rsh-cmd-readline]
+opt-level = "s"
+[profile.release.package.rsh-cmd-utility]
+opt-level = "s"
+[profile.release.package.rsh-cmd-core]
+opt-level = "s"
+[profile.release.package.rustyshell]
+opt-level = "s"
+
+# Fast to build, close to release speed: used for tests during development.
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+[profile.dev.package."*"]
+opt-level = 3
+debug = false

@@ -1,0 +1,2547 @@
+#### case c1 var1
+$a=1; Get-Variable a; Get-Variable a -ValueOnly; Set-Variable b 5; $b; Set-Variable -Name c,d -Value 7 -PassThru; New-Variable e 9 -Description 'desc' -Option ReadOnly; $e; try{$e=4}catch{"$_"}; Set-Variable e 5 -Force; $e; Remove-Variable a; $a -eq $null
+#### expect
+
+Name                           Value
+----                           -----
+a                              1
+1
+5
+c                              7
+d                              7
+9
+Cannot overwrite variable e because it is read-only or constant.
+5
+True
+
+
+[exit 0]
+#### case c1 var2
+New-Variable x 1; New-Variable x 2; Get-Variable nope; Remove-Variable nope2; Get-Variable 'no*pe'; Clear-Variable x; $x -eq $null; New-Variable k 1 -Option Constant; Remove-Variable k -Force; Set-Variable k 2 -Force
+#### expect
+True
+
+[err]
+New-Variable: <dir>\case.ps1:2
+Line |
+   2 |  New-Variable x 1; New-Variable x 2; Get-Variable nope; Remove-Variabl …
+     |                    ~~~~~~~~~~~~~~~~
+     | A variable with name 'x' already exists.
+
+Get-Variable: <dir>\case.ps1:2
+Line |
+   2 |  New-Variable x 1; New-Variable x 2; Get-Variable nope; Remove-Variabl …
+     |                                      ~~~~~~~~~~~~~~~~~
+     | Cannot find a variable with the name 'nope'.
+
+Remove-Variable: <dir>\case.ps1:2
+Line |
+   2 |  … 1; New-Variable x 2; Get-Variable nope; Remove-Variable nope2; Get-Va …
+     |                                            ~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find a variable with the name 'nope2'.
+
+Remove-Variable: <dir>\case.ps1:2
+Line |
+   2 |  … ; New-Variable k 1 -Option Constant; Remove-Variable k -Force; Set-Va …
+     |                                         ~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot remove variable k because it is constant or read-only. If the variable is read-only, try the operation
+     | again specifying the Force option.
+
+Set-Variable: <dir>\case.ps1:2
+Line |
+   2 |  … 1 -Option Constant; Remove-Variable k -Force; Set-Variable k 2 -Force
+     |                                                  ~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot overwrite variable k because it is read-only or constant.
+
+
+[exit 0]
+#### case c1 var3
+function f { Set-Variable z 5 -Scope 1; Set-Variable g 6 -Scope Global; $q=3; Get-Variable q -Scope Local -ValueOnly; Get-Variable z -Scope 1 -ValueOnly }; f; $z; $g; 1..3 | Set-Variable arr; "$arr"; 'x','y' | Set-Variable -Name l; $l
+#### expect
+3
+5
+5
+6
+1 2 3
+x
+y
+
+[exit 0]
+#### case c1 var4
+$v=Get-Variable PSVersionTable; $v.Options; $v.Name; (Get-Variable HOME).Options; $foo1=1; $foo2=2; Get-Variable foo*; Get-Variable foo* -Exclude foo1; gv foo1 | fl *; Remove-Variable foo*; (gv foo* | measure).Count
+#### expect
+Constant, AllScope
+PSVersionTable
+ReadOnly, AllScope
+
+Name                           Value
+----                           -----
+foo1                           1
+foo2                           2
+foo2                           2
+
+
+Name        : foo1
+Description : 
+Value       : 1
+Visibility  : Public
+Module      : 
+ModuleName  : 
+Options     : None
+Attributes  : {}
+
+0
+
+[exit 0]
+#### case c1 var5
+Set-Variable app 1; Set-Variable app 2 -Append; "$app"; New-Variable w 5 -PassThru; New-Variable w 6 -Force; $w; nv n1 5; sv n1 6; $n1; clv n1; rv n1; Test-Path variable:n1 2>$null
+#### expect
+1 2
+
+Name                           Value
+----                           -----
+w                              5
+6
+6
+False
+
+
+[exit 0]
+#### case c1 types
+Update-TypeData -TypeName My.T -MemberType NoteProperty -MemberName N -Value 5; $o=[pscustomobject]@{PSTypeName='My.T';a=1;b=2}; $o.N; Update-TypeData -TypeName My.T -MemberType ScriptProperty -MemberName S -Value {$this.a+10}; $o.S; Update-TypeData -TypeName My.T -DefaultDisplayPropertySet a; $o; Get-TypeData My.T; Update-TypeData -TypeName My.T -MemberType NoteProperty -MemberName N -Value 6; Remove-TypeData My.T; $o.N -eq $null; Update-TypeData -TypeName System.String -MemberType ScriptMethod -MemberName Sh -Value {$this+'!'}; 'a'.Sh()
+#### expect
+5
+11
+
+a
+-
+1
+ 
+True
+a!
+
+
+[err]
+Update-TypeData: <dir>\case.ps1:2
+Line |
+   2 |  … eData My.T; Update-TypeData -TypeName My.T -MemberType NoteProperty - …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Error in TypeData "My.T": The member N is already present.
+
+
+[exit 0]
+#### case c1 types2
+Update-TypeData -TypeName System.Int32 -MemberType AliasProperty -MemberName Me -Value Length; Update-TypeData -TypeName Nx -MemberType NoteProperty -MemberName a; Update-TypeData nofile.ps1xml; (Get-TypeData System.IO.FileInfo).TypeName; Remove-TypeData nope.x
+#### expect
+System.IO.FileInfo
+
+[err]
+Update-TypeData: <dir>\case.ps1:2
+Line |
+   2 |  … lue Length; Update-TypeData -TypeName Nx -MemberType NoteProperty -Me …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | The Value parameter is required for the type "NoteProperty". Please specify the Value parameter.
+
+Update-TypeData: <dir>\case.ps1:2
+Line |
+   2 |  … ype NoteProperty -MemberName a; Update-TypeData nofile.ps1xml; (Get-T …
+     |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find path '<dir>\nofile.ps1xml'
+     | because it does not exist.
+
+Remove-TypeData: <dir>\case.ps1:2
+Line |
+   2 |  … l; (Get-TypeData System.IO.FileInfo).TypeName; Remove-TypeData nope.x
+     |                                                   ~~~~~~~~~~~~~~~~~~~~~~
+     | Error in TypeData "nope.x": The type "nope.x" was not found. The type name value must be the full name of the
+     | type. Verify the type name and run the command again.
+
+
+[exit 0]
+#### case c2 cmd1
+Get-Command Get-Item; Get-Command Get-Item -Syntax; gcm nosuch; gcm nosuch* | measure | % Count; (gcm Get-Item).GetType().FullName; (gcm Get-Item).ModuleName; gcm gci; function zz($a,[int]$b){}; gcm zz; gcm zz -Syntax; (gcm zz).Parameters.Keys; (gcm zz).Parameters.b.ParameterType.FullName
+#### expect
+
+CommandType     Name                                               Version    Source
+-----------     ----                                               -------    ------
+Cmdlet          Get-Item                                           7.0.0.0    Microsoft.PowerShell.Management
+
+Get-Item [-Path] <string[]> [-Filter <string>] [-Include <string[]>] [-Exclude <string[]>] [-Force] [-Credential <pscredential>] [-Stream <string[]>] [<CommonParameters>]
+
+Get-Item -LiteralPath <string[]> [-Filter <string>] [-Include <string[]>] [-Exclude <string[]>] [-Force] [-Credential <pscredential>] [-Stream <string[]>] [<CommonParameters>]
+
+0
+System.Management.Automation.CmdletInfo
+Microsoft.PowerShell.Management
+Alias           gci -> Get-ChildItem                                          
+Function        zz                                                            
+
+zz [[-a] <Object>] [[-b] <int>]
+
+a
+b
+System.Int32
+
+
+[err]
+Get-Command: <dir>\case.ps1:2
+Line |
+   2 |  … et-Command Get-Item; Get-Command Get-Item -Syntax; gcm nosuch; gcm no …
+     |                                                       ~~~~~~~~~~
+     | The term 'nosuch' is not recognized as a name of a cmdlet, function, script file, or executable program. Check
+     | the spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+
+[exit 0]
+#### case c2 cmd2
+gcm -Verb Get -Noun Item*; gcm -Name *-Item | select Name; gcm where.exe | select Name,CommandType; gcm cmd | select Name,CommandType; gcm -CommandType Alias gc | select Name,Definition; (gcm -Module Microsoft.PowerShell.Host).Name; gcm -Noun Alias -Verb Get,Set | % Name
+#### expect
+
+CommandType     Name                                               Version    Source
+-----------     ----                                               -------    ------
+Cmdlet          Get-Item                                           7.0.0.0    Microsoft.PowerShell.Management
+Cmdlet          Get-ItemProperty                                   7.0.0.0    Microsoft.PowerShell.Management
+Cmdlet          Get-ItemPropertyValue                              7.0.0.0    Microsoft.PowerShell.Management
+
+Name : Clear-Item
+
+
+Name : Copy-Item
+
+
+Name : Get-Item
+
+
+Name : Invoke-Item
+
+
+Name : Move-Item
+
+
+Name : New-Item
+
+
+Name : Remove-Item
+
+
+Name : Rename-Item
+
+
+Name : Set-Item
+
+
+Name        : where.exe
+CommandType : Application
+
+
+Name        : cmd.exe
+CommandType : Application
+
+
+Name       : gc
+Definition : Get-Content
+
+Start-Transcript
+Stop-Transcript
+Get-Alias
+Set-Alias
+
+
+[exit 0]
+#### case c2 cmd3
+function Test-A { [CmdletBinding(SupportsShouldProcess)] param([Parameter(Mandatory)][string]$Name,[ValidateSet('a','b')][string]$K,[switch]$S,[int[]]$N) }; gcm Test-A -Syntax; (gcm Test-A).ParameterSets[0].ToString(); gcm Test-A | fl; (gcm Test-A).Definition; (gcm Test-A).CmdletBinding; gcm Test-A -ShowCommandInfo | select Name
+#### expect
+
+Test-A [-Name] <string> [[-K] <string>] [[-N] <int[]>] [-S] [-WhatIf] [-Confirm] [<CommonParameters>]
+
+[-Name] <string> [[-K] <string>] [[-N] <int[]>] [-S] [-WhatIf] [-Confirm] [<CommonParameters>]
+
+Name        : Test-A
+CommandType : Function
+Definition  :  [CmdletBinding(SupportsShouldProcess)] 
+              param([Parameter(Mandatory)][string]$Name,[ValidateSet('a','b')][string]$K,[switch]$S,[int[]]$N) 
+
+ [CmdletBinding(SupportsShouldProcess)] param([Parameter(Mandatory)][string]$Name,[ValidateSet('a','b')][string]$K,[switch]$S,[int[]]$N) 
+True
+
+Name
+----
+Test-A
+
+
+[exit 0]
+#### case c2 mod1
+New-Module -Name dm -ScriptBlock { function Get-X { 'x' }; function hid { 'h' }; $v=5; Export-ModuleMember -Function Get-X -Variable v } | select Name,ModuleType; Get-X; $v; hid; Get-Module dm | % Name; (gcm Get-X).ModuleName; Remove-Module dm; Get-X
+#### expect
+
+Name ModuleType
+---- ----------
+dm       Script
+x
+5
+dm
+x
+
+
+[err]
+hid: <dir>\case.ps1:2
+Line |
+   2 |  …  Get-X -Variable v } | select Name,ModuleType; Get-X; $v; hid; Get-Mo …
+     |                                                              ~~~
+     | The term 'hid' is not recognized as a name of a cmdlet, function, script file, or executable program. Check the
+     | spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+Remove-Module: <dir>\case.ps1:2
+Line |
+   2 |  … t-Module dm | % Name; (gcm Get-X).ModuleName; Remove-Module dm; Get-X
+     |                                                  ~~~~~~~~~~~~~~~~
+     | No modules were removed. Verify that the specification of modules to remove is correct and those modules exist
+     | in the runspace.
+
+
+[exit 0]
+#### case c2 mod2
+Set-Content m1.psm1 'function A1 { "a1" }; function B1 { "b1" }; $script:cnt=0; function Inc { $script:cnt++; $script:cnt }; Export-ModuleMember -Function A1,Inc -Alias *'; Import-Module ./m1.psm1; A1; Inc; Inc; B1; $m=Get-Module m1; $m.ExportedFunctions.Keys; $m.Name; Import-Module ./m1.psm1 -Force -Prefix Z -PassThru | % Name; ZA1; & $m { 1 }; Remove-Module m1; Get-Module m1
+#### expect
+a1
+1
+2
+A1
+Inc
+m1
+m1
+a1
+1
+
+[err]
+B1: <dir>\case.ps1:2
+Line |
+   2 |  … n A1,Inc -Alias *'; Import-Module ./m1.psm1; A1; Inc; Inc; B1; $m=Get …
+     |                                                               ~~
+     | The term 'B1' is not recognized as a name of a cmdlet, function, script file, or executable program. Check the
+     | spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+
+[exit 0]
+#### case c2 mod3
+New-ModuleManifest -Path mm.psd1 -RootModule mm.psm1 -ModuleVersion 1.2.3 -Author me -FunctionsToExport F1 -Description 'dd'; Set-Content mm.psm1 'function F1 {1}; function F2 {2}'; Test-ModuleManifest ./mm.psd1 | select Name,Version,Author,Description; Import-Module ./mm.psd1; F1; (Get-Module mm).Version.ToString(); F2
+#### expect
+
+Name Version Author Description
+---- ------- ------ -----------
+mm   1.2.3   me     dd
+1
+1.2.3
+
+
+[err]
+F2: <dir>\case.ps1:2
+Line |
+   2 |  … ; Import-Module ./mm.psd1; F1; (Get-Module mm).Version.ToString(); F2
+     |                                                                       ~~
+     | The term 'F2' is not recognized as a name of a cmdlet, function, script file, or executable program. Check the
+     | spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+
+[exit 0]
+#### case c2 mod5
+$o = New-Module -AsCustomObject { $x=3; function Get-It { $x*2 }; Export-ModuleMember -Function * -Variable x }; $o.x; $o.'Get-It'(); New-Module -ReturnResult { 'res' }; Export-ModuleMember foo
+#### expect
+3
+6
+res
+
+[err]
+Export-ModuleMember: <dir>\case.ps1:2
+Line |
+   2 |  … et-It'(); New-Module -ReturnResult { 'res' }; Export-ModuleMember foo
+     |                                                  ~~~~~~~~~~~~~~~~~~~~~~~
+     | The Export-ModuleMember cmdlet can only be called from inside a module.
+
+
+[exit 0]
+#### case c2 hist
+Get-History; Add-History ([pscustomobject]@{CommandLine='foo';ExecutionStatus='Completed';StartExecutionTime=[datetime]'2024-01-01';EndExecutionTime=[datetime]'2024-01-01'}); Get-History; (Get-History).CommandLine; Clear-History; (Get-History | measure).Count
+#### expect
+
+  Id     Duration CommandLine
+  --     -------- -----------
+   1        0.000 foo
+foo
+0
+
+
+[exit 0]
+#### case c2 icm
+icm {$args[0]+1} -ArgumentList 4; $x=1; icm { $x=2 }; $x; icm -NoNewScope { $x=3 }; $x; 1,2 | icm { $input | % { $_*2 } }; icm { param($a,$b) "$a-$b" } -Arg 1,2; icm -ScriptBlock { throw 'z' }; 'e'
+#### expect
+5
+1
+3
+2
+4
+1-2
+
+[err]
+Exception: <dir>\case.ps1:2
+Line |
+   2 |  …  param($a,$b) "$a-$b" } -Arg 1,2; icm -ScriptBlock { throw 'z' }; 'e'
+     |                                                         ~~~~~~~~~
+     | z
+
+
+[exit 1]
+#### case c3 vs1
+$x=1; function f{Remove-Variable x; "in:$x"}; f; "[$x]"; $y=1; function g{Clear-Variable y; Set-Variable y 5 -PassThru; "g:$y"}; g; "[$y]"; [int]$t=3; Set-Variable t 'abc'; $t; Set-Variable t '7'; $t.GetType().Name; Set-Variable t 1 -Option Constant; Get-Variable t -Scope 5
+#### expect
+in:1
+[1]
+
+Name                           Value
+----                           -----
+y                              5
+g:5
+[1]
+3
+Int32
+
+
+[err]
+Remove-Variable: <dir>\case.ps1:2
+Line |
+   2 |  $x=1; function f{Remove-Variable x; "in:$x"}; f; "[$x]"; $y=1; functi …
+     |                   ~~~~~~~~~~~~~~~~~
+     | Cannot find a variable with the name 'x'.
+
+Set-Variable: <dir>\case.ps1:2
+Line |
+   2 |  … PassThru; "g:$y"}; g; "[$y]"; [int]$t=3; Set-Variable t 'abc'; $t; Se …
+     |                                             ~~~~~~~~~~~~~~~~~~~~
+     | Cannot convert value "abc" to type "System.Int32". Error: "The input string 'abc' was not in a correct format."
+
+Set-Variable: <dir>\case.ps1:2
+Line |
+   2 |  … e t '7'; $t.GetType().Name; Set-Variable t 1 -Option Constant; Get-Va …
+     |                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Existing variable t cannot be made constant. Variables can be made constant only at creation time.
+
+Get-Variable: <dir>\case.ps1:2
+Line |
+   2 |  … pe().Name; Set-Variable t 1 -Option Constant; Get-Variable t -Scope 5
+     |                                                  ~~~~~~~~~~~~~~~~~~~~~~~
+     | The scope number '5' exceeds the number of active scopes. (Parameter 'Scope') Actual value was 5.
+
+
+[exit 0]
+#### case c3 vs2
+Get-Variable x*,true,nul; 'HOME' | gv -ValueOnly | % { $_.Length -gt 1 }; [pscustomobject]@{Name='pq';Value=5} | Set-Variable; $pq; 1,2 | sv; New-Variable -Name '' ; sv a -Include b 5; $a; sv foo1 1; sv foo* 3; $foo1; Set-Variable ro 1 -Option ReadOnly; ro; Set-Variable ro 2; $ro; Clear-Variable ro; Clear-Variable nix; (gv ro).Options
+#### expect
+
+Name                           Value
+----                           -----
+true                           True
+True
+
+Name  : pq
+Value : 5
+
+3
+1
+ReadOnly
+
+
+[err]
+Get-Variable: <dir>\case.ps1:2
+Line |
+   2 |  Get-Variable x*,true,nul; 'HOME' | gv -ValueOnly | % { $_.Length -gt  …
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find a variable with the name 'nul'.
+
+Set-Variable: <dir>\case.ps1:2
+Line |
+   2 |  … stomobject]@{Name='pq';Value=5} | Set-Variable; $pq; 1,2 | sv; New-Va …
+     |                                                               ~~
+     | The input object cannot be bound because it did not contain the information required to bind all mandatory
+     | parameters:  Name
+
+Set-Variable: <dir>\case.ps1:2
+Line |
+   2 |  … stomobject]@{Name='pq';Value=5} | Set-Variable; $pq; 1,2 | sv; New-Va …
+     |                                                               ~~
+     | The input object cannot be bound because it did not contain the information required to bind all mandatory
+     | parameters:  Name
+
+New-Variable: <dir>\case.ps1:2
+Line |
+   2 |  … Value=5} | Set-Variable; $pq; 1,2 | sv; New-Variable -Name '' ; sv a  …
+     |                                                               ~~
+     | Cannot bind argument to parameter 'Name' because it is an empty string.
+
+ro: <dir>\case.ps1:2
+Line |
+   2 |  … 1 1; sv foo* 3; $foo1; Set-Variable ro 1 -Option ReadOnly; ro; Set-Va …
+     |                                                               ~~
+     | The term 'ro' is not recognized as a name of a cmdlet, function, script file, or executable program. Check the
+     | spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+Set-Variable: <dir>\case.ps1:2
+Line |
+   2 |  … o1; Set-Variable ro 1 -Option ReadOnly; ro; Set-Variable ro 2; $ro; C …
+     |                                                ~~~~~~~~~~~~~~~~~
+     | Cannot overwrite variable ro because it is read-only or constant.
+
+Clear-Variable: <dir>\case.ps1:2
+Line |
+   2 |  … ption ReadOnly; ro; Set-Variable ro 2; $ro; Clear-Variable ro; Clear- …
+     |                                                ~~~~~~~~~~~~~~~~~
+     | Cannot overwrite variable ro because it is read-only or constant.
+
+Clear-Variable: <dir>\case.ps1:2
+Line |
+   2 |  … Set-Variable ro 2; $ro; Clear-Variable ro; Clear-Variable nix; (gv ro …
+     |                                               ~~~~~~~~~~~~~~~~~~
+     | Cannot find a variable with the name 'nix'.
+
+
+[exit 0]
+#### case c3 err1
+try { New-Variable x 1; New-Variable x 2 -EA Stop } catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.ToString(); $_.Exception.GetType().FullName }; try { gv nn -EA Stop } catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.ToString(); $_.Exception.GetType().FullName }; try { Set-Variable HOME 3 -EA Stop } catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.ToString(); $_.Exception.GetType().FullName }; try { rv PID -EA Stop } catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.ToString(); $_.Exception.GetType().FullName }; try { gal nn -EA Stop } catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.ToString(); $_.Exception.GetType().FullName }
+#### expect
+VariableAlreadyExists,Microsoft.PowerShell.Commands.NewVariableCommand
+ResourceExists: (x:String) [New-Variable], SessionStateException
+System.Management.Automation.SessionStateException
+VariableNotFound,Microsoft.PowerShell.Commands.GetVariableCommand
+ObjectNotFound: (nn:String) [Get-Variable], ItemNotFoundException
+System.Management.Automation.ItemNotFoundException
+VariableNotWritable,Microsoft.PowerShell.Commands.SetVariableCommand
+WriteError: (HOME:String) [Set-Variable], SessionStateUnauthorizedAccessException
+System.Management.Automation.SessionStateUnauthorizedAccessException
+VariableNotRemovable,Microsoft.PowerShell.Commands.RemoveVariableCommand
+WriteError: (PID:String) [Remove-Variable], SessionStateUnauthorizedAccessException
+System.Management.Automation.SessionStateUnauthorizedAccessException
+ItemNotFoundException,Microsoft.PowerShell.Commands.GetAliasCommand
+ObjectNotFound: (nn:String) [Get-Alias], ItemNotFoundException
+System.Management.Automation.ItemNotFoundException
+
+[exit 0]
+#### case c3 err2
+try { sal x y; nal x y -EA Stop } catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.ToString(); $_.Exception.GetType().FullName }; try { sal gci y -EA Stop } catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.ToString(); $_.Exception.GetType().FullName }; try { Remove-Alias nn -EA Stop } catch { "$_"; $_.FullyQualifiedErrorId; $_.CategoryInfo.ToString(); $_.Exception.GetType().FullName }; try { gal -d nn -EA Stop } catch { "$_"; $_.FullyQualifiedErrorId; $_.CategoryInfo.ToString(); $_.Exception.GetType().FullName }; try { gcm nn -EA Stop } catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.ToString(); $_.Exception.GetType().FullName }; try { Remove-Module nn -EA Stop } catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.ToString(); $_.Exception.GetType().FullName }; try { Import-Module nn -EA Stop } catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.ToString(); $_.Exception.GetType().FullName }
+#### expect
+AliasAlreadyExists,Microsoft.PowerShell.Commands.NewAliasCommand
+ResourceExists: (x:String) [New-Alias], SessionStateException
+System.Management.Automation.SessionStateException
+AliasNotWritable,Microsoft.PowerShell.Commands.SetAliasCommand
+WriteError: (gci:String) [Set-Alias], SessionStateUnauthorizedAccessException
+System.Management.Automation.SessionStateUnauthorizedAccessException
+This command cannot find a matching alias because an alias with the name 'nn' does not exist.
+ItemNotFoundException,Microsoft.PowerShell.Commands.RemoveAliasCommand
+ObjectNotFound: (nn:String) [Remove-Alias], ItemNotFoundException
+System.Management.Automation.ItemNotFoundException
+This command cannot find a matching alias because an alias with the definition 'nn' does not exist.
+ItemNotFoundException,Microsoft.PowerShell.Commands.GetAliasCommand
+ObjectNotFound: (nn:String) [Get-Alias], ItemNotFoundException
+System.Management.Automation.ItemNotFoundException
+CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ObjectNotFound: (nn:String) [Get-Command], CommandNotFoundException
+System.Management.Automation.CommandNotFoundException
+Modules_NoModulesRemoved,Microsoft.PowerShell.Commands.RemoveModuleCommand
+ResourceUnavailable: (:) [Remove-Module], InvalidOperationException
+System.InvalidOperationException
+Modules_ModuleNotFound,Microsoft.PowerShell.Commands.ImportModuleCommand
+ResourceUnavailable: (nn:String) [Import-Module], FileNotFoundException
+System.IO.FileNotFoundException
+
+[exit 0]
+#### case c5 g3
+gcm -Module nosuch; gcm -Verb zzz; gcm -Noun zz; gcm -CommandType Function | ? Name -eq 'prompt' | % Name; filter ff { $_ }; gcm ff; gcm ff | % CommandType; gcm -CommandType Filter | % Name; gcm -CommandType Cmdlet -Name gci; gcm *-Alias -CommandType Cmdlet | % Name
+#### expect
+prompt
+
+CommandType     Name                                               Version    Source
+-----------     ----                                               -------    ------
+Filter          ff                                                            
+Filter
+ff
+Export-Alias
+Get-Alias
+Import-Alias
+New-Alias
+Remove-Alias
+Set-Alias
+
+
+[err]
+Get-Command: <dir>\case.ps1:2
+Line |
+   2 |  … ommandType Filter | % Name; gcm -CommandType Cmdlet -Name gci; gcm *- …
+     |                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | The term 'gci' is not recognized as a name of a cmdlet, function, script file, or executable program. Check the
+     | spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+
+[exit 0]
+#### case c9 mod2
+[IO.File]::WriteAllText("$PWD/m1.psm1",'function A1 { "a1" }; function B1 { "b1" }; $script:cnt=0; function Inc { $script:cnt++; $script:cnt }; Export-ModuleMember -Function A1,Inc -Alias *'); Import-Module ./m1.psm1; A1; Inc; Inc; B1; $m=Get-Module m1; $m.ExportedFunctions.Keys; $m.Name; Import-Module ./m1.psm1 -Force -Prefix Z -PassThru | % Name; ZA1; & $m { 1 }; Remove-Module m1; Get-Module m1
+#### expect
+a1
+1
+2
+A1
+Inc
+m1
+m1
+a1
+1
+
+[err]
+B1: <dir>\case.ps1:2
+Line |
+   2 |  …  A1,Inc -Alias *'); Import-Module ./m1.psm1; A1; Inc; Inc; B1; $m=Get …
+     |                                                               ~~
+     | The term 'B1' is not recognized as a name of a cmdlet, function, script file, or executable program. Check the
+     | spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+
+[exit 0]
+#### case c9 mod3
+New-ModuleManifest -Path mm.psd1 -RootModule mm.psm1 -ModuleVersion 1.2.3 -Author me -FunctionsToExport F1 -Description 'dd'; [IO.File]::WriteAllText("$PWD/mm.psm1",'function F1 {1}; function F2 {2}'); Test-ModuleManifest ./mm.psd1 | select Name,Version,Author,Description; Import-Module ./mm.psd1; F1; (Get-Module mm).Version.ToString(); F2; Get-Module mm
+#### expect
+
+Name Version Author Description
+---- ------- ------ -----------
+mm   1.2.3   me     dd
+1
+1.2.3
+mm   1.2.3   me     dd
+
+
+[err]
+F2: <dir>\case.ps1:2
+Line |
+   2 |  … -Module ./mm.psd1; F1; (Get-Module mm).Version.ToString(); F2; Get-Mo …
+     |                                                               ~~
+     | The term 'F2' is not recognized as a name of a cmdlet, function, script file, or executable program. Check the
+     | spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+
+[exit 0]
+#### case c9 mod6
+[void][IO.Directory]::CreateDirectory("$PWD/mods/Foo"); [IO.File]::WriteAllText("$PWD/mods/Foo/Foo.psm1",'function Get-Foo { "foo $args" }; function Fix-Foo {}; New-Alias gfoo Get-Foo; $fv=9; Export-ModuleMember -Function * -Alias * -Variable fv'); $env:PSModulePath="$PWD/mods"; Get-Foo 1; $fv; (Get-Module Foo).Path -replace '.*mods','X'; (gcm Get-Foo).Source; gfoo 2; Remove-Module Foo; Import-Module Foo -DisableNameChecking -Function Get-Foo -Variable nope; "[$fv]"; Import-Module Foo -Force
+#### expect
+foo 1
+9
+X\Foo\Foo.psm1
+Foo
+foo 2
+[]
+WARNING: The names of some imported commands from the module 'Foo' include unapproved verbs that might make them less discoverable. To find the commands with unapproved verbs, run the Import-Module command again with the Verbose parameter. For a list of approved verbs, type Get-Verb.
+
+[exit 0]
+#### case c9 mod8
+$m = New-Module { $n=0; function Add-N { $script:n++; $n }; function Get-N { $n } }; Add-N; Add-N; Get-N; & $m { $n=50 }; & $m { $script:n=50 }; Get-N; $m.ExportedCommands.Keys; $m.GetType().Name; "$m".Length -gt 5; $s={ $n }; & $m $s; $m.Invoke({ $n+1 }); $m.SessionState.GetType().Name; $m2=New-Module -Name q { param($a) $script:a=$a; function qa { $a } } -ArgumentList 7; qa
+#### expect
+1
+2
+2
+50
+Add-N
+Get-N
+PSModuleInfo
+True
+50
+51
+SessionState
+7
+
+[exit 0]
+#### case c9 mod9
+[IO.File]::WriteAllText("$PWD/e.psm1",'throw "boom"'); Import-Module ./e.psm1; 'after'; [IO.File]::WriteAllText("$PWD/r.psm1",'function Rr {1}; $ExecutionContext.SessionState.Module.OnRemove = { Write-Host "removed" }; $MyInvocation.MyCommand.ScriptBlock.Module.Name; $PSScriptRoot.Length -gt 3'); Import-Module ./r.psm1; Get-Module r | Remove-Module; Rr; Get-Module | ? Name -eq r; Test-ModuleManifest ./nope.psd1; New-ModuleManifest ./x.txt
+#### expect
+after
+removed
+
+[err]
+Exception: <dir>\case.ps1:2
+Line |
+   2 |  … AllText("$PWD/e.psm1",'throw "boom"'); Import-Module ./e.psm1; 'after …
+     |                                           ~~~~~~~~~~~~~~~~~~~~~~
+     | boom
+
+Rr: <dir>\case.ps1:2
+Line |
+   2 |  … 3'); Import-Module ./r.psm1; Get-Module r | Remove-Module; Rr; Get-Mo …
+     |                                                               ~~
+     | The term 'Rr' is not recognized as a name of a cmdlet, function, script file, or executable program. Check the
+     | spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+Test-ModuleManifest: <dir>\case.ps1:2
+Line |
+   2 |  … r; Get-Module | ? Name -eq r; Test-ModuleManifest ./nope.psd1; New-Mo …
+     |                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | The specified module './nope.psd1' was not loaded because no valid module file was found in any module directory.
+
+New-ModuleManifest: <dir>\case.ps1:2
+Line |
+   2 |  … me -eq r; Test-ModuleManifest ./nope.psd1; New-ModuleManifest ./x.txt
+     |                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | The module manifest path './x.txt' is not valid. The value of the Path argument must resolve to a single file
+     | that has a '.psd1' extension. Change the value of the Path argument to point to a valid psd1 file, and then try
+     | again.
+
+
+[exit 0]
+#### case c12 k4
+try { Get-Help v1 -Parameter q -EA Stop } catch { $_.FullyQualifiedErrorId; "$($_.CategoryInfo)"; $_.Exception.GetType().FullName }; try { Get-Help 'nöpe' -EA Stop } catch { $_.FullyQualifiedErrorId; "$($_.CategoryInfo)"; $_.Exception.GetType().FullName }
+#### expect
+HelpNotFound,Microsoft.PowerShell.Commands.GetHelpCommand
+ResourceUnavailable: (:) [Get-Help], HelpNotFoundException
+Microsoft.PowerShell.Commands.HelpNotFoundException
+HelpNotFound,Microsoft.PowerShell.Commands.GetHelpCommand
+ResourceUnavailable: (:) [Get-Help], HelpNotFoundException
+Microsoft.PowerShell.Commands.HelpNotFoundException
+
+[exit 0]
+#### case c13 o1
+$t=[pscustomobject]@{a='x'*200;b=1;c='y'*30}; ($t | Out-String).Split("`n") | % Length; ($t | fl | Out-String).Split("`n") | % Length; ($t | ft | Out-String).Split("`n") | % Length; (1..5|%{[pscustomobject]@{a='x'*50;b='z'*50;c='y'*50}} | Out-String).Split("`n") | % Length; ('q'*300 | Out-String).Length; ($t | Out-String -Stream) | % Length; ($t|fw a | out-string).Split("`n") | % Length
+#### expect
+1
+2
+121
+121
+1
+0
+1
+205
+6
+35
+1
+0
+1
+2
+121
+121
+1
+0
+1
+104
+104
+121
+121
+121
+121
+121
+1
+0
+302
+0
+1
+120
+120
+0
+1
+62
+1
+0
+
+[exit 0]
+#### case c13 o3
+$t=[pscustomobject]@{a='x'*200;b=1;c='y'*30}; $t | fl | Out-File x.txt; [IO.File]::ReadAllLines("$PWD/x.txt") | % Length; $t | fl > y.txt; [IO.File]::ReadAllLines("$PWD/y.txt") | % Length; $t | Out-File z.txt -Width 80;  [IO.File]::ReadAllLines("$PWD/z.txt") | % Length
+#### expect
+0
+204
+5
+34
+0
+0
+204
+5
+34
+0
+0
+1
+80
+80
+0
+
+[exit 0]
+#### case c14 r4
+$ps = [powershell]::Create()
+[void]$ps.AddCommand('Sort-Object').AddParameter('Descending').AddParameter('Property', 'x')
+$ps.Commands.Commands[0].CommandText
+$ps.Commands.Commands[0].Parameters.Count
+$ps.Commands.Clear()
+[void]$ps.AddScript('1..5').AddCommand('Where-Object').AddParameter('FilterScript', { $_ -gt 2 }).AddCommand('Sort-Object').AddParameter('Descending')
+$ps.Invoke() -join ','
+[void]$ps.AddStatement().AddCommand('Write-Output').AddArgument('second')
+$ps.Invoke() -join ','
+$ps.Commands.Clear()
+[void]$ps.AddScript('throw "bad thing"')
+try { $ps.Invoke() } catch { $_.Exception.GetType().FullName; $_.Exception.Message; $_.Exception.InnerException.GetType().Name; $_.FullyQualifiedErrorId }
+"$($ps.InvocationStateInfo.State)"; $ps.HadErrors; $ps.InvocationStateInfo.Reason.Message; $ps.Streams.Error.Count
+$ps.Commands.Clear()
+[void]$ps.AddScript('nope-cmd; 7')
+$ps.Invoke()
+$ps.Streams.Error.Count
+$ps.Streams.ClearStreams()
+$ps.Streams.Error.Count
+$ps.Commands.Clear()
+[void]$ps.AddCommand('nope-cmd')
+try { $ps.Invoke() } catch { $_.Exception.Message }
+#### expect
+Sort-Object
+2
+5,4,3
+5,4,3,second
+System.Management.Automation.MethodInvocationException
+Exception calling "Invoke" with "0" argument(s): "bad thing"
+RuntimeException
+RuntimeException
+Failed
+True
+bad thing
+0
+7
+1
+0
+Exception calling "Invoke" with "0" argument(s): "The term 'nope-cmd' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+
+[exit 0]
+#### case c14 r5
+$ps = [powershell]::Create()
+[void]$ps.AddScript('$x = 5; function ff { "ff $x" }')
+[void]$ps.Invoke(); $ps.Commands.Clear()
+[void]$ps.AddScript('$x; ff'); $ps.Invoke()
+$ps.Commands.Clear()
+[void]$ps.AddScript('$y = 7', $true); [void]$ps.Invoke(); $ps.Commands.Clear()
+[void]$ps.AddScript('"y=$y"'); $ps.Invoke()
+$ps.Commands.Clear()
+[void]$ps.AddScript('$input | ForEach-Object { $_ + 1 }')
+$ps.Invoke(@(1,2,3)) -join ' '
+$c = [powershell]::Create('CurrentRunspace')
+$zz = 'outer'
+[void]$c.AddScript('$zz'); $c.Invoke()
+#### expect
+5
+ff 5
+y=
+2 3 4
+outer
+
+[exit 0]
+#### case c14 r6
+$rs = [runspacefactory]::CreateRunspace()
+$ps = [powershell]::Create(); $ps.Runspace = $rs
+[void]$ps.AddScript('1')
+try { $ps.Invoke() } catch { $_.Exception.Message; $_.FullyQualifiedErrorId }
+$pool = [runspacefactory]::CreateRunspacePool(1, 2)
+$ps = [powershell]::Create(); $ps.RunspacePool = $pool
+[void]$ps.AddScript('1')
+try { [void]$ps.BeginInvoke() } catch { $_.Exception.Message; $_.FullyQualifiedErrorId }
+$ps = [powershell]::Create()
+try { $ps.Invoke() } catch { $_.Exception.Message; $_.FullyQualifiedErrorId }
+#### expect
+Exception calling "Invoke" with "0" argument(s): "Cannot perform operation because the runspace is not in the 'Opened' state. Current state of runspace is 'BeforeOpen'."
+InvalidRunspaceStateException
+Exception calling "BeginInvoke" with "0" argument(s): "Cannot perform the operation because the runspace pool is not in the 'Opened' state. The current state is 'BeforeOpen'."
+InvalidRunspacePoolStateException
+Exception calling "Invoke" with "0" argument(s): "No commands are specified."
+PSInvalidOperationException
+
+[exit 0]
+#### case c14 r7
+$iss = [initialsessionstate]::CreateDefault()
+$iss.Variables.Add([System.Management.Automation.Runspaces.SessionStateVariableEntry]::new('vv', 42, 'desc'))
+$iss.Commands.Add((New-Object System.Management.Automation.Runspaces.SessionStateFunctionEntry -ArgumentList 'Get-Twice', 'param($n) $n * 2'))
+$pool = [runspacefactory]::CreateRunspacePool(1, 3, $iss, $Host)
+$pool.Open()
+$ps = [powershell]::Create(); $ps.RunspacePool = $pool
+[void]$ps.AddScript('$vv; Get-Twice 4; Write-Host "to host"')
+$ps.Invoke()
+$pool.Close()
+#### expect
+to host
+42
+8
+
+[exit 0]
+#### case c14 r9
+$h = [hashtable]::Synchronized(@{ a = 1; b = 2 })
+$h
+$h.a = 5; $h['c'] = @{ inner = 1 }
+$h.c.inner
+$h.Remove('b'); $h.Count
+$h.ContainsKey('A'); $h.Contains('zz')
+foreach ($e in $h.GetEnumerator()) { if ($e.Key -eq 'a') { "$($e.Name)=$($e.Value)" } }
+$h.nope -eq $null
+[System.Threading.Monitor]::Enter($h.SyncRoot); try { $h.a++ } finally { [System.Threading.Monitor]::Exit($h.SyncRoot) }
+$h.a
+$m = [System.Threading.Mutex]::new($false, 'rsh-test-c'); $m.WaitOne(100); $m.ReleaseMutex(); $m.Dispose()
+$al = [System.Collections.ArrayList]::Synchronized([System.Collections.ArrayList]::new()); $al.Add('x'); $al.Count; $al[0]
+$n = 5; [System.Threading.Interlocked]::Increment([ref]$n); $n
+$ev = [System.Threading.ManualResetEvent]::new($false); $ev.WaitOne(10); [void]$ev.Set(); $ev.WaitOne(10)
+#### expect
+
+Name                           Value
+----                           -----
+a                              1
+b                              2
+1
+2
+True
+False
+a=5
+True
+6
+True
+0
+1
+x
+6
+6
+False
+True
+
+
+[exit 0]
+#### case c14 r10
+Get-Runspace
+(Get-Runspace).Count
+[runspace]::DefaultRunspace.Id
+[runspace]::DefaultRunspace.Name
+$rs = [runspacefactory]::CreateRunspace(); $rs.Name = 'mine'; $rs.Open()
+Get-Runspace -Name mine
+Get-Runspace -Id 1 | Format-List Id, Name, RunspaceAvailability
+$rs.Dispose()
+Get-RunspaceDebug
+Enable-RunspaceDebug -Id 1
+Get-RunspaceDebug
+Disable-RunspaceDebug -Id 1
+Get-Runspace -Id 99
+#### expect
+
+ Id Name            ComputerName    Type          State         Availability
+ -- ----            ------------    ----          -----         ------------
+  1 Runspace1       localhost       Local         Opened        Available
+1
+1
+Runspace1
+  2 mine            localhost       Local         Opened        Available
+
+
+Id                   : 1
+Name                 : Runspace1
+RunspaceAvailability : Available
+
+
+ Id Name                 Enabled    BreakAll
+ -- ----                 -------    --------
+  1 Runspace1            False      False
+  1 Runspace1            False      False
+
+
+[err]
+Enable-RunspaceDebug: <dir>\case.ps1:11
+Line |
+  11 |  Enable-RunspaceDebug -Id 1
+     |                       ~~~
+     | A parameter cannot be found that matches parameter name 'Id'.
+
+Disable-RunspaceDebug: <dir>\case.ps1:13
+Line |
+  13 |  Disable-RunspaceDebug -Id 1
+     |                        ~~~
+     | A parameter cannot be found that matches parameter name 'Id'.
+
+
+[exit 0]
+#### case c15 h1
+Get-History
+Add-History ([pscustomobject]@{CommandLine='foo -a 1';ExecutionStatus='Completed';StartExecutionTime=[datetime]'2024-01-01T10:00:00';EndExecutionTime=[datetime]'2024-01-01T10:00:02.5'})
+Add-History ([pscustomobject]@{CommandLine='"hello $(1+1)"';ExecutionStatus='Failed';StartExecutionTime=[datetime]'2024-01-01T11:00:00';EndExecutionTime=[datetime]'2024-01-01T11:00:00.040'}) -Passthru
+Get-History
+Get-History | Format-List *
+Get-History -Id 1
+Get-History -Count 1
+h -Id 2 -Count 2
+Get-History -Id 77
+Invoke-History 2
+r
+Invoke-History 99
+Clear-History -Id 1
+Get-History
+Clear-History -CommandLine '*hello*'
+@(Get-History).Count
+Add-History ([pscustomobject]@{CommandLine='x'})
+Clear-History -Id 55
+#### expect
+
+  Id     Duration CommandLine
+  --     -------- -----------
+   2        0.040 "hello $(1+1)"
+   1        2.500 foo -a 1
+   2        0.040 "hello $(1+1)"
+
+
+Id                 : 1
+CommandLine        : foo -a 1
+ExecutionStatus    : Completed
+StartExecutionTime : 1/1/2024 10:00:00 AM
+EndExecutionTime   : 1/1/2024 10:00:02 AM
+Duration           : 00:00:02.5000000
+
+Id                 : 2
+CommandLine        : "hello $(1+1)"
+ExecutionStatus    : Failed
+StartExecutionTime : 1/1/2024 11:00:00 AM
+EndExecutionTime   : 1/1/2024 11:00:00 AM
+Duration           : 00:00:00.0400000
+
+
+  Id     Duration CommandLine
+  --     -------- -----------
+   1        2.500 foo -a 1
+   2        0.040 "hello $(1+1)"
+   1        2.500 foo -a 1
+   2        0.040 "hello $(1+1)"
+"hello $(1+1)"
+hello 2
+"hello $(1+1)"
+hello 2
+   2        0.040 "hello $(1+1)"
+0
+
+
+[err]
+Get-History: <dir>\case.ps1:10
+Line |
+  10 |  Get-History -Id 77
+     |  ~~~~~~~~~~~~~~~~~~
+     | Cannot locate the history for Id 77.
+
+Invoke-History: <dir>\case.ps1:13
+Line |
+  13 |  Invoke-History 99
+     |  ~~~~~~~~~~~~~~~~~
+     | Cannot locate the history for Id 99.
+
+Add-History: <dir>\case.ps1:18
+Line |
+  18 |  Add-History ([pscustomobject]@{CommandLine='x'})
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot add history because the input object has a format that is not valid.
+
+Clear-History: <dir>\case.ps1:19
+Line |
+  19 |  Clear-History -Id 55
+     |  ~~~~~~~~~~~~~~~~~~~~
+     | Cannot locate the history for Id 55.
+
+
+[exit 0]
+#### case c15 i2
+icm { 'in'; throw 'z' }
+'not reached'
+#### expect
+in
+
+[err]
+Exception: <dir>\case.ps1:2
+Line |
+   2 |  icm { 'in'; throw 'z' }
+     |              ~~~~~~~~~
+     | z
+
+
+[exit 1]
+#### case c15 s2
+Set-StrictMode -Version 2
+"v: $undef2"
+$h = @{ a = 1 }; $h.b
+"x".Length2
+#### expect
+
+[err]
+InvalidOperation: <dir>\case.ps1:3
+Line |
+   3 |  "v: $undef2"
+     |      ~~~~~~~
+     | The variable '$undef2' cannot be retrieved because it has not been set.
+
+PropertyNotFoundException: <dir>\case.ps1:4
+Line |
+   4 |  $h = @{ a = 1 }; $h.b
+     |                   ~~~~
+     | The property 'b' cannot be found on this object. Verify that the property exists.
+
+PropertyNotFoundException: <dir>\case.ps1:5
+Line |
+   5 |  "x".Length2
+     |  ~~~~~~~~~~~
+     | The property 'Length2' cannot be found on this object. Verify that the property exists.
+
+
+[exit 0]
+#### case c15 d1
+Set-PSDebug -Trace 1
+$a = 1
+if ($a) { 'yes' }
+function g($p) { "g $p" }
+g 5
+Set-PSDebug -Off
+'off'
+#### expect
+DEBUG:    3+  >>>> $a = 1
+
+DEBUG:    4+ if ( >>>> $a) { 'yes' }
+
+DEBUG:    4+ if ($a) {  >>>> 'yes' }
+
+yes
+DEBUG:    6+  >>>> g 5
+
+DEBUG:    5+ function g($p)  >>>> { "g $p" }
+
+DEBUG:    5+ function g($p) {  >>>> "g $p" }
+
+g 5
+DEBUG:    5+ function g($p) { "g $p"  >>>> }
+
+DEBUG:    7+  >>>> Set-PSDebug -Off
+
+off
+
+[exit 0]
+#### case c15 d3
+Set-PSDebug -Strict
+$undef3
+'n'
+#### expect
+n
+
+[err]
+InvalidOperation: <dir>\case.ps1:3
+Line |
+   3 |  $undef3
+     |  ~~~~~~~
+     | The variable '$undef3' cannot be retrieved because it has not been set.
+
+
+[exit 0]
+#### case c16 b1
+[IO.File]::WriteAllText("$PWD\t.ps1", "`$a = 1`r`nfunction foo(`$x) {`r`n  `$y = `$x + 1`r`n  `$y`r`n}`r`nfoo 5`r`n`$a = 2`r`n'end'`r`n")
+$b = Set-PSBreakpoint -Script .\t.ps1 -Line 3 -Action { "hit line, x=$x" | Out-Host }
+$b
+$b | Format-List *
+Set-PSBreakpoint -Command foo -Action { "cmd hit $($args.Count)" | Out-Host }
+Set-PSBreakpoint -Variable a -Mode Write -Action { "write a" | Out-Host }
+Set-PSBreakpoint -Script .\t.ps1 -Line 7 -Column 1 -Action { 'col' | Out-Host }
+.\t.ps1
+Get-PSBreakpoint
+Get-PSBreakpoint -Id 0 | ForEach-Object HitCount
+Disable-PSBreakpoint -Id 0
+(Get-PSBreakpoint -Id 0).Enabled
+Enable-PSBreakpoint -Id 0 -PassThru
+Get-PSBreakpoint -Type Variable
+Get-PSBreakpoint -Command foo
+Remove-PSBreakpoint -Id 1
+Get-PSBreakpoint | Remove-PSBreakpoint
+@(Get-PSBreakpoint).Count
+Remove-PSBreakpoint -Id 44
+Get-PSBreakpoint -Id 44
+Set-PSBreakpoint -Script .\none.ps1 -Line 1
+Set-PSBreakpoint -Script .\t.ps1 -Line 100
+#### expect
+
+  ID Script                      Line Command                     Variable                   Action
+  -- ------                      ---- -------                     --------                   ------
+   1 t.ps1                          3                                                         "hit line, x=$x" | Out-H…
+
+
+Column   : 0
+Line     : 3
+Action   :  "hit line, x=$x" | Out-Host 
+Enabled  : True
+HitCount : 0
+Id       : 1
+Script   : <dir>\t.ps1
+
+
+  ID Script                      Line Command                     Variable                   Action
+  -- ------                      ---- -------                     --------                   ------
+   2                                  foo                                                     "cmd hit $($args.Count)"…
+   3                                                              a                           "write a" | Out-Host 
+   4 t.ps1                          7                                                         'col' | Out-Host 
+write a
+cmd hit 0
+hit line, x=5
+6
+col
+write a
+end
+   1 t.ps1                          3                                                         "hit line, x=$x" | Out-H…
+   2                                  foo                                                     "cmd hit $($args.Count)"…
+   3                                                              a                           "write a" | Out-Host 
+   4 t.ps1                          7                                                         'col' | Out-Host 
+   3                                                              a                           "write a" | Out-Host 
+   2                                  foo                                                     "cmd hit $($args.Count)"…
+0
+   5 t.ps1                        100                                                        
+
+
+[err]
+Disable-PSBreakpoint: <dir>\case.ps1:12
+Line |
+  12 |  Disable-PSBreakpoint -Id 0
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | There is no breakpoint with ID '0'.
+
+Enable-PSBreakpoint: <dir>\case.ps1:14
+Line |
+  14 |  Enable-PSBreakpoint -Id 0 -PassThru
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | There is no breakpoint with ID '0'.
+
+Remove-PSBreakpoint: <dir>\case.ps1:20
+Line |
+  20 |  Remove-PSBreakpoint -Id 44
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | There is no breakpoint with ID '44'.
+
+Set-PSBreakpoint: <dir>\case.ps1:22
+Line |
+  22 |  Set-PSBreakpoint -Script .\none.ps1 -Line 1
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find path '<dir>\none.ps1' because it
+     | does not exist.
+
+
+[exit 0]
+#### case c16 b2
+function bar { $q = 1; $q }
+$n = New-Object System.Collections.ArrayList
+[void](Set-PSBreakpoint -Variable q -Mode ReadWrite -Action { [void]$n.Add('rw') })
+bar
+$n.Count
+[void](Set-PSBreakpoint -Command ba* -Action { [void]$n.Add('c') })
+bar
+$n -join ','
+#### expect
+1
+2
+1
+rw,rw,c,rw,rw
+
+[exit 0]
+#### case c17 td1
+Update-TypeData -TypeName My.T -MemberType NoteProperty -MemberName N -Value 5
+$o = [pscustomobject]@{PSTypeName='My.T';a=1}
+$o.N
+Update-TypeData -TypeName My.T -MemberType AliasProperty -MemberName AA -Value a
+Update-TypeData -TypeName My.T -MemberType ScriptProperty -MemberName SP -Value {$this.a+10} -SecondValue {$this.a = $args[0]}
+$o.AA; $o.SP; $o.SP = 7; $o.a
+Update-TypeData -TypeName My.T -MemberType ScriptMethod -MemberName Go -Value { param($x) "go $x $($this.a)" }
+$o.Go(3)
+Update-TypeData -TypeName My.T -MemberType NoteProperty -MemberName N -Value 6 -Force; $o.N
+Update-TypeData -TypeName My.T -DefaultDisplayPropertySet a,SP
+$o
+$o | fl
+$o | Get-Member
+Get-TypeData My.T
+(Get-TypeData My.T).Members.Keys | sort
+Get-TypeData My.T | fl *
+Remove-TypeData -TypeName My.T
+[string]$o.N
+#### expect
+5
+1
+11
+7
+go 3 7
+6
+
+a SP
+- --
+7 17
+
+
+a  : 7
+SP : 17
+
+
+   TypeName: My.T
+
+Name        MemberType     Definition
+----        ----------     ----------
+AA          AliasProperty  AA = a
+Equals      Method         bool Equals(System.Object obj)
+GetHashCode Method         int GetHashCode()
+GetType     Method         type GetType()
+ToString    Method         string ToString()
+a           NoteProperty   int a=7
+N           NoteProperty   int N=6
+Go          ScriptMethod   System.Object Go();
+SP          ScriptProperty System.Object SP {get=$this.a+10;set=$this.a = $args[0];}
+
+TypeName                          : My.T
+Members                           : {[N, System.Management.Automation.Runspaces.NotePropertyData], [AA, 
+                                    System.Management.Automation.Runspaces.AliasPropertyData], [SP, 
+                                    System.Management.Automation.Runspaces.ScriptPropertyData], [Go, 
+                                    System.Management.Automation.Runspaces.ScriptMethodData]}
+TypeConverter                     : 
+TypeAdapter                       : 
+IsOverride                        : False
+SerializationMethod               : 
+TargetTypeForDeserialization      : 
+SerializationDepth                : 0
+DefaultDisplayProperty            : 
+InheritPropertySerializationSet   : False
+StringSerializationSource         : 
+StringSerializationSourceProperty : 
+DefaultDisplayPropertySet         : System.Management.Automation.Runspaces.PropertySetData
+DefaultKeyPropertySet             : 
+PropertySerializationSet          : 
+
+AA
+Go
+N
+SP
+
+
+TypeName                          : My.T
+Members                           : {[N, System.Management.Automation.Runspaces.NotePropertyData], [AA, 
+                                    System.Management.Automation.Runspaces.AliasPropertyData], [SP, 
+                                    System.Management.Automation.Runspaces.ScriptPropertyData], [Go, 
+                                    System.Management.Automation.Runspaces.ScriptMethodData]}
+TypeConverter                     : 
+TypeAdapter                       : 
+IsOverride                        : False
+SerializationMethod               : 
+TargetTypeForDeserialization      : 
+SerializationDepth                : 0
+DefaultDisplayProperty            : 
+InheritPropertySerializationSet   : False
+StringSerializationSource         : 
+StringSerializationSourceProperty : 
+DefaultDisplayPropertySet         : System.Management.Automation.Runspaces.PropertySetData
+DefaultKeyPropertySet             : 
+PropertySerializationSet          : 
+
+
+
+[exit 0]
+#### case c17 td2
+Update-TypeData -TypeName System.String -MemberType ScriptProperty -MemberName Rev -Value { -join $this[-1..-$this.Length] }
+'abc'.Rev
+'abc' | select Length,Rev
+Update-TypeData -TypeName System.Array -MemberType ScriptMethod -MemberName Sum2 -Value { $t=0; foreach($x in $this){$t+=$x}; $t }
+(1,2,3).Sum2()
+Update-TypeData -TypeName System.Int32 -MemberType NoteProperty -MemberName Unit -Value 'px'
+(5).Unit
+Update-TypeData -TypeName System.IO.FileInfo -DefaultDisplayProperty Name -DefaultKeyPropertySet Name
+Update-TypeData -TypeName System.Collections.Hashtable -MemberName K1 -MemberType ScriptProperty -Value { $this.Keys.Count }
+@{a=1;b=2}.K1
+Update-TypeData -TypeName Q -SerializationDepth 3 -PassThru
+(Get-TypeData Q).SerializationDepth
+Update-TypeData -TypeName Q2 -MemberType CodeMethod -MemberName x -Value 5
+Update-TypeData -TypeName Q3 -StringSerializationSource Name -TargetTypeForDeserialization int
+(Get-TypeData Q3).StringSerializationSource
+Get-TypeData nope*
+@(Get-TypeData).Count -gt 50
+#### expect
+cba
+
+Length Rev
+------ ---
+     3 cba
+6
+px
+2
+Name
+True
+
+
+[err]
+Update-TypeData: <dir>\case.ps1:12
+Line |
+  12 |  Update-TypeData -TypeName Q -SerializationDepth 3 -PassThru
+     |                                                    ~~~~~~~~~
+     | A parameter cannot be found that matches parameter name 'PassThru'.
+
+Update-TypeData: <dir>\case.ps1:14
+Line |
+  14 |  Update-TypeData -TypeName Q2 -MemberType CodeMethod -MemberName x -Va …
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot convert the "5" value of type "System.Int32" to type "System.Reflection.MethodInfo".
+
+
+[exit 0]
+#### case c17 td3
+[IO.File]::WriteAllText("$PWD\t.types.ps1xml", @'
+<?xml version="1.0" encoding="utf-8" ?>
+<Types>
+  <Type>
+    <Name>Pack.Item</Name>
+    <Members>
+      <NoteProperty><Name>Kind</Name><Value>box</Value></NoteProperty>
+      <AliasProperty><Name>W</Name><ReferencedMemberName>Weight</ReferencedMemberName></AliasProperty>
+      <ScriptProperty><Name>Heavy</Name><GetScriptBlock>$this.Weight -gt 10</GetScriptBlock></ScriptProperty>
+      <ScriptMethod><Name>Say</Name><Script>"I weigh $($this.Weight)"</Script></ScriptMethod>
+      <PropertySet><Name>PS1</Name><ReferencedProperties><Name>Kind</Name><Name>W</Name></ReferencedProperties></PropertySet>
+      <MemberSet><Name>PSStandardMembers</Name><Members>
+        <PropertySet><Name>DefaultDisplayPropertySet</Name><ReferencedProperties><Name>Weight</Name><Name>Heavy</Name></ReferencedProperties></PropertySet>
+      </Members></MemberSet>
+    </Members>
+  </Type>
+</Types>
+'@)
+Update-TypeData -PrependPath .\t.types.ps1xml
+$p = [pscustomobject]@{PSTypeName='Pack.Item';Weight=12;Z=1}
+$p.Kind; $p.W; $p.Heavy; $p.Say()
+$p
+$p | select PS1
+Update-TypeData -AppendPath .\t.types.ps1xml
+Update-TypeData .\x.txt
+[IO.File]::WriteAllText("$PWD\bad.ps1xml", '<Types><Type></Types>')
+Update-TypeData .\bad.ps1xml
+#### expect
+box
+12
+True
+I weigh 12
+
+Weight Heavy
+------ -----
+    12  True
+            
+
+
+[err]
+Update-TypeData: <dir>\case.ps1:26
+Line |
+  26 |  Update-TypeData .\x.txt
+     |  ~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find path '<dir>\x.txt' because it
+     | does not exist.
+
+Update-TypeData: <dir>\case.ps1:28
+Line |
+  28 |  Update-TypeData .\bad.ps1xml
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | <dir>\bad.ps1xml,
+     | <dir>\bad.ps1xml : Exception: The 'Type'
+     | start tag on line 1 position 9 does not match the end tag of 'Types'. Line 1, position 16.
+
+
+[exit 0]
+#### case c18 e4
+(Get-FormatData System.IO.FileInfo).FormatViewDefinition[0].Control | fl *
+(Get-FormatData System.IO.FileInfo).FormatViewDefinition[0].Control.Headers
+#### expect
+
+Headers          : {System.Management.Automation.TableControlColumnHeader, 
+                   System.Management.Automation.TableControlColumnHeader, 
+                   System.Management.Automation.TableControlColumnHeader, 
+                   System.Management.Automation.TableControlColumnHeader}
+Rows             : {System.Management.Automation.TableControlRow}
+AutoSize         : False
+HideTableHeaders : False
+GroupBy          : System.Management.Automation.PSControlGroupBy
+OutOfBand        : False
+
+
+Label         Alignment Width
+-----         --------- -----
+Mode               Left     7
+LastWriteTime     Right    26
+Length            Right    14
+Name               Left     0
+
+
+[exit 0]
+#### case c20 v1
+[IO.File]::WriteAllText("$PWD\t.format.ps1xml", @'
+<?xml version="1.0" encoding="utf-8" ?>
+<Configuration>
+  <SelectionSets><SelectionSet><Name>Sel</Name><Types><TypeName>Pack.A</TypeName><TypeName>Pack.B</TypeName></Types></SelectionSet></SelectionSets>
+  <ViewDefinitions>
+    <View>
+      <Name>main</Name>
+      <ViewSelectedBy><SelectionSetName>Sel</SelectionSetName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>The Name</Label><Width>12</Width></TableColumnHeader>
+          <TableColumnHeader><Label>Size</Label><Width>8</Width><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader/>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>$_.Size * 2</ScriptBlock></TableColumnItem>
+          <TableColumnItem><PropertyName>Price</PropertyName><FormatString>{0:N3}</FormatString></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>other</Name>
+      <ViewSelectedBy><TypeName>Pack.A</TypeName></ViewSelectedBy>
+      <TableControl>
+        <AutoSize/>
+        <TableHeaders><TableColumnHeader/><TableColumnHeader><Label>PP</Label></TableColumnHeader></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Price</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>lst</Name>
+      <ViewSelectedBy><TypeName>Pack.A</TypeName></ViewSelectedBy>
+      <ListControl><ListEntries><ListEntry><ListItems>
+          <ListItem><Label>N!</Label><PropertyName>Name</PropertyName></ListItem>
+          <ListItem><Label>Calc</Label><ScriptBlock>"&lt;" + $_.Size + "&gt;"</ScriptBlock></ListItem>
+          <ListItem><PropertyName>Price</PropertyName></ListItem>
+      </ListItems></ListEntry></ListEntries></ListControl>
+    </View>
+    <View>
+      <Name>grp</Name>
+      <ViewSelectedBy><TypeName>Pack.G</TypeName></ViewSelectedBy>
+      <GroupBy><PropertyName>Cat</PropertyName><Label>Category</Label></GroupBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader><Width>10</Width></TableColumnHeader><TableColumnHeader/></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Cat</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>w</Name>
+      <ViewSelectedBy><TypeName>Pack.W</TypeName></ViewSelectedBy>
+      <WideControl><ColumnNumber>3</ColumnNumber><WideEntries><WideEntry><WideItem><PropertyName>Name</PropertyName></WideItem></WideEntry></WideEntries></WideControl>
+    </View>
+    <View>
+      <Name>c</Name>
+      <ViewSelectedBy><TypeName>Pack.C</TypeName></ViewSelectedBy>
+      <CustomControl><CustomEntries><CustomEntry><CustomItem>
+        <Text>Item: </Text><ExpressionBinding><PropertyName>Name</PropertyName></ExpressionBinding><NewLine/>
+        <Frame><LeftIndent>4</LeftIndent><CustomItem><Text>size </Text><ExpressionBinding><ScriptBlock>$_.Size</ScriptBlock></ExpressionBinding></CustomItem></Frame>
+      </CustomItem></CustomEntry></CustomEntries></CustomControl>
+    </View>
+  </ViewDefinitions>
+</Configuration>
+'@)
+Update-FormatData -PrependPath .\t.format.ps1xml
+[pscustomobject]@{PSTypeName='Pack.G';Name='g1';Cat='c1'},[pscustomobject]@{PSTypeName='Pack.G';Name='g2';Cat='c1'},[pscustomobject]@{PSTypeName='Pack.G';Name='g3';Cat='c2'}
+#### expect
+
+   Category: c1
+
+Name       Cat
+----       ---
+g1         c1
+g2         c1
+
+   Category: c2
+
+Name       Cat
+----       ---
+g3         c2
+
+
+[exit 0]
+#### case c20 v2
+[IO.File]::WriteAllText("$PWD\t.format.ps1xml", @'
+<?xml version="1.0" encoding="utf-8" ?>
+<Configuration>
+  <SelectionSets><SelectionSet><Name>Sel</Name><Types><TypeName>Pack.A</TypeName><TypeName>Pack.B</TypeName></Types></SelectionSet></SelectionSets>
+  <ViewDefinitions>
+    <View>
+      <Name>main</Name>
+      <ViewSelectedBy><SelectionSetName>Sel</SelectionSetName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>The Name</Label><Width>12</Width></TableColumnHeader>
+          <TableColumnHeader><Label>Size</Label><Width>8</Width><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader/>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>$_.Size * 2</ScriptBlock></TableColumnItem>
+          <TableColumnItem><PropertyName>Price</PropertyName><FormatString>{0:N3}</FormatString></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>other</Name>
+      <ViewSelectedBy><TypeName>Pack.A</TypeName></ViewSelectedBy>
+      <TableControl>
+        <AutoSize/>
+        <TableHeaders><TableColumnHeader/><TableColumnHeader><Label>PP</Label></TableColumnHeader></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Price</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>lst</Name>
+      <ViewSelectedBy><TypeName>Pack.A</TypeName></ViewSelectedBy>
+      <ListControl><ListEntries><ListEntry><ListItems>
+          <ListItem><Label>N!</Label><PropertyName>Name</PropertyName></ListItem>
+          <ListItem><Label>Calc</Label><ScriptBlock>"&lt;" + $_.Size + "&gt;"</ScriptBlock></ListItem>
+          <ListItem><PropertyName>Price</PropertyName></ListItem>
+      </ListItems></ListEntry></ListEntries></ListControl>
+    </View>
+    <View>
+      <Name>grp</Name>
+      <ViewSelectedBy><TypeName>Pack.G</TypeName></ViewSelectedBy>
+      <GroupBy><PropertyName>Cat</PropertyName><Label>Category</Label></GroupBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader><Width>10</Width></TableColumnHeader><TableColumnHeader/></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Cat</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>w</Name>
+      <ViewSelectedBy><TypeName>Pack.W</TypeName></ViewSelectedBy>
+      <WideControl><ColumnNumber>3</ColumnNumber><WideEntries><WideEntry><WideItem><PropertyName>Name</PropertyName></WideItem></WideEntry></WideEntries></WideControl>
+    </View>
+    <View>
+      <Name>c</Name>
+      <ViewSelectedBy><TypeName>Pack.C</TypeName></ViewSelectedBy>
+      <CustomControl><CustomEntries><CustomEntry><CustomItem>
+        <Text>Item: </Text><ExpressionBinding><PropertyName>Name</PropertyName></ExpressionBinding><NewLine/>
+        <Frame><LeftIndent>4</LeftIndent><CustomItem><Text>size </Text><ExpressionBinding><ScriptBlock>$_.Size</ScriptBlock></ExpressionBinding></CustomItem></Frame>
+      </CustomItem></CustomEntry></CustomEntries></CustomControl>
+    </View>
+  </ViewDefinitions>
+</Configuration>
+'@)
+Update-FormatData -PrependPath .\t.format.ps1xml
+'a','b','c','d' | % { [pscustomobject]@{PSTypeName='Pack.W';Name=$_;Size=1} }
+#### expect
+
+a                                       b                                       c
+d                                                                               
+
+
+[exit 0]
+#### case c20 v3
+[IO.File]::WriteAllText("$PWD\t.format.ps1xml", @'
+<?xml version="1.0" encoding="utf-8" ?>
+<Configuration>
+  <SelectionSets><SelectionSet><Name>Sel</Name><Types><TypeName>Pack.A</TypeName><TypeName>Pack.B</TypeName></Types></SelectionSet></SelectionSets>
+  <ViewDefinitions>
+    <View>
+      <Name>main</Name>
+      <ViewSelectedBy><SelectionSetName>Sel</SelectionSetName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>The Name</Label><Width>12</Width></TableColumnHeader>
+          <TableColumnHeader><Label>Size</Label><Width>8</Width><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader/>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>$_.Size * 2</ScriptBlock></TableColumnItem>
+          <TableColumnItem><PropertyName>Price</PropertyName><FormatString>{0:N3}</FormatString></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>other</Name>
+      <ViewSelectedBy><TypeName>Pack.A</TypeName></ViewSelectedBy>
+      <TableControl>
+        <AutoSize/>
+        <TableHeaders><TableColumnHeader/><TableColumnHeader><Label>PP</Label></TableColumnHeader></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Price</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>lst</Name>
+      <ViewSelectedBy><TypeName>Pack.A</TypeName></ViewSelectedBy>
+      <ListControl><ListEntries><ListEntry><ListItems>
+          <ListItem><Label>N!</Label><PropertyName>Name</PropertyName></ListItem>
+          <ListItem><Label>Calc</Label><ScriptBlock>"&lt;" + $_.Size + "&gt;"</ScriptBlock></ListItem>
+          <ListItem><PropertyName>Price</PropertyName></ListItem>
+      </ListItems></ListEntry></ListEntries></ListControl>
+    </View>
+    <View>
+      <Name>grp</Name>
+      <ViewSelectedBy><TypeName>Pack.G</TypeName></ViewSelectedBy>
+      <GroupBy><PropertyName>Cat</PropertyName><Label>Category</Label></GroupBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader><Width>10</Width></TableColumnHeader><TableColumnHeader/></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Cat</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>w</Name>
+      <ViewSelectedBy><TypeName>Pack.W</TypeName></ViewSelectedBy>
+      <WideControl><ColumnNumber>3</ColumnNumber><WideEntries><WideEntry><WideItem><PropertyName>Name</PropertyName></WideItem></WideEntry></WideEntries></WideControl>
+    </View>
+    <View>
+      <Name>c</Name>
+      <ViewSelectedBy><TypeName>Pack.C</TypeName></ViewSelectedBy>
+      <CustomControl><CustomEntries><CustomEntry><CustomItem>
+        <Text>Item: </Text><ExpressionBinding><PropertyName>Name</PropertyName></ExpressionBinding><NewLine/>
+        <Frame><LeftIndent>4</LeftIndent><CustomItem><Text>size </Text><ExpressionBinding><ScriptBlock>$_.Size</ScriptBlock></ExpressionBinding></CustomItem></Frame>
+      </CustomItem></CustomEntry></CustomEntries></CustomControl>
+    </View>
+  </ViewDefinitions>
+</Configuration>
+'@)
+Update-FormatData -PrependPath .\t.format.ps1xml
+[pscustomobject]@{PSTypeName='Pack.C';Name='cc';Size=3},[pscustomobject]@{PSTypeName='Pack.C';Name='cd';Size=4}
+'end'
+#### expect
+
+Item: cc
+size 3
+Item: cd
+size 4
+end
+
+
+[exit 0]
+#### case c20 v5
+[IO.File]::WriteAllText("$PWD\t.format.ps1xml", @'
+<?xml version="1.0" encoding="utf-8" ?>
+<Configuration>
+  <SelectionSets><SelectionSet><Name>Sel</Name><Types><TypeName>Pack.A</TypeName><TypeName>Pack.B</TypeName></Types></SelectionSet></SelectionSets>
+  <ViewDefinitions>
+    <View>
+      <Name>main</Name>
+      <ViewSelectedBy><SelectionSetName>Sel</SelectionSetName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>The Name</Label><Width>12</Width></TableColumnHeader>
+          <TableColumnHeader><Label>Size</Label><Width>8</Width><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader/>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>$_.Size * 2</ScriptBlock></TableColumnItem>
+          <TableColumnItem><PropertyName>Price</PropertyName><FormatString>{0:N3}</FormatString></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>other</Name>
+      <ViewSelectedBy><TypeName>Pack.A</TypeName></ViewSelectedBy>
+      <TableControl>
+        <AutoSize/>
+        <TableHeaders><TableColumnHeader/><TableColumnHeader><Label>PP</Label></TableColumnHeader></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Price</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>lst</Name>
+      <ViewSelectedBy><TypeName>Pack.A</TypeName></ViewSelectedBy>
+      <ListControl><ListEntries><ListEntry><ListItems>
+          <ListItem><Label>N!</Label><PropertyName>Name</PropertyName></ListItem>
+          <ListItem><Label>Calc</Label><ScriptBlock>"&lt;" + $_.Size + "&gt;"</ScriptBlock></ListItem>
+          <ListItem><PropertyName>Price</PropertyName></ListItem>
+      </ListItems></ListEntry></ListEntries></ListControl>
+    </View>
+    <View>
+      <Name>grp</Name>
+      <ViewSelectedBy><TypeName>Pack.G</TypeName></ViewSelectedBy>
+      <GroupBy><PropertyName>Cat</PropertyName><Label>Category</Label></GroupBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader><Width>10</Width></TableColumnHeader><TableColumnHeader/></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Cat</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>w</Name>
+      <ViewSelectedBy><TypeName>Pack.W</TypeName></ViewSelectedBy>
+      <WideControl><ColumnNumber>3</ColumnNumber><WideEntries><WideEntry><WideItem><PropertyName>Name</PropertyName></WideItem></WideEntry></WideEntries></WideControl>
+    </View>
+    <View>
+      <Name>c</Name>
+      <ViewSelectedBy><TypeName>Pack.C</TypeName></ViewSelectedBy>
+      <CustomControl><CustomEntries><CustomEntry><CustomItem>
+        <Text>Item: </Text><ExpressionBinding><PropertyName>Name</PropertyName></ExpressionBinding><NewLine/>
+        <Frame><LeftIndent>4</LeftIndent><CustomItem><Text>size </Text><ExpressionBinding><ScriptBlock>$_.Size</ScriptBlock></ExpressionBinding></CustomItem></Frame>
+      </CustomItem></CustomEntry></CustomEntries></CustomControl>
+    </View>
+  </ViewDefinitions>
+</Configuration>
+'@)
+Update-FormatData -PrependPath .\t.format.ps1xml
+[pscustomobject]@{PSTypeName='Pack.A';Name='cc';Size=3;Price=1} | fl -View lst
+[pscustomobject]@{PSTypeName='Pack.A';Name='cc';Size=3;Price=1} | ft -AutoSize
+[pscustomobject]@{PSTypeName='Pack.A';Name='cc';Size=3;Price=1}|ft -GroupBy Name
+#### expect
+
+N!    : cc
+Calc  : <3>
+Price : 1
+
+
+The Name Size Price
+-------- ---- -----
+cc          6 1.000
+
+
+   Name: cc
+
+The Name Size Price
+-------- ---- -----
+cc          6 1.000
+
+
+[exit 0]
+#### case c21 a1
+Get-Alias gci | ft -AutoSize; Get-Alias gci
+#### expect
+
+CommandType Name                 Version Source
+----------- ----                 ------- ------
+Alias       gci -> Get-ChildItem         
+
+
+CommandType Name                 Version Source
+----------- ----                 ------- ------
+Alias       gci -> Get-ChildItem         
+
+
+[exit 0]
+#### case c21 a2
+Get-Alias gci | ft; Get-Alias gc
+#### expect
+
+CommandType     Name                                               Version    Source
+-----------     ----                                               -------    ------
+Alias           gci -> Get-ChildItem                                          
+
+
+CommandType     Name                                               Version    Source
+-----------     ----                                               -------    ------
+Alias           gc -> Get-Content                                             
+
+
+[exit 0]
+#### case c21 a3
+Get-Alias gci | ft -GroupBy CommandType
+#### expect
+
+   CommandType: Alias
+
+CommandType     Name                                               Version    Source
+-----------     ----                                               -------    ------
+Alias           gci -> Get-ChildItem                                          
+
+
+[exit 0]
+#### case c21 a4
+Get-Alias gci | ft -GroupBy CommandType | Out-String; [pscustomobject]@{a=1.25;b='x'} | ft a,b -GroupBy b; [pscustomobject]@{a=1.25;b='x'} | ft -GroupBy b
+#### expect
+
+   CommandType: Alias
+
+CommandType     Name                                               Version    Source
+-----------     ----                                               -------    ------
+Alias           gci -> Get-ChildItem                                          
+
+
+
+   b: x
+
+    a b
+    - -
+1.250 x
+
+
+   b: x
+
+    a b
+    - -
+1.250 x
+
+
+[exit 0]
+#### case c24 at2
+Add-Type -TypeDefinition @'
+public enum Farbe { Rot, Gruen = 5, Blau }
+'@
+[Farbe]::Blau.value__
+[Farbe]'Rot'
+[Farbe].FullName; [Farbe].IsEnum
+[int][Farbe]::Gruen
+[enum]::GetNames([Farbe]) -join ','
+#### expect
+6
+Rot
+Farbe
+True
+5
+Rot,Gruen,Blau
+
+[exit 0]
+#### case c24 at3
+Add-Type @'
+using System;
+namespace My.Ns {
+    /// <summary>x</summary>
+    [Flags]
+    public enum Rights : uint {
+        None = 0,
+        Read = 0x1, // comment
+        Write = 1 << 1,
+        All = Read | Write,
+        Big = 0x80000000
+    }
+    public enum Kind : byte { A = 1, B, C = A + 10 }
+}
+'@
+[My.Ns.Rights]::All; [My.Ns.Rights]3; [My.Ns.Rights]'Read, Write'
+[My.Ns.Rights]::Big.value__
+[My.Ns.Kind]::C.value__; [My.Ns.Kind]::B.value__.GetType().Name
+[My.Ns.Kind]::B -eq 2
+#### expect
+All
+All
+All
+2147483648
+11
+Byte
+True
+
+[exit 0]
+#### case c24 at4
+$t = Add-Type -TypeDefinition 'public enum E1 { A, B }' -PassThru
+$t.Name; $t.GetType().FullName
+[E1]::B
+Add-Type -TypeDefinition 'public enum E1 { A, B }'
+Add-Type -TypeDefinition 'public enum E1 { A, B, C }'
+$error[0].FullyQualifiedErrorId; $error[0].CategoryInfo.ToString(); $error[0].Exception.Message
+#### expect
+E1
+System.RuntimeType
+B
+COMPILER_ERRORS,Microsoft.PowerShell.Commands.AddTypeCommand
+InvalidData: (:) [Add-Type], InvalidOperationException
+Cannot add type. Compilation errors occurred.
+
+[err]
+Add-Type: <dir>\case.ps1:6
+Line |
+   6 |  Add-Type -TypeDefinition 'public enum E1 { A, B, C }'
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot add type. The type name 'E1' already exists.
+
+Add-Type: <dir>\case.ps1:6
+Line |
+   6 |  Add-Type -TypeDefinition 'public enum E1 { A, B, C }'
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot add type. Compilation errors occurred.
+
+
+[exit 0]
+#### case c26 y4
+$w = [System.IO.FileSystemWatcher]::new("$PWD", '*.dat')
+$w.NotifyFilter = 'FileName, LastWrite'
+"$($w.NotifyFilter)"
+$r = $w.WaitForChanged('Created', 50)
+$r.TimedOut; $r.ChangeType; $r.Name
+$w.Path = 'Z:\nope'
+[System.IO.FileSystemWatcher]::new('Z:\nope')
+$w.Dispose()
+$t = [System.Timers.Timer]::new()
+$t.Interval; $t.Interval = 0
+$t.Interval = 'abc'
+$t
+#### expect
+FileName, LastWrite
+True
+0
+100
+
+AutoReset           : True
+Enabled             : False
+Interval            : 100
+Site                : 
+SynchronizingObject : 
+Container           : 
+
+
+[err]
+SetValueInvocationException: <dir>\case.ps1:7
+Line |
+   7 |  $w.Path = 'Z:\nope'
+     |  ~~~~~~~~~~~~~~~~~~~
+     | Exception setting "Path": "The directory name 'Z:\nope' does not exist. (Parameter 'Path')"
+
+MethodInvocationException: <dir>\case.ps1:8
+Line |
+   8 |  [System.IO.FileSystemWatcher]::new('Z:\nope')
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Exception calling ".ctor" with "1" argument(s): "The directory name 'Z:\nope' does not exist. (Parameter 'path')"
+
+SetValueInvocationException: <dir>\case.ps1:11
+Line |
+  11 |  $t.Interval; $t.Interval = 0
+     |               ~~~~~~~~~~~~~~~
+     | Exception setting "Interval": "'0' is not a valid value for 'Interval'. 'Interval' must be greater than 0."
+
+SetValueInvocationException: <dir>\case.ps1:12
+Line |
+  12 |  $t.Interval = 'abc'
+     |  ~~~~~~~~~~~~~~~~~~~
+     | Exception setting "Interval": "Cannot convert value "abc" to type "System.Double". Error: "The input string
+     | 'abc' was not in a correct format.""
+
+
+[exit 0]
+#### case c27 x1
+$v = 5, 'a&<b', 1.5, $true, [datetime]'2020-01-02T03:04:05Z', [guid]'11111111-2222-3333-4444-555555555555', $null, [char]'x', [byte]7, 12345678901, 1.25d, [timespan]'1:02:03', [uri]'http://a/b', [version]'1.2.3'
+foreach ($x in $v) { [System.Management.Automation.PSSerializer]::Serialize($x) }
+#### expect
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <I32>5</I32>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <S>a&amp;&lt;b</S>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <Db>1.5</Db>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <B>true</B>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <DT>2020-01-02T04:04:05+01:00</DT>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <G>11111111-2222-3333-4444-555555555555</G>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <Nil />
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <C>120</C>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <By>7</By>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <I64>12345678901</I64>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <D>1.25</D>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <TS>PT1H2M3S</TS>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <URI>http://a/b</URI>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <Version>1.2.3</Version>
+</Objs>
+
+[exit 0]
+#### case c27 x2
+[System.Management.Automation.PSSerializer]::Serialize(@(1,2,'x'))
+[System.Management.Automation.PSSerializer]::Serialize(@{a=1})
+[System.Management.Automation.PSSerializer]::Serialize([ordered]@{a=1;b=@(1,2)})
+[System.Management.Automation.PSSerializer]::Serialize([pscustomobject]@{a=1;b='x';c=[pscustomobject]@{d=1}})
+[System.Management.Automation.PSSerializer]::Serialize([pscustomobject]@{a=[pscustomobject]@{b=[pscustomobject]@{c=[pscustomobject]@{d=1}}}}, 2)
+#### expect
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <Obj RefId="0">
+    <TN RefId="0">
+      <T>System.Object[]</T>
+      <T>System.Array</T>
+      <T>System.Object</T>
+    </TN>
+    <LST>
+      <I32>1</I32>
+      <I32>2</I32>
+      <S>x</S>
+    </LST>
+  </Obj>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <Obj RefId="0">
+    <TN RefId="0">
+      <T>System.Collections.Hashtable</T>
+      <T>System.Object</T>
+    </TN>
+    <DCT>
+      <En>
+        <S N="Key">a</S>
+        <I32 N="Value">1</I32>
+      </En>
+    </DCT>
+  </Obj>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <Obj RefId="0">
+    <TN RefId="0">
+      <T>System.Collections.Specialized.OrderedDictionary</T>
+      <T>System.Object</T>
+    </TN>
+    <DCT>
+      <En>
+        <S N="Key">a</S>
+        <I32 N="Value">1</I32>
+      </En>
+      <En>
+        <S N="Key">b</S>
+        <Obj N="Value" RefId="1">
+          <TN RefId="1">
+            <T>System.Object[]</T>
+            <T>System.Array</T>
+            <T>System.Object</T>
+          </TN>
+          <LST>
+            <I32>1</I32>
+            <I32>2</I32>
+          </LST>
+        </Obj>
+      </En>
+    </DCT>
+  </Obj>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <Obj RefId="0">
+    <TN RefId="0">
+      <T>System.Management.Automation.PSCustomObject</T>
+      <T>System.Object</T>
+    </TN>
+    <MS>
+      <I32 N="a">1</I32>
+      <S N="b">x</S>
+      <Obj N="c" RefId="1">
+        <TNRef RefId="0" />
+        <MS>
+          <I32 N="d">1</I32>
+        </MS>
+      </Obj>
+    </MS>
+  </Obj>
+</Objs>
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+  <Obj RefId="0">
+    <TN RefId="0">
+      <T>System.Management.Automation.PSCustomObject</T>
+      <T>System.Object</T>
+    </TN>
+    <MS>
+      <Obj N="a" RefId="1">
+        <TNRef RefId="0" />
+        <MS>
+          <Obj N="b" RefId="2">
+            <TNRef RefId="0" />
+            <MS>
+              <Obj N="c" RefId="3">
+                <TNRef RefId="0" />
+                <MS>
+                  <I32 N="d">1</I32>
+                </MS>
+              </Obj>
+            </MS>
+          </Obj>
+        </MS>
+      </Obj>
+    </MS>
+  </Obj>
+</Objs>
+
+[exit 0]
+#### case c28 pb1
+function X { param([int]$a, $b, [switch]$s, [Parameter(ValueFromPipeline)]$i) begin { [void]$PSBoundParameters.Remove('b'); $PSBoundParameters['n'] = 9 } process { ($PSBoundParameters.Keys | Sort-Object) -join ',' } end { [void]$PSBoundParameters.Remove('i'); $PSBoundParameters.Count; $PSBoundParameters.s } }
+1,2 | X -a 4 -b 5 -s
+X 1 2
+function Y { [CmdletBinding()] param($p, $q) $null = $PSBoundParameters.Remove('q'); Z @PSBoundParameters }
+function Z { [CmdletBinding()] param($p) "p=$p v=$($PSBoundParameters.ContainsKey('Verbose'))" }
+Y -p 1 -q 2 -Verbose
+function R($n) { if ($n) { $PSBoundParameters['x'] = $n; R ($n-1); "$n $($PSBoundParameters.x)" } }
+R 3
+#### expect
+a,i,n,s
+a,i,n,s
+3
+
+IsPresent
+---------
+     True
+a,n
+2
+p=1 v=True
+
+
+[err]
+Invoke-History: <dir>\case.ps1:9
+Line |
+   9 |  R 3
+     |  ~~~
+     | Cannot locate the history for Id 3.
+
+
+[exit 0]
+#### case c28 pb2
+$m = New-Module -Name mm -ScriptBlock { function A2 { 'a2' } }
+($m | Import-Module -PassThru).Name
+A2
+(Get-Command Import-Module).Parameters.ModuleInfo.ParameterType.FullName
+#### expect
+mm
+a2
+System.Management.Automation.PSModuleInfo[]
+
+[exit 0]
+#### case c29 where
+1..5 | Where-Object { $_ -gt 3 }; 1..5 | ? { $_ % 2 }
+$o = 'a','bb','ccc' | % { [pscustomobject]@{n=$_;l=$_.Length} }
+$o | ? l -ge 2 | % n; $o | ? n -like 'b*' | % n; $o | ? n -in 'a','ccc' | % n; $o | ? n; $o | ? -Not n
+$o | ? n -match '^c+$' | % n; $o | ? { $_.l -eq 1 } | % n; $o | ? l -is [int] | measure | % Count
+$o | ? nosuch
+#### expect
+4
+5
+1
+3
+5
+bb
+ccc
+bb
+a
+ccc
+
+n   l
+-   -
+a   1
+bb  2
+ccc 3
+ccc
+a
+3
+
+
+[exit 0]
+#### case c29 foreach
+1..3 | % { $_ * 2 }; 1..3 | % -Begin { 'b' } -Process { $_ } -End { 'e' }
+'a','b' | % ToUpper; 'a-b' | % Split '-'; 'x','yy' | % Length
+1..3 | % { 'b' } { $_ } { 'e' }; 1..2 | % -MemberName ToString -ArgumentList '000'
+1..4 | ForEach-Object -Parallel { $_ * 10 } -ThrottleLimit 2 | Sort-Object
+'a' | % NoSuch; 'a' | % NoSuch2 1
+$null | % { 'null' }; @() | % { 'none' }
+#### expect
+2
+4
+6
+b
+1
+2
+3
+e
+A
+B
+a
+b
+1
+2
+b
+1
+2
+3
+e
+001
+002
+10
+20
+30
+40
+null
+
+[err]
+ForEach-Object: <dir>\case.ps1:6
+Line |
+   6 |  'a' | % NoSuch; 'a' | % NoSuch2 1
+     |                        ~~~~~~~~~~~
+     | Input name "NoSuch2" cannot be resolved to a method.
+
+
+[exit 0]
+#### case c29 select
+$o = 1..6 | % { [pscustomobject]@{a=$_;b=$_ % 2;c="x$_"} }
+$o | select a,b -First 2; $o | select -Last 1 | % c; $o | select -Skip 4 | % a; $o | select -SkipLast 5 | % a; $o | select -Index 1,3 | % a; $o | select -SkipIndex 0,1,2,3 | % a
+$o | select b -Unique; $o | select -ExpandProperty c -First 2; $o | select @{n='s';e={$_.a+1}},* -First 1; $o | select * -ExcludeProperty b -First 1
+$o | select -ExcludeProperty a,b -First 1; 1,1,2 | select -Unique; 'B','b' | select -Unique -CaseInsensitive
+[pscustomobject]@{k=@(1,2);z=5} | select z -ExpandProperty k | % { "$_ $($_.z)" }
+$o | select nosuch -First 1; $o[0] | select -ExpandProperty nosuch
+$o | select @{label='q';expression='a'} -First 1; 'abc' | select Length, @{n='u';e={$_.ToUpper()}}
+#### expect
+
+a b
+- -
+1 1
+2 0
+x6
+5
+6
+1
+2
+4
+5
+6
+  1
+  0
+x1
+x2
+1 1
+1  
+   
+1
+2
+B
+1 5
+2 5
+   
+   
+   
+
+
+[err]
+Select-Object: <dir>\case.ps1:7
+Line |
+   7 |  $o | select nosuch -First 1; $o[0] | select -ExpandProperty nosuch
+     |                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Property "nosuch" cannot be found.
+
+
+[exit 0]
+#### case c29 sort
+3,1,2 | sort; 3,1,2 | sort -Descending; 'b','A','a','B' | sort; 'b','A','a','B' | sort -CaseSensitive; 3,1,2 | sort -Top 2; 3,1,2,5 | sort -Bottom 2; 1,3,1 | sort -Unique
+$o = [pscustomobject]@{a=1;b=2},[pscustomobject]@{a=1;b=1},[pscustomobject]@{a=0;b=3}
+$o | sort a,b | % { "$($_.a)$($_.b)" }; $o | sort a,@{e='b';Descending=$true} | % { "$($_.a)$($_.b)" }; $o | sort { -$_.b } | % b; $o | sort a -Stable | % b
+'10','9','a1' | sort { [int]($_ -replace '\D') }; $null,2,1 | sort; [version]'1.10',[version]'1.9' | sort | % { "$_" }
+'ä','z','a','Z' | sort -Culture de-DE; @{b=1;a=2}.GetEnumerator() | sort Name | % Key; 1,'a',2 | sort
+#### expect
+1
+2
+3
+3
+2
+1
+A
+a
+b
+B
+a
+A
+b
+B
+1
+2
+3
+5
+1
+3
+03
+11
+12
+03
+12
+11
+3
+2
+1
+3
+2
+1
+a1
+9
+10
+1
+2
+1.9
+1.10
+a
+ä
+z
+Z
+a
+b
+1
+2
+a
+
+[exit 0]
+#### case c29 unique
+1,1,2,1 | Get-Unique; 'a','A','a' | Get-Unique; 'a','A','a' | Get-Unique -CaseInsensitive; 1,'a',2.0 | Get-Unique -AsString; 1,2 | Get-Unique -OnType
+#### expect
+1
+2
+1
+a
+A
+a
+a
+1
+a
+2
+1
+
+[exit 0]
+#### case c29 tee
+1,2 | tee -Variable v; $v; 'a' | tee "$PWD\t.txt"; [IO.File]::ReadAllText("$PWD\t.txt"); 'b' | Tee-Object -FilePath "$PWD\t.txt" -Append; [IO.File]::ReadAllLines("$PWD\t.txt").Count
+#### expect
+1
+2
+1
+2
+a
+a
+
+b
+2
+
+[exit 0]
+#### case c29 outs
+1,2 | Out-Null; 'a','b' | Out-String; 'a','b' | Out-String -NoNewline; ([pscustomobject]@{a=1} | Out-String -Stream).Count; 'a','b' | Out-String -Width 40 | % Length
+'x','y' | Out-File "$PWD\o.txt"; [IO.File]::ReadAllBytes("$PWD\o.txt").Count; 'z' | Out-File "$PWD\o.txt" -Append -Encoding ascii -NoNewline; [IO.File]::ReadAllText("$PWD\o.txt"); 'q' | Out-File "$PWD\o.txt" -NoClobber; 'q' | Out-File "$PWD\o.txt" -Encoding unicode; [IO.File]::ReadAllBytes("$PWD\o.txt").Count
+'h' | Out-Host; 'd' | Out-Default
+#### expect
+a
+b
+
+ab
+5
+6
+6
+x
+y
+z
+8
+h
+d
+
+[err]
+Out-File: <dir>\case.ps1:3
+Line |
+   3 |  … AllText("$PWD\o.txt"); 'q' | Out-File "$PWD\o.txt" -NoClobber; 'q' |  …
+     |                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | The file '<dir>\o.txt' already exists.
+
+
+[exit 0]
+#### case c30 expf
+Get-ExperimentalFeature | measure | % { $_.Count -ge 0 }; Get-ExperimentalFeature nosuch
+#### expect
+True
+
+[exit 0]
+#### case c30 opts
+$o = New-PSSessionOption -NoCompression -OpenTimeout 5; $o.NoCompression; $o.OpenTimeout.TotalMilliseconds; (New-PSTransportOption -MaxSessions 3).MaxSessions; [IO.Directory]::CreateDirectory("$PWD\r") | Out-Null
+New-PSSessionConfigurationFile -Path "$PWD\r\a.pssc"; Test-PSSessionConfigurationFile "$PWD\r\a.pssc"; New-PSRoleCapabilityFile -Path "$PWD\r\a.psrc"; [IO.File]::Exists("$PWD\r\a.psrc")
+#### expect
+True
+5
+3
+True
+True
+
+[exit 0]
+#### case c30 hist
+Add-History -InputObject ([pscustomobject]@{CommandLine='1+1';ExecutionStatus='Completed';StartExecutionTime=[datetime]'2026-01-01';EndExecutionTime=[datetime]'2026-01-01 00:00:01'}); Get-History | % { "$($_.Id) $($_.CommandLine) $($_.Duration)" }; Get-History; Get-History -Id 77; Get-History -Count 1 | % CommandLine; Invoke-History 1; Clear-History -WhatIf; Clear-History; @(Get-History).Count
+#### expect
+1 1+1 00:00:01
+
+  Id     Duration CommandLine
+  --     -------- -----------
+   1        1.000 1+1
+1+1
+1+1
+2
+What if: Performing the operation "Clear-History" on target "This command will clear all the entries from the session history.".
+0
+
+
+[err]
+Get-History: <dir>\case.ps1:2
+Line |
+   2 |  … mmandLine) $($_.Duration)" }; Get-History; Get-History -Id 77; Get-Hi …
+     |                                               ~~~~~~~~~~~~~~~~~~
+     | Cannot locate the history for Id 77.
+
+
+[exit 0]
+#### case c31 wt
+1 | Write-Output; Write-Output a b; Write-Output; Write-Host; Write-Host $null; Write-Host @(1,2) 3; Write-Host @{a=1}; Write-Host -Object 'x' -BackgroundColor Blue -ForegroundColor White
+Get-Alias foreach | % ReferencedCommand; ps1x; 'after'
+#### expect
+1
+a
+b
+
+
+1 2 3
+[a, 1]
+x
+
+CommandType     Name                                               Version    Source
+-----------     ----                                               -------    ------
+Cmdlet          ForEach-Object                                     7.7.0.500  Microsoft.PowerShell.Core
+after
+
+
+[err]
+Write-Output: <dir>\case.ps1:2
+Line |
+   2 |  1 | Write-Output; Write-Output a b; Write-Output; Write-Host; Write-H …
+     |                                      ~~~~~~~~~~~~
+     | Cannot process command because of one or more missing mandatory parameters: InputObject.
+
+ps1x: <dir>\case.ps1:3
+Line |
+   3 |  Get-Alias foreach | % ReferencedCommand; ps1x; 'after'
+     |                                           ~~~~
+     | The term 'ps1x' is not recognized as a name of a cmdlet, function, script file, or executable program. Check the
+     | spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+
+[exit 0]
+#### case c31 ms2
+$o=[pscustomobject]@{a=1;b=2;c=3}; $d=New-Object System.Management.Automation.PSPropertySet('DefaultDisplayPropertySet',[string[]]('a','c')); $s=[System.Management.Automation.PSMemberInfo[]]@($d); $o | Add-Member -MemberType MemberSet -Name PSStandardMembers -Value $s; $o; $o | fl; $o | fl *; $o | select a,b
+#### expect
+
+a c
+- -
+1 3
+
+
+a : 1
+c : 3
+
+
+a : 1
+b : 2
+c : 3
+
+
+a b
+- -
+1 2
+
+
+[exit 0]

@@ -1,0 +1,181 @@
+V	root/cimv2/Win32_ComputerSystem	Name:16:Name;PrimaryOwnerName:0:PrimaryOwnerName;Domain:0:Domain;TotalPhysicalMemory:0:TotalPhysicalMemory;Model:0:Model;Manufacturer:0:Manufacturer
+V	root/cimv2/WIN32_DCOMApplication	AppID:0:AppID;Name:16:Name;InstallDate:0:InstallDate
+V	root/cimv2/WIN32_DESKTOP	SettingID:0:SettingID;Name:16:Name;ScreenSaverActive:0:ScreenSaverActive;ScreenSaverSecure:0:ScreenSaverSecure;ScreenSaverTimeout:0:ScreenSaverTimeout
+V	root/cimv2/WIN32_DESKTOPMONITOR	DeviceID:0:DeviceID;Name:16:Name;DisplayType:0:DisplayType;MonitorManufacturer:0:MonitorManufacturer;ScreenHeight:0:ScreenHeight;ScreenWidth:0:ScreenWidth
+V	root/cimv2/Win32_DeviceMemoryAddress	Name:16:Name;MemoryType:0:MemoryType;Status:0:Status
+V	root/cimv2/Win32_Directory	Name:16:Name;Hidden:0:Hidden;Archive:0:Archive;Writeable:0:Writeable;LastModified:0:LastModified
+V	root/cimv2/Win32_DiskDrive	DeviceID:0:DeviceID;Caption:0:Caption;Partitions:0:Partitions;Size:0:Size;Model:0:Model
+V	root/cimv2/Win32_DiskPartition	Name:16:Name;NumberOfBlocks:0:NumberOfBlocks;BootPartition:0:BootPartition;PrimaryPartition:0:PrimaryPartition;Size:0:Size;Index:0:Index
+V	root/cimv2/Win32_DiskQuota	DiskSpaceUsed:0:DiskSpaceUsed;Limit:0:Limit;QuotaVolume:0:QuotaVolume;User:0:User
+V	root/cimv2/Win32_Environment	Name:16:Name;UserName:0:UserName;VariableValue:0:VariableValue
+V	root/cimv2/Win32_Group	SID:0:SID;Name:16:Name;Caption:0:Caption;Domain:0:Domain
+V	root/cimv2/Win32_IDEController	Name:16:Name;Status:0:Status;StatusInfo:0:StatusInfo;ProtocolSupported:0:ProtocolSupported;Manufacturer:0:Manufacturer
+V	root/cimv2/Win32_IRQResource	Name:16:Name;IRQNumber:0:IRQNumber;Hardware:0:Hardware;TriggerLevel:0:TriggerLevel;TriggerType:0:TriggerType
+V	root/cimv2/Win32_LoadOrderGroup	Name:16:Name;GroupOrder:0:GroupOrder
+V	root/cimv2/Win32_LogicalDisk	DeviceID:0:DeviceID;DriveType:0:DriveType;ProviderName:16:ProviderName;VolumeName:16:VolumeName;Size:0:Size;FreeSpace:0:FreeSpace
+V	root/cimv2/Win32_LogonSession	LogonId:0:LogonId;Name:16:Name;LogonType:0:LogonType;StartTime:0:StartTime;Status:0:Status;AuthenticationPackage:0:AuthenticationPackage
+V	root/cimv2/Win32_NetworkAdapter	DeviceID:0:DeviceID;Name:16:Name;AdapterType:0:AdapterType;ServiceName:0:ServiceName
+V	root/cimv2/Win32_NetworkAdapterConfiguration	ServiceName:16:ServiceName;DHCPEnabled:0:DHCPEnabled;Index:0:Index;Description:0:Description
+V	root/cimv2/Win32_NetworkProtocol	Name:16:Name;Caption:0:Caption;Status:0:Status
+V	root/cimv2/Win32_NTDomain	DomainName:16:DomainName;DnsForestName:0:DnsForestName;DomainControllerName:0:DomainControllerName
+V	root/cimv2/Win32_OnBoardDevice	DeviceType:0:DeviceType;SerialNumber:0:SerialNumber;Enabled:0:Enabled;Description:0:Description
+V	root/cimv2/Win32_OperatingSystem	SystemDirectory:0:SystemDirectory;Organization:0:Organization;BuildNumber:0:BuildNumber;RegisteredUser:0:RegisteredUser;SerialNumber:0:SerialNumber;Version:0:Version
+V	root/cimv2/Win32_PhysicalMemoryArray	Name:16:Name;MemoryDevices:0:MemoryDevices;MaxCapacity:0:MaxCapacity;Model:0:Model
+V	root/cimv2/Win32_PortConnector	Tag:0:Tag;PortType:0:PortType;ConnectorType:0:ConnectorType;SerialNumber:0:SerialNumber;ExternalReferenceDesignator:0:ExternalReferenceDesignator
+V	root/cimv2/Win32_Printer	Name:16:Name;ShareName:0:ShareName;SystemName:0:SystemName;PrinterState:0:PrinterState;PrinterStatus:0:PrinterStatus;Location:0:Location
+V	root/cimv2/Win32_PrintJob	JobId:0:JobId;Name:16:Name;JobStatus:0:JobStatus;Owner:0:Owner;Priority:0:Priority;Size:0:Size;Document:0:Document
+V	root/cimv2/Win32_Process	ProcessId:0:ProcessId;Name:16:Name;HandleCount:0:HandleCount;WorkingSetSize:0:WorkingSetSize;VirtualSize:0:VirtualSize
+V	root/cimv2/WIN32_PROCESSOR	DeviceID:0:DeviceID;Name:16:Name;Caption:0:Caption;MaxClockSpeed:0:MaxClockSpeed;SocketDesignation:0:SocketDesignation;Manufacturer:0:Manufacturer
+V	root/cimv2/Win32_Product	Name:16:Name;Caption:0:Caption;Vendor:0:Vendor;Version:0:Version;IdentifyingNumber:0:IdentifyingNumber
+V	root/cimv2/Win32_QuickFixEngineering	Source:13:ComputerName;Description:16:Description;HotFixID:13:HotFixID;InstalledBy:20:InstalledBy;InstalledOn:26:InstalledOn
+V	root/cimv2/Win32_QuotaSetting	SettingID:0:SettingID;Caption:0:Caption;State:0:State;VolumePath:0:VolumePath;DefaultLimit:0:DefaultLimit;DefaultWarningLimit:0:DefaultWarningLimit
+V	root/cimv2/Win32_ScheduledJob	JobId:0:JobId;Name:16:Name;Owner:0:Owner;Priority:0:Priority;Command:0:Command
+V	root/cimv2/Win32_SCSIController	Name:16:Name;DriverName:16:DriverName;Status:0:Status;StatusInfo:0:StatusInfo;ProtocolSupported:0:ProtocolSupported;Manufacturer:0:Manufacturer
+V	root/cimv2/Win32_Service	ProcessId:0:ProcessId;Name:16:Name;StartMode:0:StartMode;State:0:State;Status:0:Status;ExitCode:0:ExitCode
+V	root/cimv2/Win32_UserAccount	Name:16:Name;Caption:0:Caption;AccountType:0:AccountType;SID:0:SID;Domain:0:Domain
+D	root/cimv2/CIM_DataFile	Compressed,Encrypted,Size,Hidden,Name,Readable,System,Version,Writeable
+D	root/cimv2/Msft_CliAlias	FriendlyName,PWhere,Target
+D	root/cimv2/Win32_BaseBoard	Manufacturer,Model,Name,SerialNumber,SKU,Product
+D	root/cimv2/Win32_BIOS	SMBIOSBIOSVersion,Manufacturer,Name,SerialNumber,Version
+D	root/cimv2/Win32_BootConfiguration	BootDirectory,Name,SettingID,Caption
+D	root/cimv2/WIN32_CACHEMEMORY	BlockSize,CacheSpeed,CacheType,DeviceID,InstalledSize,Level,MaxCacheSize,NumberOfBlocks,Status
+D	root/cimv2/Win32_CDROMDrive	Caption,Drive,Manufacturer,VolumeName
+D	root/cimv2/Win32_ComputerSystem	Domain,Manufacturer,Model,Name,PrimaryOwnerName,TotalPhysicalMemory
+D	root/cimv2/Win32_ComputerSystemProduct	IdentifyingNumber,Name,Vendor,Version,Caption
+D	root/cimv2/WIN32_DCOMApplication	AppID,InstallDate,Name
+D	root/cimv2/WIN32_DESKTOP	Name,ScreenSaverActive,ScreenSaverSecure,ScreenSaverTimeout,SettingID
+D	root/cimv2/WIN32_DESKTOPMONITOR	DeviceID,DisplayType,MonitorManufacturer,Name,ScreenHeight,ScreenWidth
+D	root/cimv2/Win32_DeviceMemoryAddress	MemoryType,Name,Status
+D	root/cimv2/Win32_Directory	Hidden,Archive,EightDotThreeFileName,FileSize,Name,Compressed,Encrypted,Readable
+D	root/cimv2/Win32_DiskDrive	Partitions,DeviceID,Model,Size,Caption
+D	root/cimv2/Win32_DiskPartition	NumberOfBlocks,BootPartition,Name,PrimaryPartition,Size,Index
+D	root/cimv2/Win32_DiskQuota	DiskSpaceUsed,Limit,QuotaVolume,User
+D	root/cimv2/Win32_DMAChannel	AddressSize,DMAChannel,MaxTransferSize,Name,Port
+D	root/cimv2/Win32_Environment	VariableValue,Name,UserName
+D	root/cimv2/Win32_Group	Caption,Domain,Name,SID
+D	root/cimv2/Win32_IDEController	Manufacturer,Name,ProtocolSupported,Status,StatusInfo
+D	root/cimv2/Win32_IRQResource	Hardware,IRQNumber,Name,Shareable,TriggerLevel,TriggerType
+D	root/cimv2/Win32_LoadOrderGroup	GroupOrder,Name
+D	root/cimv2/Win32_LogicalDisk	DeviceID,DriveType,ProviderName,FreeSpace,Size,VolumeName
+D	root/cimv2/Win32_LogicalMemoryConfiguration	Name,TotalVirtualMemory,TotalPhysicalMemory,TotalPageFileSpace
+D	root/cimv2/Win32_LogonSession	AuthenticationPackage,LogonId,LogonType,Name,StartTime,Status
+D	root/cimv2/Win32_NetworkAdapter	ServiceName,MACAddress,AdapterType,DeviceID,Name,NetworkAddresses,Speed
+D	root/cimv2/Win32_NetworkAdapterConfiguration	DHCPEnabled,IPAddress,DefaultIPGateway,DNSDomain,ServiceName,Description,Index
+D	root/cimv2/WIN32_NetworkClient	Caption,InstallDate,Manufacturer,Name
+D	root/cimv2/Win32_NetworkConnection	LocalName,RemoteName,ConnectionState,Status
+D	root/cimv2/Win32_NetworkLoginProfile	Caption,Privileges,Profile,UserId,UserType,Workstations
+D	root/cimv2/Win32_NetworkProtocol	Caption,GuaranteesDelivery,GuaranteesSequencing,ConnectionlessService,Status,Name
+D	root/cimv2/Win32_NTDomain	ClientSiteName,DcSiteName,Description,DnsForestName,DomainControllerAddress,DomainControllerName,DomainName,Roles,Status
+D	root/cimv2/Win32_NTEventlogFile	FileSize,LogfileName,Name,NumberOfRecords
+D	root/cimv2/Win32_NTLogEvent	Category,CategoryString,EventCode,EventIdentifier,TypeEvent,InsertionStrings,LogFile,Message,RecordNumber,SourceName,TimeGenerated,TimeWritten,Type,UserName
+D	root/cimv2/Win32_OnBoardDevice	DeviceType,SerialNumber,Enabled,Description
+D	root/cimv2/Win32_OperatingSystem	SystemDirectory,Organization,BuildNumber,RegisteredUser,SerialNumber,Version
+D	root/cimv2/Win32_OSRecoveryConfiguration	DebugFilePath,Name,SettingID
+D	root/cimv2/Win32_PageFileSetting	MaximumSize,Name,Caption
+D	root/cimv2/Win32_PageFileUsage	Caption,Name,PeakUsage
+D	root/cimv2/Win32_PerfRawData_PerfNet_Server	Caption,LogonPerSec,LogonTotal,Name,ServerSessions,WorkItemShortages
+D	root/cimv2/Win32_PhysicalMemoryArray	Model,Name,MaxCapacity,MemoryDevices
+D	root/cimv2/Win32_PortConnector	Tag,ConnectorType,SerialNumber,ExternalReferenceDesignator,PortType
+D	root/cimv2/Win32_PortResource	Caption,Name,Alias
+D	root/cimv2/Win32_Printer	Location,Name,PrinterState,PrinterStatus,ShareName,SystemName
+D	root/cimv2/Win32_PrinterConfiguration	PrintQuality,DriverVersion,Name,PaperSize,Caption
+D	root/cimv2/Win32_PrintJob	Document,JobId,JobStatus,Owner,Priority,Size,Name
+D	root/cimv2/Win32_Process	ProcessId,Name,HandleCount,WorkingSetSize,VirtualSize
+D	root/cimv2/WIN32_PROCESSOR	Caption,DeviceID,Manufacturer,MaxClockSpeed,Name,SocketDesignation
+D	root/cimv2/Win32_ProcessXXX	ThreadCount,HandleCount,Name,Priority,ProcessId,WorkingSetSize
+D	root/cimv2/Win32_Product	IdentifyingNumber,Name,Vendor,Version,Caption
+D	root/cimv2/Win32_QuickFixEngineering	Description,FixComments,HotFixID,InstallDate,InstalledBy,InstalledOn,Name,ServicePackInEffect,Status
+D	root/cimv2/Win32_QuotaSetting	Caption,DefaultLimit,SettingID,State,VolumePath,DefaultWarningLimit
+D	root/cimv2/Win32_Registry	CurrentSize,MaximumSize,Name,Caption
+D	root/cimv2/Win32_ScheduledJob	JobId,Name,Owner,Priority,Command
+D	root/cimv2/Win32_SCSIController	DriverName,Manufacturer,Name,ProtocolSupported,Status,StatusInfo
+D	root/cimv2/Win32_Service	ExitCode,Name,ProcessId,StartMode,State,Status
+D	root/cimv2/Win32_Share	Name,Path,Description
+D	root/cimv2/Win32_SoftwareElement	Caption,Name,Path,SerialNumber,SoftwareElementID,Version
+D	root/cimv2/Win32_SoftwareFeature	Caption,IdentifyingNumber,ProductName,Vendor,Version
+D	root/cimv2/WIN32_SoundDevice	Manufacturer,Name,Status,StatusInfo
+D	root/cimv2/Win32_StartupCommand	Command,User,Caption
+D	root/cimv2/Win32_SystemAccount	Caption,Domain,Name,SID
+D	root/cimv2/Win32_SystemDriver	DisplayName,Name,State,Status,Started
+D	root/cimv2/Win32_SystemEnclosure	Manufacturer,Model,LockPresent,SerialNumber,SMBIOSAssetTag,SecurityStatus
+D	root/cimv2/Win32_SystemSlot	SlotDesignation,Tag,SupportsHotPlug,Status,Shared,PMESignal,MaxDataWidth
+D	root/cimv2/Win32_TapeDrive	DeviceID,Id,Manufacturer,Name,Caption
+D	root/cimv2/Win32_TemperatureProbe	CurrentReading,Name,Description,MinReadable,MaxReadable,Status
+D	root/cimv2/Win32_TimeZone	Bias,SettingID,Caption
+D	root/cimv2/Win32_UninterruptiblePowerSupply	DeviceID,EstimatedRunTime,Name,TimeOnBackup,UPSPort,Caption
+D	root/cimv2/Win32_UserAccount	AccountType,Caption,Domain,SID,FullName,Name
+D	root/cimv2/Win32_VoltageProbe	Status,Description,CurrentReading,MaxReadable,MinReadable
+D	root/cimv2/Win32_VolumeQuotaSetting	Element,Setting
+D	root/cimv2/Win32_WMISetting	BuildVersion,Caption,DatabaseDirectory,EnableEvents,LoggingLevel,SettingID
+S	root/cimv2/CIM_DataFile	Status,Name	PSStatus
+S	root/cimv2/Win32_BaseBoard	Status,Name,PoweredOn	PSStatus
+S	root/cimv2/Win32_BIOS	Status,Name,Caption,SMBIOSPresent	PSStatus
+S	root/cimv2/Win32_BootConfiguration	Name,SettingID,ConfigurationPath	PSStatus
+S	root/cimv2/WIN32_CACHEMEMORY	DeviceID,ErrorCorrectType	ERROR
+S	root/cimv2/WIN32_CACHEMEMORY	Availability,DeviceID,Status,StatusInfo	PSStatus
+S	root/cimv2/WIN32_CACHEMEMORY	BlockSize,CacheSpeed,CacheType,DeviceID,InstalledSize,Level,MaxCacheSize,NumberOfBlocks,Status,WritePolicy	PSConfiguration
+S	root/cimv2/Win32_CDROMDrive	Availability,Drive,ErrorCleared,MediaLoaded,NeedsCleaning,Status,StatusInfo	PSStatus
+S	root/cimv2/Win32_ComputerSystem	AdminPasswordStatus,BootupState,ChassisBootupState,KeyboardPasswordStatus,PowerOnPasswordStatus,PowerSupplyState,PowerState,FrontPanelResetStatus,ThermalState,Status,Name	PSStatus
+S	root/cimv2/Win32_ComputerSystem	Name,PowerManagementCapabilities,PowerManagementSupported,PowerOnPasswordStatus,PowerState,PowerSupplyState	POWER
+S	root/cimv2/Win32_ComputerSystemProduct	Name,Version	PSStatus
+S	root/cimv2/WIN32_DCOMApplication	Name,Status	PSStatus
+S	root/cimv2/WIN32_DESKTOP	Name,ScreenSaverActive	PSStatus
+S	root/cimv2/WIN32_DESKTOPMONITOR	DeviceID,Name,PixelsPerXLogicalInch,PixelsPerYLogicalInch,ScreenHeight,ScreenWidth	PSConfiguration
+S	root/cimv2/WIN32_DESKTOPMONITOR	DeviceID,IsLocked,LastErrorCode,Name,Status,StatusInfo	PSStatus
+S	root/cimv2/Win32_DeviceMemoryAddress	Status,Name,MemoryType	PSStatus
+S	root/cimv2/Win32_Directory	Status,Compressed,Encrypted,Name,Readable,Writeable	PSStatus
+S	root/cimv2/Win32_DiskDrive	ConfigManagerErrorCode,LastErrorCode,NeedsCleaning,Status,DeviceID,StatusInfo,Partitions	PSStatus
+S	root/cimv2/Win32_DiskDrive	BytesPerSector,ConfigManagerUserConfig,DefaultBlockSize,DeviceID,Index,InstallDate,InterfaceType,MaxBlockSize,MaxMediaSize,MinBlockSize,NumberOfMediaSupported,Partitions,SectorsPerTrack,Size,TotalCylinders,TotalHeads,TotalSectors,TotalTracks,TracksPerCylinder	PSConfiguration
+S	root/cimv2/Win32_DiskPartition	Index,Status,StatusInfo,Name	PSStatus
+S	root/cimv2/Win32_DMAChannel	Status,Name	PSStatus
+S	root/cimv2/Win32_Environment	Status,Name,SystemVariable	PSStatus
+S	root/cimv2/Win32_Group	Status,Name	PSStatus
+S	root/cimv2/Win32_IDEController	Status,Name	PSStatus
+S	root/cimv2/Win32_IRQResource	Status,Caption,Availability	PSStatus
+S	root/cimv2/Win32_LoadOrderGroup	Status,Name	PSStatus
+S	root/cimv2/Win32_LogicalDisk	Status,Availability,DeviceID,StatusInfo	PSStatus
+S	root/cimv2/Win32_LogicalMemoryConfiguration	AvailableVirtualMemory,Name,TotalVirtualMemory	PSStatus
+S	root/cimv2/Win32_NetworkAdapter	Availability,Name,Status,StatusInfo,DeviceID	PSStatus
+S	root/cimv2/Win32_NetworkAdapterConfiguration	DHCPLeaseExpires,Index,Description	PSStatus
+S	root/cimv2/Win32_NetworkAdapterConfiguration	Description,DHCPEnabled,DHCPLeaseExpires,DHCPLeaseObtained,DHCPServer,Index	DHCP
+S	root/cimv2/Win32_NetworkAdapterConfiguration	Description,DNSDomain,DNSDomainSuffixSearchOrder,DNSEnabledForWINSResolution,DNSHostName,DNSServerSearchOrder,DomainDNSRegistrationEnabled,FullDNSRegistrationEnabled,Index	DNS
+S	root/cimv2/Win32_NetworkAdapterConfiguration	Description,Index,IPAddress,IPConnectionMetric,IPEnabled,IPFilterSecurityEnabled	IP
+S	root/cimv2/Win32_NetworkAdapterConfiguration	Description,Index,WINSEnableLMHostsLookup,WINSHostLookupFile,WINSPrimaryServer,WINSScopeID,WINSSecondaryServer	WINS
+S	root/cimv2/WIN32_NetworkClient	Name,Status	PSStatus
+S	root/cimv2/Win32_NetworkConnection	Status,ConnectionState,Persistent,LocalName,RemoteName	PSStatus
+S	root/cimv2/Win32_NetworkProtocol	Name,Status,SupportsBroadcasting,SupportsConnectData,SupportsDisconnectData,SupportsEncryption,SupportsExpeditedData,SupportsFragmentation,SupportsGracefulClosing,SupportsGuaranteedBandwidth,SupportsMulticasting,SupportsQualityofService	PSStatus
+S	root/cimv2/Win32_NTDomain	Status,DomainName	PSStatus
+S	root/cimv2/Win32_NTDomain	DomainName,DomainGuid	GUID
+S	root/cimv2/Win32_NTEventlogFile	Status,LogfileName,Name	PSStatus
+S	root/cimv2/Win32_OnBoardDevice	Status,Description	PSStatus
+S	root/cimv2/Win32_OperatingSystem	Status,Name	PSStatus
+S	root/cimv2/Win32_OperatingSystem	FreePhysicalMemory,FreeSpaceInPagingFiles,FreeVirtualMemory,Name	FREE
+S	root/cimv2/Win32_PageFileUsage	Status,Name,CurrentUsage	PSStatus
+S	root/cimv2/Win32_PhysicalMemoryArray	Status,Name,Replaceable,Location	PSStatus
+S	root/cimv2/Win32_PortConnector	Status,Name,ExternalReferenceDesignator	PSStatus
+S	root/cimv2/Win32_PortResource	NetConnectionStatus,Status,Name,StartingAddress,EndingAddress	PSStatus
+S	root/cimv2/Win32_Printer	Status,Name	PSStatus
+S	root/cimv2/Win32_PrinterConfiguration	DriverVersion,Name	PSStatus
+S	root/cimv2/Win32_PrintJob	Document,JobId,JobStatus,Name,PagesPrinted,Status,JobIdCopy,Name	PSStatus
+S	root/cimv2/WIN32_PROCESSOR	Availability,CpuStatus,CurrentVoltage,DeviceID,ErrorCleared,ErrorDescription,LastErrorCode,LoadPercentage,Status,StatusInfo	PSStatus
+S	root/cimv2/WIN32_PROCESSOR	AddressWidth,DataWidth,DeviceID,ExtClock,L2CacheSize,L2CacheSpeed,MaxClockSpeed,PowerManagementSupported,ProcessorType,Revision,SocketDesignation,Version,VoltageCaps	PSConfiguration
+S	root/cimv2/Win32_Product	Name,Version,InstallState	PSStatus
+S	root/cimv2/Win32_QuotaSetting	State,VolumePath,Caption	PSStatus
+S	root/cimv2/Win32_Registry	Status,CurrentSize,MaximumSize,ProposedSize	PSStatus
+S	root/cimv2/Win32_ScheduledJob	Status,JobId,JobStatus,ElapsedTime,StartTime,Owner	PSStatus
+S	root/cimv2/Win32_SCSIController	Status,Name,StatusInfo	PSStatus
+S	root/cimv2/Win32_Service	Name,Status,ExitCode	PSStatus
+S	root/cimv2/Win32_Service	DesktopInteract,ErrorControl,Name,PathName,ServiceType,StartMode	PSConfiguration
+S	root/cimv2/Win32_Share	Status,Type,Name	PSStatus
+S	root/cimv2/Win32_SoftwareElement	Status,SoftwareElementState,Name	PSStatus
+S	root/cimv2/Win32_SoftwareFeature	Status,Name,InstallState,LastUse	PSStatus
+S	root/cimv2/WIN32_SoundDevice	ConfigManagerUserConfig,Name,Status,StatusInfo	PSStatus
+S	root/cimv2/Win32_SystemAccount	Status,SIDType,Name,Domain	PSStatus
+S	root/cimv2/Win32_SystemDriver	Status,Name,State,ExitCode,Started,ServiceSpecificExitCode	PSStatus
+S	root/cimv2/Win32_SystemEnclosure	Tag,Status,Name,SecurityStatus	PSStatus
+S	root/cimv2/Win32_SystemSlot	Status,SlotDesignation	PSStatus
+S	root/cimv2/Win32_TapeDrive	Status,Availability,DeviceID,NeedsCleaning,StatusInfo	PSStatus
+S	root/cimv2/Win32_TemperatureProbe	Status,CurrentReading,DeviceID,Name,StatusInfo	PSStatus
+S	root/cimv2/Win32_UninterruptiblePowerSupply	Status,DeviceID,EstimatedChargeRemaining,EstimatedRunTime,Name,StatusInfo,TimeOnBackup	PSStatus
+S	root/cimv2/Win32_UserAccount	Status,Caption,PasswordExpires	PSStatus
+S	root/cimv2/Win32_VoltageProbe	Status,DeviceID,Name,NominalReading,StatusInfo	PSStatus

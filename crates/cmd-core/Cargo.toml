@@ -1,0 +1,14 @@
+[package]
+name = "rsh-cmd-core"
+description = "RustyShell commands of Microsoft.PowerShell.Core and the object pipeline"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rsh-core.workspace = true
+rustc-hash.workspace = true
+indexmap.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Security", "Win32_System_Threading", "Win32_Storage_FileSystem", "Win32_System_IO"] }

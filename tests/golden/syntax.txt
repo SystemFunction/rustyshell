@@ -1,0 +1,2554 @@
+#### case lang1 arith
+1+2; 7/2; 6/2; 7%3; 2*3.5; 1kb; 5mb; 0x1f; 1e3; 10-20; -5; +3; 2147483647+1; [int]3.5; [int]2.5; "3"+4; 4+"3"; 1.5+1; 100000000000; 1d+2; 7 -shl 2; 255 -shr 3; 5 -band 3; 5 -bor 3; 5 -bxor 3; -bnot 5
+#### expect
+3
+3.5
+3
+1
+7
+1024
+5242880
+31
+1000
+-10
+-5
+3
+2147483648
+4
+2
+34
+7
+2.5
+100000000000
+3
+28
+31
+1
+7
+6
+-6
+
+[exit 0]
+#### case lang1 strings
+$a='x'; "a$a b${a}c $($a+1) `t| `$a"; 'it''s'; "q""q"; @"
+line $a
+two
+"@; @'
+raw $a
+'@; "abc".Length; "abc"[1]; "abc"[-1]; "abc"[0..1]; "a,b,c" -split ','; 'a','b' -join '-'; "Hello" -replace 'l','L'; "x{0:N2}y" -f 3.14159; "{0,5}|{1,-5}|" -f 1,2; "abc".ToUpper(); "a b c".Split(' ')
+#### expect
+ax bxc x1 	| $a
+it's
+q"q
+line x
+two
+raw $a
+3
+b
+c
+a
+b
+a
+b
+c
+a-b
+HeLLo
+x3.14y
+    1|2    |
+ABC
+a
+b
+c
+
+[exit 0]
+#### case lang1 compare
+1 -eq 1; 'a' -eq 'A'; 'a' -ceq 'A'; 1,2,3 -eq 2; 1,2,3 -gt 1; 'abc' -like 'a*'; 'abc' -match 'b(.)'; $matches[1]; 3 -in 1,2,3; 1,2 -contains 5; 'a' -lt 'b'; $null -eq $null; !$true; -not 0; $true -and $false; $true -xor $true; 5 -is [int]; '5' -as [int]
+#### expect
+True
+True
+False
+2
+2
+3
+True
+True
+c
+True
+False
+True
+True
+False
+True
+False
+False
+True
+5
+
+[exit 0]
+#### case lang1 arrays
+$a=1,2,3; $a.Count; $a+4; $a[0]; $a[-1]; $a[1..2]; @().Count; @(1).Count; ,1 | % { $_.GetType().Name }; $a -join ','; $b=[int[]](1,2); $b.GetType().FullName; $a*2; 1..5; 5..1; 'a'..'e'
+#### expect
+3
+1
+2
+3
+4
+1
+3
+2
+3
+0
+1
+Int32
+1,2,3
+System.Int32[]
+1
+2
+3
+1
+2
+3
+1
+2
+3
+4
+5
+5
+4
+3
+2
+1
+a
+b
+c
+d
+e
+
+[exit 0]
+#### case lang1 hash
+$h=@{a=1;b='x'}; $h.a; $h['b']; $h.Count; $h.c=3; $h.ContainsKey('c'); $h.Keys | sort; $o=[ordered]@{z=1;y=2}; $o; $o.Keys; $o[0]; $h.Remove('a'); $h.a -eq $null
+#### expect
+1
+x
+2
+True
+a
+b
+c
+
+Name                           Value
+----                           -----
+z                              1
+y                              2
+z
+y
+1
+True
+
+
+[exit 0]
+#### case lang1 flow
+for($i=0;$i -lt 3;$i++){$i}; foreach($x in 'a','b'){$x}; $n=3; while($n-- -gt 0){$n}; do{'d'}while($false); do{'u'}until($true); if(1 -gt 2){'no'}elseif(2 -gt 1){'yes'}else{'x'}; switch(3){1{'one'}3{'three'}default{'def'}}; switch -regex ('abc'){'^a'{'A'}'c$'{'C'}}; switch -wildcard ('abc'){'a*'{'w'}}; :o foreach($i in 1..3){foreach($j in 1..3){if($j -eq 2){continue o};"$i$j"}}
+#### expect
+0
+1
+2
+a
+b
+2
+1
+0
+d
+u
+yes
+three
+A
+C
+w
+11
+21
+31
+
+[exit 0]
+#### case lang1 func
+function f($a,$b=5){"$a-$b"}; f 1; f 1 2; f -b 3 -a 4; function g{param([int]$x,[switch]$s)if($s){"s$x"}else{$x+1}}; g 3; g -x 3 -s; g -s:$false 4; function h{$args.Count;$args}; h 1 2 3; function p{process{$_*2}}; 1..3|p; function q{begin{'b'}process{$_}end{'e'}}; 1,2|q; filter k{$_+1}; 1,2|k
+#### expect
+1-5
+1-2
+4-3
+4
+s3
+5
+2
+4
+6
+b
+1
+2
+e
+2
+3
+
+[err]
+Get-History: <dir>\case.ps1:2
+Line |
+   2 |  … x 3 -s; g -s:$false 4; function h{$args.Count;$args}; h 1 2 3; functi …
+     |                                                          ~~~~~~~
+     | A positional parameter cannot be found that accepts argument '3'.
+
+
+[exit 0]
+#### case lang1 try
+try{throw 'bad'}catch{"c:$_"}finally{'f'}; try{1/0}catch [DivideByZeroException]{'dz'}catch{'other'}; try{[int]'x'}catch{$_.Exception.Message; $_.FullyQualifiedErrorId}; try{Get-Item nope -ErrorAction Stop}catch{$_.Exception.GetType().FullName}
+#### expect
+c:bad
+f
+dz
+Cannot convert value "x" to type "System.Int32". Error: "The input string 'x' was not in a correct format."
+InvalidCastFromStringToInteger
+System.Management.Automation.ItemNotFoundException
+
+[exit 0]
+#### case lang1 pipeline
+1..5|?{$_ -gt 2}|%{$_*2}; 1..10|select -first 3; 1..10|select -last 2; 3,1,2|sort; 3,1,2|sort -desc; 'b','a','b'|group; 1..4|measure -sum -average; 1..3 | % { $_ } | select -skip 1; (1..3|measure).Count
+#### expect
+6
+8
+10
+1
+2
+3
+9
+10
+1
+2
+3
+3
+2
+1
+
+Count Name                      Group
+----- ----                      -----
+    1 a                         {a}
+    2 b                         {b, b}
+
+Count             : 4
+Average           : 2.5
+Sum               : 10
+Maximum           : 
+Minimum           : 
+StandardDeviation : 
+Property          : 
+
+2
+3
+3
+
+
+[exit 0]
+#### case lang1 objects
+[pscustomobject]@{a=1;b=2}; [pscustomobject]@{a=1;b=2;c=3;d=4;e=5}; 1..3|%{[pscustomobject]@{n=$_;sq=$_*$_}}; $o=[pscustomobject]@{x=1}; $o|add-member y 2; $o; $o.psobject.properties.name; "$o"
+#### expect
+
+a b
+- -
+1 2
+1 2
+   
+   
+   
+   
+x
+y
+@{x=1; y=2}
+
+
+[exit 0]
+#### case lang1 scope
+$x=1; function f{$x=2;$x;$script:x=3}; f; $x; & {$x=9}; $x; . {$x=8}; $x; $global:gg=5; $gg; ${a b}=3; ${a b}; $env:FOO='bar'; $env:FOO; "$env:FOO"
+#### expect
+2
+3
+3
+8
+5
+3
+bar
+bar
+
+[exit 0]
+#### case lang1 scriptblock
+$s={param($a)$a+1}; & $s 4; $s.Invoke(5); $s; $c=5; $cl={$c}.GetNewClosure(); $c=6; & $cl; & {'x';'y'} | % {"[$_]"}; icm {$args[0]} -arg 7
+#### expect
+5
+6
+param($a)$a+1
+5
+[x]
+[y]
+7
+
+[exit 0]
+#### case lang1 format
+1.0; 1.50; 1e20; 1e-5; 0.1+0.2; [float]1.1; 1/3; $true; $null; [decimal]1.10; 123456789.123; [double]::NaN; [double]::PositiveInfinity; 1e15; 1e16; -0.0; [long]5; 5l
+#### expect
+1
+1.5
+1E+20
+1E-05
+0.3
+1.1
+0.333333333333333
+True
+1.1000000000000000888178419700
+123456789.123
+NaN
+∞
+1E+15
+1E+16
+-0
+5
+5
+
+[exit 0]
+#### case lang1 errors
+Get-Item C:\nope123; nosuchcmd; 1/0; $null.foo(); [int]'abc'; throw 'x'
+#### expect
+
+[err]
+Get-Item: <dir>\case.ps1:2
+Line |
+   2 |  Get-Item C:\nope123; nosuchcmd; 1/0; $null.foo(); [int]'abc'; throw ' …
+     |  ~~~~~~~~~~~~~~~~~~~
+     | Cannot find path 'C:\nope123' because it does not exist.
+
+nosuchcmd: <dir>\case.ps1:2
+Line |
+   2 |  Get-Item C:\nope123; nosuchcmd; 1/0; $null.foo(); [int]'abc'; throw ' …
+     |                       ~~~~~~~~~
+     | The term 'nosuchcmd' is not recognized as a name of a cmdlet, function, script file, or executable program.
+     | Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+RuntimeException: <dir>\case.ps1:2
+Line |
+   2 |  Get-Item C:\nope123; nosuchcmd; 1/0; $null.foo(); [int]'abc'; throw ' …
+     |                                  ~~~
+     | Attempted to divide by zero.
+
+InvalidOperation: <dir>\case.ps1:2
+Line |
+   2 |  Get-Item C:\nope123; nosuchcmd; 1/0; $null.foo(); [int]'abc'; throw ' …
+     |                                       ~~~~~~~~~~~
+     | You cannot call a method on a null-valued expression.
+
+InvalidArgument: <dir>\case.ps1:2
+Line |
+   2 |  Get-Item C:\nope123; nosuchcmd; 1/0; $null.foo(); [int]'abc'; throw ' …
+     |                                                    ~~~~~~~~~~
+     | Cannot convert value "abc" to type "System.Int32". Error: "The input string 'abc' was not in a correct format."
+
+Exception: <dir>\case.ps1:2
+Line |
+   2 |  … t-Item C:\nope123; nosuchcmd; 1/0; $null.foo(); [int]'abc'; throw 'x'
+     |                                                                ~~~~~~~~~
+     | x
+
+
+[exit 1]
+#### case lang1 werror
+Write-Error 'custom'; 'after'; Write-Warning 'w'; Write-Verbose 'v' -Verbose; Write-Host 'h' -NoNewline; Write-Host 'i'; Write-Output 1 2
+#### expect
+after
+WARNING: w
+VERBOSE: v
+hi
+1
+2
+
+[err]
+Write-Error: custom
+
+[exit 0]
+#### case lang2 casts1
+[version]'1.2.3'
+#### expect
+
+Major  Minor  Build  Revision
+-----  -----  -----  --------
+1      2      3      -1
+
+
+[exit 0]
+#### case lang2 casts2
+[guid]'00000000-0000-0000-0000-000000000001'
+#### expect
+
+Guid
+----
+00000000-0000-0000-0000-000000000001
+
+
+[exit 0]
+#### case lang2 casts3
+[regex]'a+'
+#### expect
+
+Options RightToLeft MatchTimeout
+------- ----------- ------------
+   None       False -00:00:00.0010000
+
+
+[exit 0]
+#### case lang2 casts4
+[timespan]'01:02:03'
+#### expect
+
+Days              : 0
+Hours             : 1
+Minutes           : 2
+Seconds           : 3
+Milliseconds      : 0
+Ticks             : 37230000000
+TotalDays         : 0.0430902777777778
+TotalHours        : 1.03416666666667
+TotalMinutes      : 62.05
+TotalSeconds      : 3723
+TotalMilliseconds : 3723000
+
+
+[exit 0]
+#### case lang2 casts5
+65; [datetime]'2024-01-02'; 'x'
+#### expect
+65
+
+Tuesday, January 2, 2024 12:00:00 AM
+x
+
+
+[exit 0]
+#### case lang2 dbl
+0.1+0.2; "$(0.1+0.2)"; (0.1+0.2).ToString(); 1/3; "$(1/3)"; [string](1/3); 1e-5; "$(1e-5)"; 0.0001; 123456789012345678.0; 1.23456789012345678; [float](1/3); "$([float]1.1)"; [pscustomobject]@{a=0.1+0.2;b=1.5}; 100000.123456789; (1/3).ToString('R')
+#### expect
+0.3
+0.3
+0.30000000000000004
+0.333333333333333
+0.333333333333333
+0.333333333333333
+1E-05
+1E-05
+0.0001
+1.23456789012346E+17
+1.23456789012346
+0.3333333
+1.1
+
+    a     b
+    -     -
+0.300 1.500
+100000.123456789
+0.3333333333333333
+
+
+[exit 0]
+#### case lang2 dec
+[decimal]1.10; [decimal]0.1; [decimal]3.3; 1.10d; [decimal]'1.10'; 0.1d+0.2d; [decimal]100.5; [decimal](1/3)
+#### expect
+1.1000000000000000888178419700
+0.1000000000000000055511151231
+3.2999999999999998223643160600
+1.10
+1.1000000000000000888178419700
+0.3
+100.5
+0.3333333333333333148296162562
+
+[exit 0]
+#### case lang2 dz
+try{1/0}catch{$_.Exception.GetType().FullName; $_.Exception.InnerException}
+#### expect
+System.Management.Automation.RuntimeException
+
+TargetSite     : 
+Message        : Attempted to divide by zero.
+Data           : {}
+InnerException : 
+HelpLink       : 
+Source         : 
+HResult        : -2147352558
+StackTrace     : 
+
+
+[exit 0]
+#### case lang2 classa
+class A{[int]$x=5;[string]$n;A(){}
+A([int]$v){$this.x=$v}
+[int]Dbl(){return $this.x*2}
+static [string]S([string]$q){return "s$q"}}
+$a=[A]::new(7);$a.Dbl();$a.x;[A]::S('k');$a
+class B:A{B():base(3){}
+[int]Dbl(){return ([A]$this).x+100}}
+$b=[B]::new();$b.Dbl();$b -is [A]
+enum C{Red;Green=5;Blue}
+[C]::Green; [int][C]::Blue; [C]'red'; [C]5
+#### expect
+14
+7
+sk
+
+x n
+- -
+7 
+103
+True
+Green
+6
+Red
+Green
+
+
+[exit 0]
+#### case lang2 nullout
+'a'; $null; 'b'
+#### expect
+a
+b
+
+[exit 0]
+#### case lang2 werr2
+function f { Write-Error 'inner' }
+f
+Write-Error -Message 'm' -ErrorId 'id' -Category InvalidData -TargetObject 5
+$Error[0].FullyQualifiedErrorId; $Error[0].CategoryInfo.ToString(); $error.Count
+#### expect
+id,case.ps1
+InvalidData: (5:Int32) [Write-Error], WriteErrorException
+2
+
+[err]
+f: <dir>\case.ps1:3
+Line |
+   3 |  f
+     |  ~
+     | inner
+
+Write-Error: m
+
+[exit 0]
+#### case lang2 longerr
+$aaaaaaaaaaaaaaaaaaaaaaaaaaaaa = 1; $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb = 2; 1/0; $ccccccccccccccccccccccccccccccccccccccccccccccccc = 5; 'end'
+    1/0
+$x = 1/0
+#### expect
+end
+
+[err]
+RuntimeException: <dir>\case.ps1:2
+Line |
+   2 |  … ; $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb = 2; 1/0; $ccccc …
+     |                                                              ~~~
+     | Attempted to divide by zero.
+
+RuntimeException: <dir>\case.ps1:3
+Line |
+   3 |      1/0
+     |      ~~~
+     | Attempted to divide by zero.
+
+RuntimeException: <dir>\case.ps1:4
+Line |
+   4 |  $x = 1/0
+     |  ~~~~~~~~
+     | Attempted to divide by zero.
+
+
+[exit 0]
+#### case lang3 dec2
+[decimal]'12345678901234567890.12'; [decimal]'0.1'; [decimal]'5'; [decimal]'1e3'; [decimal]1e10; [decimal]123.456; [decimal][float]1.1; [decimal]0.5; [decimal]::Parse('1.10'); 1.1 + 1d; 1d * 1.1; [math]::Round([decimal]2.345,2); [decimal]$x=1.1; $x
+#### expect
+12345678901234567168
+0.1000000000000000055511151231
+5
+1000
+10000000000
+123.45600000000000306954461848
+1.10000002384185791015625
+0.5
+1.10
+2.1000000000000000888178419700
+1.1000000000000000888178419700
+2.35
+1.1000000000000000888178419700
+
+[exit 0]
+#### case lang3 fmtcells
+$o=[pscustomobject]@{a=0.123456;b=[float]1.5;c=[decimal]2.5;d=5;e=1234567.891}; $o; $o|ft; [pscustomobject]@{a=0.5;b=1d}
+#### expect
+
+a : 0.123456
+b : 1.5
+c : 2.5
+d : 5
+e : 1234567.891
+
+
+    a     b     c d           e
+    -     -     - -           -
+0.123 1.500 2.500 5 1234567.891
+
+
+    a     b
+    -     -
+0.500 1.000
+
+
+[exit 0]
+#### case lang3 align
+[pscustomobject]@{s='a';b=$true;ch=[char]'c';e=[DayOfWeek]::Monday}; [pscustomobject]@{dt=[datetime]'2024-01-02';ts=[timespan]1000;n=$null;v=[version]'1.2'}
+#### expect
+
+s    b ch      e
+-    - --      -
+a True  c Monday
+                
+
+
+[exit 0]
+#### case lang3 tostr
+(0.1).ToString(); [string]0.1; '{0}' -f 0.1; '{0}' -f (0.1+0.2); (0.1+0.2).ToString('G'); [math]::PI; "$([math]::PI)"; [math]::PI.ToString(); [float]3.14159274; ([float]3.14159274).ToString(); 1e-5.ToString(); 1e100; 5e-324; 1.7976931348623157E+308; (1e15).ToString(); (1e16).ToString(); 123456789012345.6; 0.1f
+#### expect
+0.1
+0.1
+0.1
+0.30000000000000004
+0.30000000000000004
+3.14159265358979
+3.14159265358979
+3.141592653589793
+3.141593
+3.1415927
+1E-05
+1E+100
+4.94065645841247E-324
+1.79769313486232E+308
+1000000000000000
+10000000000000000
+123456789012346
+
+[err]
+0.1f: <dir>\case.ps1:2
+Line |
+   2 |  … 7E+308; (1e15).ToString(); (1e16).ToString(); 123456789012345.6; 0.1f
+     |                                                                     ~~~~
+     | The term '0.1f' is not recognized as a name of a cmdlet, function, script file, or executable program. Check the
+     | spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+
+[exit 0]
+#### case lang3 lst
+$o=[pscustomobject]@{a=0.123456;b=[float]1.5;c=[decimal]2.5;d=5;e=1234567.891;f=@(1.5,2.25);g=@{x=1.5};h=@('a',$null,'c');i=@()}; $o|fl; "$(1.5,2.25)"
+#### expect
+
+a : 0.123456
+b : 1.5
+c : 2.5
+d : 5
+e : 1234567.891
+f : {1.5, 2.25}
+g : {[x, 1.5]}
+h : {a, $null, c}
+i : {}
+
+1.5 2.25
+
+[exit 0]
+#### case lang3 nulls
+[pscustomobject]@{a=$null;b=1}; @($null).Count; $null | % { 'x' }; @(1,$null,2); 'e'
+#### expect
+
+a b
+- -
+  1
+1
+x
+1
+2
+e
+
+
+[exit 0]
+#### case lang3 bools
+$true; [bool]0; !1; 'x' -eq 'y'; ''; 'after empty'
+#### expect
+True
+False
+False
+False
+
+after empty
+
+[exit 0]
+#### case lang4 n2
+'{0:N2}' -f 1.005; '{0:N2}' -f 2.345; '{0:F3}' -f 1.0005; '{0:0.00}' -f 1.005; '{0:#.##}' -f 2.345; '{0:P1}' -f 0.12345; '{0:N0}' -f 2.5; '{0:N0}' -f 3.5; '{0:E3}' -f 12345.678; '{0:C}' -f 1234.5; [math]::Round(2.345,2); [math]::Round(1.005,2); '{0:F20}' -f 0.1; '{0:G5}' -f 1234567.0
+#### expect
+1.00
+2.35
+1.000
+1.01
+2.35
+12.3%
+2
+4
+1.235E+004
+$1,234.50
+2.35
+1
+0.10000000000000000555
+1.2346E+06
+
+[exit 0]
+#### case lang4 complexstate
+[datetime]'2024-01-02'; [pscustomobject]@{a=1;b=2}; [pscustomobject]@{a=1;b=2}; 'text'; 5
+#### expect
+
+Tuesday, January 2, 2024 12:00:00 AM
+
+a : 1
+b : 2
+
+
+a : 1
+b : 2
+
+text
+5
+
+
+[exit 0]
+#### case lang4 complex2
+[pscustomobject]@{a=1;b=2}; [datetime]'2024-01-02'; 'x'; [pscustomobject]@{a=3;b=4}; [version]'1.2'; 'z'
+#### expect
+
+a b
+- -
+1 2
+   
+x
+3 4
+   
+z
+
+
+[exit 0]
+#### case lang4 complex3
+'a'; [datetime]'2024-01-02'; [datetime]'2024-01-03'; 'b'
+#### expect
+a
+
+Tuesday, January 2, 2024 12:00:00 AM
+Wednesday, January 3, 2024 12:00:00 AM
+b
+
+
+[exit 0]
+#### case lang4 complex4
+[pscustomobject]@{a=1;b=2;c=3;d=4;e=5}; [datetime]'2024-01-02'; [pscustomobject]@{a=3;b=4}; [version]'1.2'; 'z'; [pscustomobject]@{a=1;b=2;c=3;d=4;e=5}
+#### expect
+
+a : 1
+b : 2
+c : 3
+d : 4
+e : 5
+
+Date        : 1/2/2024 12:00:00 AM
+Day         : 2
+DayOfWeek   : Tuesday
+DayOfYear   : 2
+Hour        : 0
+Kind        : Unspecified
+Millisecond : 0
+Microsecond : 0
+Nanosecond  : 0
+Minute      : 0
+Month       : 1
+Second      : 0
+Ticks       : 638397504000000000
+TimeOfDay   : 00:00:00
+Year        : 2024
+DateTime    : Tuesday, January 2, 2024 12:00:00 AM
+
+a : 3
+b : 4
+
+Major         : 1
+Minor         : 2
+Build         : -1
+Revision      : -1
+MajorRevision : -1
+MinorRevision : -1
+
+z
+a : 1
+b : 2
+c : 3
+d : 4
+e : 5
+
+
+[exit 0]
+#### case lang4 wrap
+throw "aaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ccccccccccccccccccccc dddddddddddddddddddddd eeeeeeeeeeeeee fffffffffffff ggggggggggggggggggggggggggggggggggggg hhhhhhhhhhhhhhhhhhhh iiiiiiiiiiiiiiiiiiiiiiiii jjjjjjjjjjjj kkkkkkkkkkkkk"
+#### expect
+
+[err]
+Exception: <dir>\case.ps1:2
+Line |
+   2 |  throw "aaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb …
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | aaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ccccccccccccccccccccc
+     | dddddddddddddddddddddd eeeeeeeeeeeeee fffffffffffff ggggggggggggggggggggggggggggggggggggg hhhhhhhhhhhhhhhhhhhh
+     | iiiiiiiiiiiiiiiiiiiiiiiii jjjjjjjjjjjj kkkkkkkkkkkkk
+
+
+[exit 1]
+#### case lang4 wrap2
+throw "aaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`tcccc aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+#### expect
+
+[err]
+Exception: <dir>\case.ps1:2
+Line |
+   2 |  throw "aaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | aaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb cccc
+     | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+
+[exit 1]
+#### case lang4 decarith
+1.1+1d; 1d*1.1; 1d/3; [decimal]1/3; 1.1d -eq 1.1; 1.1d -lt 1.1; 0.1d*3 -eq 0.3; (1.1+1d).GetType().Name; 5d/2; 7d%4; 1d+1; (1d+[float]1).GetType().Name; [decimal]::Parse('1.10'); 1.10d*2; 10d/4d; 100d/10d; [decimal]5.0; 5.0d; [math]::Round(5.55d,1)
+#### expect
+2.1000000000000000888178419700
+1.1000000000000000888178419700
+0.3333333333333333333333333333
+0.3333333333333333333333333333
+False
+True
+False
+Decimal
+2.5
+3
+2
+Decimal
+1.10
+2.20
+2.5
+10
+5
+5.0
+5.6
+
+[exit 0]
+#### case lang4 intdiv
+[int](7/2); [int]2.5; [int]3.5; [math]::Floor(7/2); 7/2; 8/2; (8/2).GetType().Name; [int]::MaxValue+1; ([int]::MaxValue+1).GetType().Name; [long]::MaxValue+1; 2147483648; (2147483648).GetType().Name; 9223372036854775808; 0xFF; 0xFFFFFFFF; 0x7FFFFFFFFFFFFFFF; 1ul; 5uy; 10y; 1n; 0b101; 1_000 2>$null
+#### expect
+4
+2
+4
+3
+3.5
+4
+Int32
+2147483648
+Double
+9.22337203685478E+18
+2147483648
+Int64
+9223372036854775808
+255
+-1
+9223372036854775807
+1
+5
+10
+1
+5
+
+[err]
+1_000: <dir>\case.ps1:2
+Line |
+   2 |  … FFFFFFFF; 0x7FFFFFFFFFFFFFFF; 1ul; 5uy; 10y; 1n; 0b101; 1_000 2>$null
+     |                                                            ~~~~~
+     | The term '1_000' is not recognized as a name of a cmdlet, function, script file, or executable program. Check
+     | the spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+
+[exit 0]
+#### case lang4 strmul
+'ab'*3; '-'*10; @(1,2)*2; 'a'+1; 'a'+$null; $null+1; $null+'a'; @(1)+@(2,3); @{a=1}+@{b=2} | % count; [char]'a'+1; 'x'+@(1,2); 1,2+3,4; '10'/2; '3'*'4'
+#### expect
+ababab
+----------
+1
+2
+1
+2
+a1
+a
+1
+a
+1
+2
+3
+2
+a1
+x1 2
+1
+2
+3
+4
+5
+3333
+
+[exit 0]
+#### case lang4 cmpmix
+'10' -eq 10; 10 -eq '10'; '1.0' -eq 1; 1 -eq '1.0'; 'abc' -gt 'ABD'; 'a' -lt 'B'; $true -eq 'false'; 'false' -eq $true; 0 -eq $null; '' -eq $null; $null -lt 1; @() -eq $null; [datetime]'2024-01-01' -lt '2024-02-01'; 'a' -eq [char]'a'; 1 -eq 1.0; 1mb -eq 1048576; 'é' -eq 'É'; 'ß' -eq 'ss'; 'a-b' -lt 'ab'; 'coop' -lt 'co-op'
+#### expect
+True
+True
+False
+True
+False
+True
+True
+False
+False
+False
+True
+True
+True
+True
+True
+True
+False
+True
+False
+
+[exit 0]
+#### case lang5 adv
+function Test-It { [CmdletBinding()] param([Parameter(Mandatory,Position=0)][string]$Name,[ValidateSet('a','b')]$K='a',[ValidateRange(1,5)][int]$N=2,[Alias('z')][switch]$Zed) "$Name $K $N $Zed"; $PSBoundParameters.Count }
+Test-It foo; Test-It -Name x -K b -z; Test-It x -N 9
+Test-It x -K q
+Test-It x -Bogus 1
+#### expect
+foo a 2 False
+1
+x b 2 True
+3
+
+[err]
+Test-It: <dir>\case.ps1:3
+Line |
+   3 |  Test-It foo; Test-It -Name x -K b -z; Test-It x -N 9
+     |                                                     ~
+     | Cannot validate argument on parameter 'N'. The 9 argument is greater than the maximum allowed range of 5. Supply
+     | an argument that is less than or equal to 5 and then try the command again.
+
+Test-It: <dir>\case.ps1:4
+Line |
+   4 |  Test-It x -K q
+     |               ~
+     | Cannot validate argument on parameter 'K'. The argument "q" does not belong to the set "a,b" specified by the
+     | ValidateSet attribute. Supply an argument that is in the set and then try the command again.
+
+Test-It: <dir>\case.ps1:5
+Line |
+   5 |  Test-It x -Bogus 1
+     |            ~~~~~~
+     | A parameter cannot be found that matches parameter name 'Bogus'.
+
+
+[exit 0]
+#### case lang5 pipebind
+function P { param([Parameter(ValueFromPipeline)]$x,[Parameter(ValueFromPipelineByPropertyName)]$n) process { "[$x/$n]" } }
+1,2 | P; [pscustomobject]@{n=5} | P
+#### expect
+[1/]
+[2/]
+[@{n=5}/5]
+
+[exit 0]
+#### case lang5 splat
+function f($a,$b){"$a-$b"}; $h=@{a=1;b=2}; f @h; $l=3,4; f @l; f @h -b:9
+#### expect
+1-2
+3-4
+1-9
+
+[exit 0]
+#### case lang5 ref
+function r([ref]$x){$x.Value=5}; $q=1; r ([ref]$q); $q
+#### expect
+1
+
+[err]
+Invoke-History: <dir>\case.ps1:2
+Line |
+   2 |  function r([ref]$x){$x.Value=5}; $q=1; r ([ref]$q); $q
+     |                                         ~~~~~~~~~~~
+     | Cannot locate the history for command line System.Management.Automation.PSReference`1[System.Int32].
+
+
+[exit 0]
+#### case lang5 retcodes
+cmd /c exit 3; $LASTEXITCODE; $?; cmd /c echo hi; $?; $x = cmd /c "echo a&echo b"; $x.Count
+#### expect
+3
+True
+hi
+True
+2
+
+[exit 0]
+#### case lang5 redirect
+Write-Error 'e' 2>&1 | % { "got $_" }; & { 'o'; Write-Warning 'w' } 3>&1; 'x' > t.txt; Get-Content t.txt; 'y' >> t.txt; (gc t.txt).Count; $null = 5; [void]6
+#### expect
+got e
+o
+WARNING: w
+x
+2
+
+[exit 0]
+#### case lang5 stop
+$ErrorActionPreference='Stop'; try { Get-Item C:\nope } catch { "caught $($_.CategoryInfo.Category)" }; Get-Item C:\nope; 'never'
+#### expect
+caught ObjectNotFound
+
+[err]
+Get-Item: <dir>\case.ps1:2
+Line |
+   2 |  … ch { "caught $($_.CategoryInfo.Category)" }; Get-Item C:\nope; 'never …
+     |                                                 ~~~~~~~~~~~~~~~~
+     | Cannot find path 'C:\nope' because it does not exist.
+
+
+[exit 1]
+#### case lang5 trap
+trap { "trapped $_"; continue } ; throw 'a'; 'after'
+#### expect
+trapped a
+after
+
+[exit 0]
+#### case lang5 nested
+function a { b }; function b { throw 'deep' }; try { a } catch { $_.ScriptStackTrace; $_.InvocationInfo.ScriptLineNumber }
+#### expect
+at b, <dir>\case.ps1: line 2
+at a, <dir>\case.ps1: line 2
+at <ScriptBlock>, <dir>\case.ps1: line 2
+2
+
+[exit 0]
+#### case lang5 ternary
+$x=5; $x -gt 3 ? 'big' : 'small'; $null ?? 'd'; $z ??= 7; $z; $o=$null; ${o}?.Length; 'a' && 'b'; cmd /c exit 1 || 'failed'
+#### expect
+big
+d
+7
+a
+b
+failed
+
+[exit 0]
+#### case lang5 here
+$t = @'
+a
+b
+'@
+$t.Split("`n").Count; $t -split "`r?`n"
+#### expect
+2
+a
+b
+
+[exit 0]
+#### case lang5 regex
+'a1b22' -replace '\d+','#'; [regex]::Matches('a1b22','\d+').Value; 'John Smith' -replace '(\w+) (\w+)','$2 $1'; 'abc' -match '(?<x>b)'; $Matches.x; [regex]::Replace('abc','b',{param($m)$m.Value.ToUpper()}); 'a,b;c' -split '[,;]'; 'abc' -creplace 'B','x'; 'aXbX' -split 'x',2; 'abc' -replace 'b',{ $_.Value + '!' }
+#### expect
+a#b#
+1
+22
+Smith John
+True
+b
+aBc
+a
+b
+c
+abc
+a
+bX
+ab!c
+
+[exit 0]
+#### case lang5 lists
+$l=[System.Collections.Generic.List[int]]::new(); $l.Add(3); $l.Add(1); $l.Sort(); $l; $l.Count; $d=[System.Collections.Generic.Dictionary[string,int]]::new(); $d['a']=1; $d; $al=[System.Collections.ArrayList]@(1,2); [void]$al.Add(3); $al.Count; $s=[System.Collections.Generic.HashSet[string]]::new(); $s.Add('a'); $s.Add('a'); $st=[System.Collections.Stack]::new(); $st.Push(1); $st.Pop()
+#### expect
+1
+3
+2
+
+Key Value
+--- -----
+a       1
+3
+True
+False
+1
+
+
+[exit 0]
+#### case lang5 methods
+(1,2,3).Where({$_ -gt 1}); (1,2,3).ForEach({$_*2}); (1..5).Where({$_ -gt 2},'First'); 'abc'.ToCharArray(); [string]::Join(',',1,2); [math]::Max(1,2); [string]::IsNullOrEmpty(''); 'abc'.Substring(1); 'abc'.IndexOf('c'); 'abc'.PadLeft(5,'*'); ' a '.Trim()+'|'; [char]::IsDigit('5')
+#### expect
+2
+3
+2
+4
+6
+3
+a
+b
+c
+1,2
+2
+True
+bc
+2
+**abc
+a|
+True
+
+[exit 0]
+#### case lang5 sb
+$sb=[System.Text.StringBuilder]::new(); [void]$sb.Append('a').AppendLine('b'); $sb.ToString().Length; $sb.Length
+#### expect
+4
+4
+
+[exit 0]
+#### case lang5 dates
+$d=[datetime]'2024-03-05 13:04:05'; $d.ToString('yyyy-MM-dd HH:mm:ss'); $d.AddDays(1).Day; $d.DayOfWeek; ($d-[datetime]'2024-03-01').TotalDays; '{0:d}' -f $d; "$d"; $d.ToString(); $d.Date
+#### expect
+2024-03-05 13:04:05
+6
+Tuesday
+4.54450231481481
+3/5/2024
+03/05/2024 13:04:05
+3/5/2024 1:04:05 PM
+
+Tuesday, March 5, 2024 12:00:00 AM
+
+
+[exit 0]
+#### case lang5 dynamic
+$n='Length'; 'abc'.$n; 'abc'.('Len'+'gth'); $m='ToUpper'; 'abc'.$m(); [int]::Parse('5'); $t=[int]; $t::MaxValue; & 'Write-Output' 'dyn'; $c='Get-Item'; (gcm $c).Name
+#### expect
+3
+3
+ABC
+5
+2147483647
+dyn
+Get-Item
+
+[exit 0]
+#### case lang5 varprov
+$a=1; Test-Path variable:a; Get-Variable a -ValueOnly; Set-Variable b 5; $b; Remove-Variable b; Test-Path variable:b; $env:PATH.Length -gt 0; (Get-ChildItem env:).Count -gt 5
+#### expect
+True
+1
+5
+False
+True
+True
+
+[exit 0]
+#### case lang5 label
+$i=0; while($true){ $i++; if($i -gt 5){break}; if($i%2){continue}; $i }
+#### expect
+2
+4
+
+[exit 0]
+#### case lang5 data
+data { 'x' }; $z = data { @{a=1} }; $z.a; #comment
+<# block #> 'after'
+#### expect
+x
+1
+after
+
+[exit 0]
+#### case lang5 formatstr
+"$(1+1) $($h=@{a=1};$h.a) ${env:USERNAME}".Length -gt 3; "a`nb"; "`u{263A}"; 'single $x'; "$x.foo"; "$($x).foo"; "a$"; "$"; "``"; "%$('x')%"; "[$null]"; "@{a=1}"
+#### expect
+True
+a
+b
+☺
+single $x
+.foo
+.foo
+a$
+$
+`
+%x%
+[]
+@{a=1}
+
+[exit 0]
+#### case lang6 closures
+$fs = 1..3 | % { $n=$_; { $n }.GetNewClosure() }; $fs | % { & $_ }; $x=1; function g { $x }; function h2 { $x=2; g }; h2; function outer { $y=5; function inner { $y+1 }; inner }; outer
+#### expect
+1
+2
+3
+2
+6
+
+[exit 0]
+#### case lang6 recursion
+function fib($n){ if($n -lt 2){$n}else{(fib ($n-1))+(fib ($n-2))} }; fib 15; function fact([bigint]$n){ if($n -le 1){1}else{$n*(fact ($n-1))} }; fact 25
+#### expect
+610
+15511210043330985984000000
+
+[exit 0]
+#### case lang6 hashiter
+$h=[ordered]@{a=1;b=2}; foreach($k in $h.Keys){"$k=$($h[$k])"}; $h.GetEnumerator() | % { "$($_.Key):$($_.Value)" }; $h.Values | measure -sum | % Sum; $h2=@{}; $h2.x=1; $h2['y']=2; $h2.Count; ($h2.GetEnumerator() | sort Name | % Name) -join ','; $h.Contains('a'); $n=@{a=@{b=@{c=5}}}; $n.a.b.c
+#### expect
+a=1
+b=2
+a:1
+b:2
+3
+2
+x,y
+True
+5
+
+[exit 0]
+#### case lang6 strfn
+'hello world'.Split(' ')[1]; 'abc'.Contains('b'); 'abc'.StartsWith('a'); 'a-b-c'.Replace('-','+'); 'abc'.Insert(1,'X'); 'abc'.Remove(1); 'ABC'.ToLower(); [string]::Format('{0:D3}',5); 'x'.CompareTo('y'); 'abc'.LastIndexOf('b'); 'tEST'.Substring(0,1).ToUpper()+'tEST'.Substring(1).ToLower(); "a`tb".Split("`t").Count; 'abc'.GetHashCode() -is [int]; [string]::new('a',3); -join ('a','b'); 'a b  c' -split '\s+'; -split ' a  b '
+#### expect
+world
+True
+True
+a+b+c
+aXbc
+a
+abc
+005
+-1
+1
+Test
+2
+True
+aaa
+ab
+a
+b
+c
+a
+b
+
+[exit 0]
+#### case lang6 arrayfn
+$a=5,3,1; [array]::Sort($a); $a; [array]::Reverse($a); "$a"; [array]::IndexOf($a,3); $a.Contains(1); $m=New-Object 'int[,]' 2,2; $m[0,1]=5; $m[0,1]; $j=@(@(1,2),@(3,4)); $j[1][0]; $a.Length; $b=$a.Clone(); $b[0]=9; $a[0]; @(1..5)[1,3]; (1..10)[-3..-1]; ,@(1,2)|%{$_.Count}; $a -ne 3; [int[]]$t='1','2'; $t[0]+$t[1]
+#### expect
+1
+3
+5
+5 3 1
+1
+True
+5
+3
+3
+5
+2
+4
+8
+9
+10
+2
+5
+1
+3
+
+[exit 0]
+#### case lang6 outvar
+Write-Output 5 -OutVariable ov | Out-Null; $ov; $ov.GetType().Name; 1..3 | % { $_ } -OutVariable +ov | out-null; $ov.Count; Write-Warning 'q' -WarningVariable wv 3>$null; $wv; Write-Error 'z' -ErrorVariable ev -ErrorAction SilentlyContinue; $ev[0].ToString(); $?
+#### expect
+5
+ArrayList
+4
+q
+z
+True
+
+[exit 0]
+#### case lang6 params2
+function f { param([string[]]$n,[hashtable]$h=@{},[int]$c=$n.Count) "$($n -join '|') $($h.Count) $c" }; f a,b; f -n a -h @{x=1} -c 7; function d { param([Parameter(Mandatory)][ValidateNotNullOrEmpty()]$p) $p }; d ''; d; function v { param([ValidateScript({$_ -gt 5})]$x) $x }; v 6; v 1; function pt { param([ValidatePattern('^a')]$x) $x }; pt abc; pt bcd
+#### expect
+a|b 0 2
+a 1 7
+6
+abc
+
+[err]
+d: <dir>\case.ps1:2
+Line |
+   2 |  … Parameter(Mandatory)][ValidateNotNullOrEmpty()]$p) $p }; d ''; d; fun …
+     |                                                               ~~
+     | Cannot validate argument on parameter 'p'. The argument is null or empty. Provide an argument that is not null
+     | or empty, and then try the command again.
+
+d: <dir>\case.ps1:2
+Line |
+   2 |  … ameter(Mandatory)][ValidateNotNullOrEmpty()]$p) $p }; d ''; d; functi …
+     |                                                                ~
+     | Cannot process command because of one or more missing mandatory parameters: p.
+
+v: <dir>\case.ps1:2
+Line |
+   2 |  … tion v { param([ValidateScript({$_ -gt 5})]$x) $x }; v 6; v 1; functi …
+     |                                                                ~
+     | Cannot validate argument on parameter 'x'. The "$_ -gt 5" validation script for the argument with value "1" did
+     | not return a result of True. Determine why the validation script failed, and then try the command again.
+
+pt: <dir>\case.ps1:2
+Line |
+   2 |  … ; function pt { param([ValidatePattern('^a')]$x) $x }; pt abc; pt bcd
+     |                                                                      ~~~
+     | Cannot validate argument on parameter 'x'. The argument "bcd" does not match the "^a" pattern. Supply an
+     | argument that matches "^a" and try the command again.
+
+
+[exit 0]
+#### case lang6 psets
+function s { [CmdletBinding(DefaultParameterSetName='A')] param([Parameter(ParameterSetName='A')]$x,[Parameter(ParameterSetName='B')]$y) $PSCmdlet.ParameterSetName }; s; s -y 1; s -x 1; s -x 1 -y 2
+#### expect
+A
+B
+A
+
+[err]
+s: <dir>\case.ps1:2
+Line |
+   2 |  … 'B')]$y) $PSCmdlet.ParameterSetName }; s; s -y 1; s -x 1; s -x 1 -y 2
+     |                                                              ~~~~~~~~~~~
+     | Parameter set cannot be resolved using the specified named parameters. One or more parameters issued cannot be
+     | used together or an insufficient number of parameters were provided.
+
+
+[exit 0]
+#### case lang6 remargs
+function r2 { param($a,[Parameter(ValueFromRemainingArguments)]$rest) "$a / $($rest -join ',') / $($rest.Count)" }; r2 1 2 3 4; r2 1; r2 1 -foo bar
+#### expect
+1 / 2,3,4 / 3
+1 /  / 0
+1 / -foo,bar / 2
+
+[exit 0]
+#### case lang6 dynparam
+function dp { [CmdletBinding()] param($a) dynamicparam { $d=[System.Management.Automation.RuntimeDefinedParameterDictionary]::new(); $at=[System.Management.Automation.ParameterAttribute]::new(); $c=[System.Collections.ObjectModel.Collection[System.Attribute]]::new(); $c.Add($at); $d.Add('Dyn',[System.Management.Automation.RuntimeDefinedParameter]::new('Dyn',[string],$c)); $d } process { "dyn=$($PSBoundParameters['Dyn'])" } }; dp -Dyn zz
+#### expect
+dyn=zz
+
+[exit 0]
+#### case lang6 tofile
+$p="$PWD/x.txt"; "l1`nl2" | Out-File $p; [IO.File]::ReadAllText($p).Length; [IO.File]::WriteAllText($p,'abc'); [IO.File]::ReadAllText($p); [IO.File]::Exists($p); [IO.Path]::GetFileName($p); [IO.Path]::GetExtension($p); [IO.Path]::Combine('a','b'); [IO.Path]::ChangeExtension('a.txt','md'); [IO.File]::ReadAllLines($p).Count
+#### expect
+7
+abc
+True
+x.txt
+.txt
+a\b
+a.md
+1
+
+[exit 0]
+#### case lang6 events2
+$ErrorActionPreference='SilentlyContinue'; Get-Item nope; $?; $Error.Count; $Error[0].Exception.Message; 1/0; $Error.Count
+#### expect
+False
+1
+Cannot find path '<dir>\nope' because it does not exist.
+2
+
+[exit 0]
+#### case lang6 types
+[int].FullName; [string].Name; (5).GetType().Name; 'a'.GetType().BaseType.Name; [int]::MinValue; [byte]255; [byte]256; [uint32]5; [int16]7; [sbyte]-1; [int]'0x10'; [int]' 5 '; [int]1.5e3; [long]'9999999999'; [bool]'false'; [string]$null -eq ''; [int]$null; [char]'ab'
+#### expect
+System.Int32
+String
+Int32
+Object
+-2147483648
+255
+5
+7
+-1
+16
+5
+1500
+9999999999
+True
+True
+0
+
+[err]
+InvalidArgument: <dir>\case.ps1:2
+Line |
+   2 |  … etType().BaseType.Name; [int]::MinValue; [byte]255; [byte]256; [uint3 …
+     |                                                        ~~~~~~~~~
+     | Cannot convert value "256" to type "System.Byte". Error: "Value was either too large or too small for an
+     | unsigned byte."
+
+InvalidArgument: <dir>\case.ps1:2
+Line |
+   2 |  … 9999999'; [bool]'false'; [string]$null -eq ''; [int]$null; [char]'ab'
+     |                                                               ~~~~~~~~~~
+     | Cannot convert value "ab" to type "System.Char". Error: "String must be exactly one character long."
+
+
+[exit 0]
+#### case lang6 enumflags
+[Flags()] enum F { A=1; B=2; C=4 }; [F]'A,C'; [F]3; ([F]::A -bor [F]::B); [int]([F]'A,B'); [F]::A.HasFlag([F]::B); [enum]::GetNames([F]); [enum]::GetValues([DayOfWeek])[1]; [DayOfWeek]1; [DayOfWeek]'Mon'
+#### expect
+A, C
+A, B
+A, B
+3
+False
+A
+B
+C
+Monday
+Monday
+Monday
+
+[exit 0]
+#### case lang6 switch2
+switch (1,2,3) { 1 {'a'} {$_ -gt 1} {"b$_"; continue} default {'d'} }; switch ('x') { 'X' {'ci'; break} 'x' {'no'} }; switch -casesensitive ('x') { 'X' {'ci'} 'x' {'cs'} }; switch -regex ('ab12') { '(\d+)' { $matches[1] } }; $r = switch (5) { 5 { 'five' } }; $r; switch (@()) { default { 'never' } }
+#### expect
+a
+b2
+b3
+ci
+cs
+12
+five
+
+[exit 0]
+#### case lang7 cls1
+class P {
+  [string]$Name
+  hidden [int]$h=1
+  static [int]$count=0
+  P(){}
+  P([string]$n){$this.Name=$n;[P]::count++}
+  [string]ToString(){return "P:$($this.Name)"}
+  [void]Go(){ Write-Host 'go' }
+}
+class Q : P {
+  [int]$v
+  Q([string]$n,[int]$v):base($n){$this.v=$v}
+  [string]ToString(){return "Q:"+([P]$this).ToString()}
+}
+$q=[Q]::new('z',4)
+"$q"; $q.Name; [P]::count; $q.Go(); [Q].BaseType.Name; $q -is [P]
+$q
+[P]@{Name='k'}
+$q.h
+$q | gm -membertype property | % Name
+#### expect
+Q:P:z
+z
+1
+go
+P
+True
+
+v Name
+- ----
+4 z
+  k
+1
+Name
+v
+
+
+[exit 0]
+#### case lang7 cls2
+class Animal {
+  [string]$Sound = 'none'
+  [string]Speak(){ return $this.Sound }
+}
+class Dog : Animal { Dog(){ $this.Sound='woof' } }
+class Cat : Animal { [string]Speak(){ return 'meow ' + ([Animal]$this).Speak() } }
+$l = [Animal[]]@([Dog]::new(),[Cat]::new()); $l | % { $_.Speak() }
+class Cmp : System.IComparable { [int]$n; Cmp([int]$n){$this.n=$n}
+  [int]CompareTo([object]$o){ return $this.n - $o.n } }
+$a=[Cmp]::new(3); $b=[Cmp]::new(1); $a -gt $b; ($a,$b | sort)[0].n
+try { [Dog]::new(5) } catch { $_.Exception.Message }
+try { [Dog]::new().Nope() } catch { $_.Exception.Message }
+[Dog]::new().Nope
+$d=[Dog]::new(); $d.Sound=5; $d.Sound.GetType().Name
+class E1 : Exception { E1([string]$m):base($m){} }
+try { throw [E1]::new('mine') } catch [E1] { "E1 $($_.Exception.Message)" }
+#### expect
+woof
+meow none
+True
+1
+Cannot find an overload for "new" and the argument count: "1".
+Method invocation failed because [Dog] does not contain a method named 'Nope'.
+String
+E1 mine
+
+[exit 0]
+#### case lang7 cls3
+class T { [ValidateRange(1,5)][int]$x = 2
+ static [T] Make([int]$v) { $t=[T]::new(); $t.x=$v; return $t }
+ [int] Sum([int[]]$a) { $s=0; foreach($i in $a){$s+=$i}; return $s }
+ [object] Any($p) { return $p }
+}
+[T]::Make(3).x
+try { [T]::Make(9) } catch { $_.Exception.Message }
+[T]::new().Sum(@(1,2,3))
+[T]::new().Any('q')
+$t=[T]::new(); $t.x='4'; $t.x
+[T].GetMethods() | ? Name -eq 'Sum' | % Name
+#### expect
+3
+Exception setting "x": "The 9 argument is greater than the maximum allowed range of 5. Supply an argument that is less than or equal to 5 and then try the command again."
+6
+q
+4
+Sum
+
+[exit 0]
+#### case lang7 dyn2
+function dp2 { [CmdletBinding()] param([string]$a)
+ dynamicparam {
+  if($a -eq 'x'){
+   $d=[System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
+   $at=[System.Management.Automation.ParameterAttribute]@{Mandatory=$false}
+   $vs=[System.Management.Automation.ValidateSetAttribute]::new('one','two')
+   $c=[System.Collections.ObjectModel.Collection[System.Attribute]]::new(); $c.Add($at); $c.Add($vs)
+   $d.Add('Dyn',[System.Management.Automation.RuntimeDefinedParameter]::new('Dyn',[string],$c)); return $d }
+ }
+ end { "a=$a dyn=$($PSBoundParameters['Dyn'])" } }
+dp2 x -Dyn one; dp2 -a x -Dyn three; dp2 y -Dyn one; dp2 y
+#### expect
+a=x dyn=one
+a=y dyn=
+
+[err]
+dp2: <dir>\case.ps1:12
+Line |
+  12 |  dp2 x -Dyn one; dp2 -a x -Dyn three; dp2 y -Dyn one; dp2 y
+     |                                ~~~~~
+     | Cannot validate argument on parameter 'Dyn'. The argument "three" does not belong to the set "one,two" specified
+     | by the ValidateSet attribute. Supply an argument that is in the set and then try the command again.
+
+dp2: <dir>\case.ps1:12
+Line |
+  12 |  dp2 x -Dyn one; dp2 -a x -Dyn three; dp2 y -Dyn one; dp2 y
+     |                                             ~~~~
+     | A parameter cannot be found that matches parameter name 'Dyn'.
+
+
+[exit 0]
+#### case lang7 md
+$m=[int[,]]::new(2,3); $m[1,2]=7; $m[1,2]; $m.Length; $m.Rank; $m.GetLength(1); $m.GetType().Name; $n=New-Object 'object[,]' 2,2; $n[0,0]='a'; $n[0,0]; $m[-1,-1]
+#### expect
+7
+6
+2
+3
+Int32[,]
+a
+7
+
+[exit 0]
+#### case lang7 warnrec
+& { Write-Warning 'w' } 3>&1; & { Write-Verbose 'v' -Verbose } 4>&1; & { Write-Debug 'd' -Debug } 5>&1; & { Write-Information 'i' } 6>&1; & { Write-Host 'h' } 6>&1; (& { Write-Warning 'w' } 3>&1).GetType().Name; (& { write-error 'x' } 2>&1).GetType().Name
+#### expect
+WARNING: w
+VERBOSE: v
+DEBUG: d
+i
+h
+WarningRecord
+ErrorRecord
+
+[exit 0]
+#### case lang7 strict
+Set-StrictMode -Version Latest
+$undefinedvar
+$o=[pscustomobject]@{a=1}; $o.b
+$a=@(1,2); $a[5]
+$h=@{}; $h.nokey; $h['nokey']
+'after'
+#### expect
+after
+
+[err]
+InvalidOperation: <dir>\case.ps1:3
+Line |
+   3 |  $undefinedvar
+     |  ~~~~~~~~~~~~~
+     | The variable '$undefinedvar' cannot be retrieved because it has not been set.
+
+PropertyNotFoundException: <dir>\case.ps1:4
+Line |
+   4 |  $o=[pscustomobject]@{a=1}; $o.b
+     |                             ~~~~
+     | The property 'b' cannot be found on this object. Verify that the property exists.
+
+OperationStopped: <dir>\case.ps1:5
+Line |
+   5 |  $a=@(1,2); $a[5]
+     |             ~~~~~
+     | Index was outside the bounds of the array.
+
+PropertyNotFoundException: <dir>\case.ps1:6
+Line |
+   6 |  $h=@{}; $h.nokey; $h['nokey']
+     |          ~~~~~~~~
+     | The property 'nokey' cannot be found on this object. Verify that the property exists.
+
+
+[exit 0]
+#### case lang7 finallyflow
+function f { try { return 'r' } finally { 'fin' } }; f; foreach($i in 1..3){ try { if($i -eq 2){continue}; $i } finally { "f$i" } }; try { try { throw 'a' } finally { 'x' } } catch { "o:$_" }; try { throw [ArgumentException]::new('arg') } catch [ArgumentNullException] { 'no' } catch [ArgumentException] { 'yes' }; try { throw @{a=1} } catch { $_.TargetObject.a }
+#### expect
+r
+fin
+1
+f1
+f2
+3
+f3
+x
+o:a
+yes
+1
+
+[exit 0]
+#### case lang7 rethrow
+try { try { 1/0 } catch { throw } } catch { "$($_.Exception.Message) $($_.InvocationInfo.ScriptLineNumber)" }; function z { try { throw 'x' } catch { throw "wrap: $_" } }; try { z } catch { "$_" }; $e=$null; try { [int]::Parse('x') } catch { $e=$_ }; $e.Exception.GetType().Name; $e.Exception.InnerException.GetType().Name; $e.Exception.Message
+#### expect
+Attempted to divide by zero. 2
+wrap: x
+MethodInvocationException
+FormatException
+Exception calling "Parse" with "1" argument(s): "The input string 'x' was not in a correct format."
+
+[exit 0]
+#### case lang7 exits
+function q { exit 5 }; 'a'; q; 'b'
+#### expect
+a
+
+[exit 5]
+#### case lang7 numfmt
+'{0:x} {0:X4} {0:D5} {0:N0} {1:P0} {1:0.0%} {2:#,##0.00} {3:e2}' -f 255,0.5,1234.5,12345; '{0,10:N2}|{0,-10:N1}|' -f 3.14159; '{{}} {0}' -f 1; '{0:yyyy}' -f [datetime]'2024-01-01'; 1234567.891.ToString('N2'); (5).ToString('000'); (0.5).ToString('P'); [math]::Round(3.14159,2); 12.0; 1e3; 100/3; 2/3*3; [int]'12'+1; 1.23e-10; 5e10; 0xFF; 1KB*2.5
+#### expect
+ff 00FF 00255 255 50% 50.0% 1,234.50 1.23e+004
+      3.14|3.1       |
+{} 1
+2024
+1,234,567.89
+005
+50.000%
+3.14
+12
+1000
+33.3333333333333
+2
+13
+1.23E-10
+50000000000
+255
+2560
+
+[exit 0]
+#### case lang8 par
+1..5 | ForEach-Object -Parallel { $_ * 2 } -ThrottleLimit 3 | sort; $k=10; 1..2 | % -Parallel { $_ + $using:k } | sort; (1..3 | % -Parallel { throw "e$_" } 2>&1 | % ToString | sort) -join ','
+#### expect
+2
+4
+6
+8
+10
+11
+12
+e1,e2,e3
+
+[exit 0]
+#### case lang8 grp
+1..6 | group { $_ % 2 } | % { "$($_.Name):$($_.Count):$($_.Group -join ',')" }; $h='a','b','a' | group -AsHashTable -AsString; $h['a'].Count; 'x','y','x' | group -NoElement; 'a','B','A' | group -CaseSensitive | % Name
+#### expect
+0:3:2,4,6
+1:3:1,3,5
+2
+
+Count Name
+----- ----
+    2 x
+    1 y
+a
+A
+B
+
+
+[exit 0]
+#### case lang8 srt
+'b','A','c' | sort; 3,1,2 | sort -desc; 'b','B','a' | sort -unique; 'b','B','a' | sort -unique -casesensitive; [pscustomobject]@{a=2;b='x'},[pscustomobject]@{a=1;b='y'},[pscustomobject]@{a=1;b='a'} | sort a,@{e='b';desc=$true}; 5,3,9,1 | sort -top 2; 5,3,9,1 | sort -bottom 2; '10','9','2' | sort; '10','9' | sort {[int]$_}
+#### expect
+A
+b
+c
+3
+2
+1
+a
+B
+a
+b
+B
+
+a b
+- -
+1 y
+1 a
+2 x
+1
+3
+5
+9
+10
+2
+9
+9
+10
+
+
+[exit 0]
+#### case lang8 sel
+1..10 | select -first 2 -last 1; 1..10 | select -skip 8; 1..5 | select -skiplast 3; 1..10 | select -index 0,3; 1,1,2 | select -unique; $o=[pscustomobject]@{a=1;b=@(1,2);c='z'}; $o | select a,@{n='d';e={$_.c+'!'}}; $o | select -expand b; $o | select * -exclude b; $o | select nope; $o | select -expand nope
+#### expect
+1
+2
+10
+9
+10
+1
+2
+1
+4
+1
+2
+
+a d
+- -
+1 z!
+1
+2
+1 
+  
+
+
+[err]
+Select-Object: <dir>\case.ps1:2
+Line |
+   2 |  …  $o | select * -exclude b; $o | select nope; $o | select -expand nope
+     |                                                      ~~~~~~~~~~~~~~~~~~~
+     | Property "nope" cannot be found.
+
+
+[exit 0]
+#### case lang8 meas
+1..10 | measure -sum -average -max -min; 'a b','c' | measure -word -line -character; 1,2,3 | measure | % count; 'x' | measure -sum; 1..5 | measure -standarddeviation | % StandardDeviation; [pscustomobject]@{l=3},[pscustomobject]@{l=5} | measure l -sum | % Sum; 1..3 | measure -allstats
+#### expect
+
+Count             : 10
+Average           : 5.5
+Sum               : 55
+Maximum           : 10
+Minimum           : 1
+StandardDeviation : 
+Property          : 
+
+Lines      : 2
+Words      : 3
+Characters : 4
+Property   : 
+
+3
+Count             : 1
+Average           : 
+Sum               : 
+Maximum           : 
+Minimum           : 
+StandardDeviation : 
+Property          : 
+
+1.58113883008419
+8
+Count             : 3
+Average           : 2
+Sum               : 6
+Maximum           : 3
+Minimum           : 1
+StandardDeviation : 1
+Property          : 
+
+
+[err]
+Measure-Object: <dir>\case.ps1:2
+Line |
+   2 |  … ine -character; 1,2,3 | measure | % count; 'x' | measure -sum; 1..5 | …
+     |                                                     ~~~~~~~~~~~~
+     | Input object "x" is not numeric.
+
+
+[exit 0]
+#### case lang8 cmp
+compare 1,2,3 2,3,4; compare 1,2 1,2 -includeequal; compare (1,2) (2,3) -passthru; compare 'a' 'A' -casesensitive; compare ([pscustomobject]@{a=1;b=2}) ([pscustomobject]@{a=1;b=3}) -property a,b
+#### expect
+
+InputObject SideIndicator
+----------- -------------
+          4 =>
+          1 <=
+          1 ==
+          2 ==
+3
+1
+          A =>
+          a <=
+            =>
+            <=
+
+
+[exit 0]
+#### case lang8 mem
+$o=[pscustomobject]@{a=1}; $o | add-member b 2; $o | add-member -membertype scriptproperty c {$this.a+10}; $o | add-member -membertype scriptmethod m {param($x) $x*$this.a}; $o; $o.m(5); $o | gm; 'x' | gm -name len*; ,@(1) | gm -name count; $o.psobject.properties.name -join ','; $o.psobject.properties['a'].value
+#### expect
+
+a b  c
+- -  -
+1 2 11
+5
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+a,b,c
+1
+
+
+[exit 0]
+#### case lang8 tee
+1..3 | tee -variable t | % { $_*2 }; $t; 'q' | tee t.txt; [io.file]::ReadAllText("$pwd/t.txt").Trim()
+#### expect
+2
+4
+6
+1
+2
+3
+q
+q
+
+[exit 0]
+#### case lang8 fmt
+[pscustomobject]@{a=1;b='long text here';c=$null},[pscustomobject]@{a=22;b='x';c=1.5} | ft; [pscustomobject]@{a=1;b='x'} | fl; 1..5 | fw -col 3; [pscustomobject]@{a=1;b='x'} | ft -hide; [pscustomobject]@{a=1;b='x'} | ft @{l='L';e={$_.a};w=10;al='left'},b; [pscustomobject]@{g=1;b='x'},[pscustomobject]@{g=2;b='y'} | ft b -groupby g; [pscustomobject]@{a=1;b='x'} | out-string | % length
+#### expect
+
+ a b              c
+ - -              -
+ 1 long text here 
+22 x              1.500
+
+
+a : 1
+b : x
+
+1
+2
+3
+4
+5
+
+1 x
+
+
+L b
+- -
+1 x
+
+
+   g: 1
+
+b
+-
+x
+
+   g: 2
+
+b
+-
+y
+
+19
+
+[exit 0]
+#### case lang8 where
+1..10 | ? {$_ -gt 8}; $l=[pscustomobject]@{n='a';v=1},[pscustomobject]@{n='b';v=2}; $l | ? v -gt 1; $l | ? n -like 'a*' | % v; $l | ? n -in 'a','z' | % n; $l | ? v; $l | ? -not v; 'abc','xbz' | ? { $_ -match 'b(.)' } | % { $matches[1] }
+#### expect
+9
+10
+
+n v
+- -
+b 2
+1
+a
+a 1
+b 2
+c
+z
+
+
+[exit 0]
+#### case lang8 fe
+1..3 | % -begin {'s'} -process {$_} -end {'e'}; 'a','b' | % ToUpper; 'a,b' | % Split ','; 1..3 | % {$_;$_*10}; [pscustomobject]@{x=5} | % x; 1..3 | % { if($_ -eq 2){return}; $_ }
+#### expect
+s
+1
+2
+3
+e
+A
+B
+a
+b
+1
+10
+2
+20
+3
+30
+5
+1
+3
+
+[exit 0]
+#### case lang9 measedge
+@() | measure -sum; $null | measure; ,@() | measure | % count; 1,$null,2 | measure | % count; 'b','a' | measure -max -min | select max*,min*; 1.5,2 | measure -average | % average; dir nonexist -ea silent | measure | % count
+#### expect
+
+Count             : 0
+Average           : 
+Sum               : 0
+Maximum           : 
+Minimum           : 
+StandardDeviation : 
+Property          : 
+
+Count             : 0
+Average           : 
+Sum               : 
+Maximum           : 
+Minimum           : 
+StandardDeviation : 
+Property          : 
+
+1
+2
+Maximum : b
+Minimum : a
+
+1.75
+0
+
+[exit 0]
+#### case lang9 uniq
+'c','B','b','a','C' | sort -unique; 1..20 | % { "x$($_ % 5)"; "X$($_ % 5)" } | sort -unique; 5,3,5,1 | sort -unique -descending
+#### expect
+a
+B
+c
+X0
+x1
+X2
+x3
+X4
+5
+3
+1
+
+[exit 0]
+#### case lang9 redir
+function t { 'out'; Write-Error 'er'; Write-Warning 'wa'; Write-Host 'ho' }; $x = t *>&1; $x.Count; $x | % { $_.GetType().Name }; t 2>$null 3>$null 6>$null; $y = t 2>&1 3>$null 6>$null; $y.Count; t > o.txt 2>&1 3>&1 6>&1; [io.file]::ReadAllLines("$pwd/o.txt").Count
+#### expect
+4
+String
+ErrorRecord
+WarningRecord
+InformationRecord
+out
+2
+9
+
+[exit 0]
+#### case lang9 heredoc
+$n='N'; @"
+a $n $(1+1) "q" `t|
+  b $($n.Length) ${n}x $n.Length
+"@
+@'
+raw $n `t "x"
+'@
+"multi
+line"
+'it''s'; "a""b"; "`u{41}`e[0m".Length; "$($n)[0] $n[0] $env:NOPE."; "${env:USERNAME}".Length -gt 0
+#### expect
+a N 2 "q" 	|
+  b 1 Nx N.Length
+raw $n `t "x"
+multi
+line
+it's
+a"b
+5
+N[0] N[0] .
+True
+
+[exit 0]
+#### case lang9 ops
+1,2,3 -contains 2; 2 -in 1,2; 'abc' -like 'a?c'; 'abc' -cmatch 'B'; 'a,b;c' -split '[,;]'; 'abc' -replace 'b','x'; 'abc' -replace '(b)','[$1]'; 'aXbxc' -csplit 'x'; 5 -band 3; 5 -bxor 3; -bnot 5; 1 -shl 4; -16 -shr 2; 7 % 3; -7 % 3; 7.5 % 2; 2*3+4; 'a'*3; (1,2)+3; (1,2)*2; !$true; -not 0; 1 -eq '1'; '1' -eq 1; 'a' -eq 'A'; 'a' -ceq 'A'; $null -eq 0; 5 -gt 3 -and 2 -lt 1; $true -xor $true; 1..3 -join '-'; 'a','b' -eq 'a'; 3 -is [int] -and $true; '{0}-{1}' -f 1,2; 10/4; 10/5; [int]7.5; [int]6.5; 1/3; 5 -le 5
+#### expect
+True
+True
+True
+False
+a
+b
+c
+axc
+a[b]c
+aXb
+c
+1
+6
+-6
+16
+-4
+1
+-1
+1.5
+10
+aaa
+1
+2
+3
+1
+2
+1
+2
+False
+True
+True
+True
+True
+False
+False
+False
+False
+1-2-3
+a
+True
+1-2
+2.5
+2
+8
+6
+0.333333333333333
+True
+
+[exit 0]
+#### case lang9 ternary
+$a=5; $a -gt 3 ? 'y' : 'n'; $null ?? 'd'; $b=$null; $b ??= 7; $b; ${a}?.ToString(); $null?.Foo; 'x' && 'y'; $z = if($a){'t'}else{'f'}; $z; $q = foreach($i in 1..3){$i*2}; $q -join ','; $w = while($a -gt 3){$a;$a--}; "$w"; do { $a++ } until ($a -ge 6); $a; for($i=0;$i -lt 3;$i++){$i}; :o foreach($i in 1..3){foreach($j in 1..3){if($j -eq 2){continue o}; "$i$j"}}
+#### expect
+y
+d
+7
+5
+x
+y
+t
+2,4,6
+5 4
+6
+0
+1
+2
+11
+21
+31
+
+[exit 0]
+#### case lang9 pipevar
+1..3 | % -pv x { $_ } | % { "$x-$_" }; function p { [CmdletBinding()] param([Parameter(ValueFromPipeline)]$v) begin{'b'} process{"p$v"} end{"e$v"} }; 1,2 | p; p 9; function q2 { "$($input | % {$_*2})" }; 1..3 | q2; filter f1 { $_+1 }; 1,2 | f1; function noproc { param([Parameter(ValueFromPipeline)]$v) $v }; 1,2,3 | noproc
+#### expect
+1-1
+2-2
+3-3
+b
+p1
+p2
+e2
+b
+p9
+e9
+2 4 6
+2
+3
+3
+
+[exit 0]
+#### case lang9 byprop
+function n { param([Parameter(ValueFromPipelineByPropertyName)][Alias('FullName')]$Path,[Parameter(ValueFromPipelineByPropertyName)]$Len) process { "$Path/$Len" } }; [pscustomobject]@{Path='a';Len=1},[pscustomobject]@{FullName='b';Len=2} | n
+#### expect
+a/1
+b/2
+
+[exit 0]
+#### case lang9 scope
+$g=1; function s1 { $g=2; $script:g=3; $g; $global:zz=9; $local:g }; s1; $g; $zz; & { $g=7 }; $g; . { $g=8 }; $g; $private:pp=1; function s2 { $null -eq $pp }; s2; function s3 { Set-Variable -Name r -Value 5 -Scope 1 }; s3; $r
+#### expect
+2
+2
+3
+9
+3
+8
+True
+5
+
+[exit 0]
+#### case lang9 regex
+$m=[regex]::Match('ab12cd','(?<l>[a-z]+)(?<d>\d+)'); $m.Groups['d'].Value; $m.Index; [regex]::Matches('a1b2','\d').Value; [regex]::Replace('a1','\d',{ param($x) [int]$x.Value+1 }); [regex]::Split('a1b2','\d').Count; 'k=v' -match '(?<k>\w)=(?<v>\w)'; $matches.k; $matches[0]; [regex]::Escape('a.b'); 'foo' -replace 'o',{ $_.Value.ToUpper() }; ('a b' | sls 'b' -ea silent).Matches.Count
+#### expect
+12
+0
+1
+2
+a2
+3
+True
+k
+k=v
+a\.b
+fOO
+1
+
+[exit 0]
+#### case lang9 params3
+function ab([int]$x=3,[switch]$s,[ValidateSet('a','b')]$k='a'){ "$x $s $k" }; ab; ab -s; ab 5 -k b; ab -k q; ab -x abc; ab -s:$false; ab -nope; ab 1 a 3; $h=@{x=9;s=$true}; ab @h; $arr=1; ab @arr
+#### expect
+3 False a
+3 True a
+5 False b
+3 False a
+3 False a
+1 False a
+9 True a
+1 False a
+
+[err]
+ab: <dir>\case.ps1:2
+Line |
+   2 |  … 'a','b')]$k='a'){ "$x $s $k" }; ab; ab -s; ab 5 -k b; ab -k q; ab -x  …
+     |                                                                ~
+     | Cannot validate argument on parameter 'k'. The argument "q" does not belong to the set "a,b" specified by the
+     | ValidateSet attribute. Supply an argument that is in the set and then try the command again.
+
+ab: <dir>\case.ps1:2
+Line |
+   2 |  … ='a'){ "$x $s $k" }; ab; ab -s; ab 5 -k b; ab -k q; ab -x abc; ab -s: …
+     |                                                              ~~~
+     | Cannot process argument transformation on parameter 'x'. Cannot convert value "abc" to type "System.Int32".
+     | Error: "The input string 'abc' was not in a correct format."
+
+
+[exit 0]
+#### case lang10 loose
+function f($a,$b){ "a=$a b=$b args=$($args -join '|') n=$($args.Count)" }
+f -foo 1; f -foo; f 1 -foo 2; f 1 2 -foo 3 4; f -foo:5 6; f 1 -foo -b 7; f -- -foo; f -foo bar baz qux; f 1 2 3 -foo 4
+write-host -foo x; write-output -foo x; write-host a -- -b; cmd /c echo -- -x
+#### expect
+a= b= args=-foo|1 n=2
+a= b= args=-foo n=1
+a=1 b= args=-foo|2 n=2
+a=1 b=2 args=-foo|3|4 n=3
+a= b= args=-foo:|5|6 n=3
+a=1 b=7 args=-foo n=1
+a=-foo b= args= n=0
+a=baz b=qux args=-foo|bar n=2
+a=1 b=2 args=3|-foo|4 n=3
+-foo x
+-foo
+x
+a -b
+-- -x
+
+[exit 0]
+#### case lang10 pv
+1..2 | % -PipelineVariable x { $_ * 10 } | % { "$x-$_" }; 1..2 | Write-Output -pv y | % { "$y-$_" }; "after:$x."
+function g { [cmdletbinding()] param([parameter(valuefrompipeline)]$i) process { $i; $i*2 } }; 1,2 | g -pv w | % { "$w/$_" }
+1..2 | % -pv a { $_ } | % -pv b { $_+10 } | % { "$a $b" }
+#### expect
+10-10
+20-20
+1-1
+2-2
+after:.
+1/1
+2/2
+2/2
+4/4
+1 11
+2 12
+
+[exit 0]
+#### case lang10 fmtdates
+$d=[datetime]'2024-02-09 05:06:07'; 'MMM','dd MMM','d. MMMM yyyy','ddd','dddd','D','d','f','F','g','G','m','o','R','s','t','T','u','U','y' | % { $d.ToString($_) }; [cultureinfo]::CurrentCulture.DateTimeFormat.MonthGenitiveNames[2]; $d.ToString('dd MMM yyyy',[cultureinfo]'fr-FR'); $d.ToString('dd MMMM',[cultureinfo]'pl-PL'); $d.ToString('D',[cultureinfo]'en-US')
+#### expect
+Feb
+09 Feb
+9. February 2024
+Fri
+Friday
+Friday, February 9, 2024
+2/9/2024
+Friday, February 9, 2024 5:06 AM
+Friday, February 9, 2024 5:06:07 AM
+2/9/2024 5:06 AM
+2/9/2024 5:06:07 AM
+February 9
+2024-02-09T05:06:07.0000000
+Fri, 09 Feb 2024 05:06:07 GMT
+2024-02-09T05:06:07
+5:06 AM
+5:06:07 AM
+2024-02-09 05:06:07Z
+Friday, February 9, 2024 4:06:07 AM
+February 2024
+March
+09 févr. 2024
+09 lutego
+Friday, February 9, 2024
+
+[exit 0]
+#### case lang10 errfmt
+function f { [CmdletBinding()] param() Write-Error 'bad' }; f; function g { $PSCmdlet.ThrowTerminatingError([System.Management.Automation.ErrorRecord]::new([Exception]::new('tt'),'MyId','InvalidData',42)) }; function g2 { [CmdletBinding()] param() $PSCmdlet.ThrowTerminatingError([System.Management.Automation.ErrorRecord]::new([Exception]::new('tt'),'MyId','InvalidData',42)) }; try { g2 } catch { $_.FullyQualifiedErrorId; $_.TargetObject; "$($_.CategoryInfo)" }; g2; 'next'; $Error.Count
+#### expect
+MyId,g2
+42
+InvalidData: (42:Int32) [g2], Exception
+next
+3
+
+[err]
+f: <dir>\case.ps1:2
+Line |
+   2 |  function f { [CmdletBinding()] param() Write-Error 'bad' }; f; functi …
+     |                                                              ~
+     | bad
+
+g2: <dir>\case.ps1:2
+Line |
+   2 |  … QualifiedErrorId; $_.TargetObject; "$($_.CategoryInfo)" }; g2; 'next' …
+     |                                                               ~~
+     | tt
+
+
+[exit 0]
+#### case lang10 trap
+trap { "T:$_"; continue }; throw 'x'; 'after'; function t2 { trap [DivideByZeroException] { 'dz'; continue }; 1/0; 'cont' }; t2
+#### expect
+T:x
+after
+dz
+cont
+
+[exit 0]
+#### case lang10 errvar
+$Error.Clear(); try { [int]'x' } catch {}; $Error.Count; $Error[0].CategoryInfo.Reason; $e = $Error[0]; $e.InvocationInfo.Line.Trim().Length -gt 5; $e.ScriptStackTrace -match 'line'; $ErrorActionPreference='Stop'; try { Write-Error 'q'; 'no' } catch { "c $_" }; $ErrorActionPreference='Continue'; & { $ErrorActionPreference='Stop'; Write-Error 'zz' }; 'unreached?'
+#### expect
+1
+RuntimeException
+True
+True
+c q
+
+[err]
+Write-Error: <dir>\case.ps1:2
+Line |
+   2 |  … 'Continue'; & { $ErrorActionPreference='Stop'; Write-Error 'zz' }; 'u …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | zz
+
+
+[exit 1]
+#### case lang10 modfn
+$m = New-Module -Name mm { $script:c=0; function inc { $script:c++; $script:c }; function hid {}; Export-ModuleMember -Function inc }; inc; inc; (Get-Command -Module mm).Name; & $m { $script:c }
+#### expect
+1
+2
+inc
+2
+
+[exit 0]
+#### case lang10 sbp
+$sb = { param($x,$y=2) "$x-$y" }; & $sb 1; $sb.Invoke(3,4); $sb.InvokeReturnAsIs(5); $sb.ToString(); . $sb -y 9 8; $sb.Ast.ParamBlock.Parameters.Count; [scriptblock]::Create('1+1').Invoke(); $f={ $args[0]*2 }; & $f 4; (1..3).ForEach({ $_*2 }) -join ','; (1..5).Where({ $_ -gt 3 }) -join ','; (1..5).Where({ $_ -gt 2 },'First',1); ('a','bb').ForEach('Length') -join ','
+#### expect
+1-2
+3-4
+5-2
+ param($x,$y=2) "$x-$y" 
+8-9
+2
+2
+8
+2,4,6
+4,5
+3
+1,2
+
+[exit 0]
+#### case lang11 nested
+'--1'; 1,(2,(3,4)); '--2'; 1,(2,(3,(4,5))); '--3'; ,(1,(2,3)); '--4'; $x=1,(2,(3,4)); $x | out-string; '--5'; $x | ft; '--6'; $x | fl; '--7'; ,$x | out-string
+#### expect
+--1
+1
+2
+
+Length         : 2
+LongLength     : 2
+Rank           : 1
+SyncRoot       : {3, 4}
+IsReadOnly     : False
+IsFixedSize    : True
+IsSynchronized : False
+Count          : 2
+
+--2
+1
+2
+Length         : 2
+LongLength     : 2
+Rank           : 1
+SyncRoot       : {3, 4 5}
+IsReadOnly     : False
+IsFixedSize    : True
+IsSynchronized : False
+Count          : 2
+
+--3
+1
+Length         : 2
+LongLength     : 2
+Rank           : 1
+SyncRoot       : {2, 3}
+IsReadOnly     : False
+IsFixedSize    : True
+IsSynchronized : False
+Count          : 2
+
+--4
+1
+2
+
+Length         : 2
+LongLength     : 2
+Rank           : 1
+SyncRoot       : {3, 4}
+IsReadOnly     : False
+IsFixedSize    : True
+IsSynchronized : False
+Count          : 2
+
+
+--5
+1
+2
+
+Length LongLength Rank SyncRoot IsReadOnly IsFixedSize IsSynchronized Count
+------ ---------- ---- -------- ---------- ----------- -------------- -----
+     2          2    1 {3, 4}        False        True          False     2
+
+--6
+1
+2
+
+Length         : 2
+LongLength     : 2
+Rank           : 1
+SyncRoot       : {3, 4}
+IsReadOnly     : False
+IsFixedSize    : True
+IsSynchronized : False
+Count          : 2
+
+--7
+1
+
+Length         : 2
+LongLength     : 2
+Rank           : 1
+SyncRoot       : {2, 3 4}
+IsReadOnly     : False
+IsFixedSize    : True
+IsSynchronized : False
+Count          : 2
+
+
+
+[exit 0]
+#### case lang11 nestobj
+$o=[pscustomobject]@{a=[pscustomobject]@{b=1}}; $o; $o | fl; "$($o.a)"; "$o"; $o | % { "$_" }; $o.a.ToString(); "$(@{a=1})"; $l=@($o.a,2); "$l"; "$([pscustomobject]@{})."; '{0}' -f $o; '' + $o; [string]$o; $o.a -as [string]; @($o,$o) -join ','
+#### expect
+
+a
+-
+@{b=1}
+
+
+a : @{b=1}
+
+@{b=1}
+@{a=}
+@{a=}
+
+System.Collections.Hashtable
+ 2
+.
+@{a=}
+@{a=}
+@{a=}
+@{b=1}
+,
+
+[exit 0]
+#### case lang11 cyc
+$a=@(0,1); $a[0]=$a; "$a"; $o=[pscustomobject]@{a=1}; $o.a=$o; "$o"; ($o | fl | out-string).Length; $h=@{}; $h.a=$h; $h
+#### expect
+System.Object[] 1
+@{a=}
+15
+
+Name                           Value
+----                           -----
+a                              {[a, System.Collections.Hashtable]}
+
+
+[exit 0]
+#### case lang11 addm
+$o=[pscustomobject]@{}; $o | add-member scriptproperty p { 5 }; $o; $o | add-member noteproperty q 6; $o.q; $o | add-member r 7; $o.r; $o | add-member @{s=1;t=2}; $o.t; ($o | add-member u 1 -passthru).u; $o | add-member r 8; $o | add-member r 9 -force; $o.r
+#### expect
+
+p
+-
+5
+6
+7
+2
+1
+9
+
+
+[err]
+Add-Member: <dir>\case.ps1:2
+Line |
+   2 |  …  $o.t; ($o | add-member u 1 -passthru).u; $o | add-member r 8; $o | a …
+     |                                                   ~~~~~~~~~~~~~~
+     | Cannot add a member with the name "r" because a member with that name already exists. To overwrite the member
+     | anyway, add the Force parameter to your command.
+
+
+[exit 0]
+#### case lang11 rng
+$x = 1..2147483647 | select -first 3; $x -join ','; foreach($i in 1..2147483647){ if($i -gt 3){break}; $i }; $i; (5..3 | % { $_ }) -join ','; $n=3; foreach($i in 1..$n){$n=9; $i}; foreach($i in 3..3){$i}; (1..3) | % {$_}; $q=1..3; $q.Count; foreach($c in 'a'..'c'){$c}; foreach($i in -1..1){$i}
+#### expect
+1,2,3
+1
+2
+3
+4
+5,4,3
+1
+2
+3
+3
+1
+2
+3
+3
+a
+b
+c
+-1
+0
+1
+
+[exit 0]
+#### case lang11 mem
+try { ("x"*2GB).Length } catch { "$_ $($_.FullyQualifiedErrorId)" }
+#### expect
+Cannot convert value "2147483648" to type "System.Int32". Error: "Value was either too large or too small for an Int32." InvalidCastIConvertible
+
+[exit 0]
+#### case lang11 catch
+try { [int]'x' } catch [InvalidCastException] { 'inv' } catch { 'other' }; try { [int]'x' } catch [System.Management.Automation.PSInvalidCastException] { $_.Exception.GetType().Name }; try { [int]::Parse('x') } catch [Exception] { $_.Exception.GetType().Name }; try { [int]::Parse('x') } catch [System.Management.Automation.MethodInvocationException] { 'mi' } catch [FormatException] { 'f' }; trap [DivideByZeroException] { "d $_"; continue } 1/0; try { throw 'a' } catch [System.Management.Automation.RuntimeException] { 'rt' }; try { [void](New-Object nosuch) } catch { $_.FullyQualifiedErrorId }
+#### expect
+inv
+PSInvalidCastException
+FormatException
+f
+d Attempted to divide by zero.
+rt
+TypeNotFound,Microsoft.PowerShell.Commands.NewObjectCommand
+
+[exit 0]

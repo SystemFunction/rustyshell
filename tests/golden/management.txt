@@ -1,0 +1,1121 @@
+#### case m1 gci1
+mkdir a, a\b > $null; 'x' > a\1.txt; 'yy' > a\b\2.log; 'z' > .h; (gci).Name; (gci a -Recurse).FullName | % { $_.Substring($PWD.Path.Length) }; gci a -Name; gci a -Recurse -Name; gci a -Recurse -File -Name; gci a -Directory | % Name; gci a -Recurse -Filter *.log | % Name; gci -Recurse -Include *.txt | % Name; gci a -Exclude 1.txt | % Name; gci a\* -Include *.txt | % Name; gci -Path a\*.txt | % Name; gci a -Depth 0 -Recurse | % Name; gci a -Depth 1 | % Name
+#### expect
+a
+.h
+case.ps1
+\a\b
+\a\1.txt
+\a\b\2.log
+b
+1.txt
+b
+1.txt
+b\2.log
+1.txt
+b\2.log
+b
+2.log
+1.txt
+b
+1.txt
+1.txt
+b
+1.txt
+b
+1.txt
+2.log
+
+[exit 0]
+#### case m1 gci4
+'x' > h.txt; (gi h.txt).Attributes='Hidden'; 'x' > r.txt; (gi r.txt).IsReadOnly=$true; gci -Name; 'f'; gci -Force -Name; 'h'; gci -Hidden -Name; 'r'; gci -ReadOnly -Name; 'a'; gci -Attributes Hidden -Name; gci -Attributes !Hidden+Archive -Name; gci -Attributes ReadOnly,Hidden -Name; gi h.txt; gi h.txt -Force | % Name
+#### expect
+case.ps1
+r.txt
+f
+case.ps1
+h.txt
+r.txt
+h
+h.txt
+r
+r.txt
+a
+h.txt
+case.ps1
+r.txt
+h.txt
+r.txt
+h.txt
+
+[err]
+Get-Item: <dir>\case.ps1:2
+Line |
+   2 |  … rchive -Name; gci -Attributes ReadOnly,Hidden -Name; gi h.txt; gi h.t …
+     |                                                         ~~~~~~~~
+     | Could not find item <dir>\h.txt.
+
+
+[exit 0]
+#### case m1 newitem
+New-Item x.txt | % Name; $Error.Count; New-Item x.txt; New-Item x.txt -Force -Value 'hi' | % Length; gc x.txt; New-Item -ItemType Directory d | % Name; New-Item -ItemType Directory d; md d -Force | % Name; New-Item a\b\c.txt; New-Item a\b\c.txt -Force | % Name; New-Item -Path . -Name n.txt | % Name; ni q -ItemType Bogus; $Error | % FullyQualifiedErrorId
+#### expect
+x.txt
+0
+2
+hi
+d
+d
+c.txt
+n.txt
+Argument,Microsoft.PowerShell.Commands.NewItemCommand
+NewItemIOError,Microsoft.PowerShell.Commands.NewItemCommand
+DirectoryExist,Microsoft.PowerShell.Commands.NewItemCommand
+NewItemIOError,Microsoft.PowerShell.Commands.NewItemCommand
+
+[err]
+New-Item: <dir>\case.ps1:2
+Line |
+   2 |  New-Item x.txt | % Name; $Error.Count; New-Item x.txt; New-Item x.txt …
+     |                                         ~~~~~~~~~~~~~~
+     | The file '<dir>\x.txt' already exists.
+
+New-Item: <dir>\case.ps1:2
+Line |
+   2 |  … ItemType Directory d | % Name; New-Item -ItemType Directory d; md d - …
+     |                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | An item with the specified name <dir>\d
+     | already exists.
+
+New-Item: <dir>\case.ps1:2
+Line |
+   2 |  … temType Directory d; md d -Force | % Name; New-Item a\b\c.txt; New-It …
+     |                                               ~~~~~~~~~~~~~~~~~~
+     | Could not find a part of the path
+     | '<dir>\a\b\c.txt'.
+
+New-Item: <dir>\case.ps1:2
+Line |
+   2 |  … ; New-Item -Path . -Name n.txt | % Name; ni q -ItemType Bogus; $Error …
+     |                                             ~~~~~~~~~~~~~~~~~~~~
+     | The type is not a known type for the file system. Only "file","directory" or "symboliclink" can be specified.
+
+
+[exit 0]
+#### case m1 copy
+'1' > a.txt; mkdir d, s, s\t > $null; '2' > s\b.txt; '3' > s\t\c.txt; cp a.txt b.txt; cp a.txt d; gci d -Name; cp s d; gci d -Recurse -Name; cp s d -Recurse -Force; gci d -Recurse -Name; cp s new -Recurse; gci new -Recurse -Name; cp nope x; cp a.txt nodir\x.txt; cp a.txt a.txt; cp a.txt c.txt -PassThru | % Name; cp s\* d2; gci d2 -Recurse -name
+#### expect
+a.txt
+s
+a.txt
+s
+a.txt
+s\t
+s\b.txt
+s\t\c.txt
+t
+b.txt
+t\c.txt
+c.txt
+b.txt
+
+[err]
+Copy-Item: <dir>\case.ps1:2
+Line |
+   2 |  … e -Name; cp s new -Recurse; gci new -Recurse -Name; cp nope x; cp a.t …
+     |                                                        ~~~~~~~~~
+     | Cannot find path '<dir>\nope' because it does
+     | not exist.
+
+Copy-Item: <dir>\case.ps1:2
+Line |
+   2 |  … urse; gci new -Recurse -Name; cp nope x; cp a.txt nodir\x.txt; cp a.t …
+     |                                             ~~~~~~~~~~~~~~~~~~~~
+     | Could not find a part of the path
+     | '<dir>\nodir\x.txt'.
+
+Copy-Item: <dir>\case.ps1:2
+Line |
+   2 |  … ecurse -Name; cp nope x; cp a.txt nodir\x.txt; cp a.txt a.txt; cp a.t …
+     |                                                   ~~~~~~~~~~~~~~
+     | Cannot overwrite the item <dir>\a.txt with
+     | itself.
+
+
+[exit 0]
+#### case m1 copy2
+'1' > a.txt; mkdir s, s\t > $null; '2' > s\b.txt; '3' > s\c.log; '4' > s\t\d.txt; mkdir o > $null; cp s\* o -Recurse; gci o -Recurse -Name; mkdir o2 > $null; cp s\* o2 -Recurse -Filter *.txt; gci o2 -Recurse -Name; mkdir o3 > $null; cp s\* o3 -Exclude *.txt; gci o3 -Recurse -Name; cp s o4 -Recurse -Container; gci o4 -Name; $Error | % FullyQualifiedErrorId
+#### expect
+t
+b.txt
+c.log
+t\d.txt
+b.txt
+t
+c.log
+t
+b.txt
+c.log
+
+[exit 0]
+#### case m1 move
+'1' > a.txt; mkdir d, e > $null; mv a.txt b.txt; gci -Name; mv b.txt d; gci d -Name; '1' > a.txt; '2' > b.txt; mv a.txt b.txt; mv a.txt b.txt -Force; gc b.txt; mv nope x; mv d e -PassThru | % Name; gci -Recurse -Name; $Error | % FullyQualifiedErrorId; $Error | % { $_.CategoryInfo.ToString() -replace '\(.*?\)' }
+#### expect
+d
+e
+b.txt
+case.ps1
+b.txt
+1
+d
+e
+b.txt
+case.ps1
+e\d
+e\d\b.txt
+PathNotFound,Microsoft.PowerShell.Commands.MoveItemCommand
+MoveFileInfoItemIOError,Microsoft.PowerShell.Commands.MoveItemCommand
+ObjectNotFound:  [Move-Item], ItemNotFoundException
+WriteError:  [Move-Item], IOException
+
+[err]
+Move-Item: <dir>\case.ps1:2
+Line |
+   2 |  … .txt d; gci d -Name; '1' > a.txt; '2' > b.txt; mv a.txt b.txt; mv a.t …
+     |                                                   ~~~~~~~~~~~~~~
+     | Eine Datei kann nicht erstellt werden, wenn sie bereits vorhanden ist.
+
+Move-Item: <dir>\case.ps1:2
+Line |
+   2 |  … t; mv a.txt b.txt; mv a.txt b.txt -Force; gc b.txt; mv nope x; mv d e …
+     |                                                        ~~~~~~~~~
+     | Cannot find path '<dir>\nope' because it does
+     | not exist.
+
+
+[exit 0]
+#### case m1 ren
+'1' > a.txt; ren a.txt b.txt; gci -name; ren b.txt c.txt -PassThru | % Name; '2' > d.txt; ren d.txt c.txt; ren nope q; ren c.txt x\y; mkdir k >$null; ren k l; gci -name; gci *.txt | ren -NewName { $_.Name -replace 'txt','md' }; gci -name; $Error | % FullyQualifiedErrorId
+#### expect
+b.txt
+case.ps1
+c.txt
+l
+c.txt
+case.ps1
+d.txt
+l
+c.md
+case.ps1
+d.md
+Argument,Microsoft.PowerShell.Commands.RenameItemCommand
+PathNotFound,Microsoft.PowerShell.Commands.RenameItemCommand
+RenameItemIOError,Microsoft.PowerShell.Commands.RenameItemCommand
+
+[err]
+Rename-Item: <dir>\case.ps1:2
+Line |
+   2 |  …  b.txt c.txt -PassThru | % Name; '2' > d.txt; ren d.txt c.txt; ren no …
+     |                                                  ~~~~~~~~~~~~~~~
+     | Eine Datei kann nicht erstellt werden, wenn sie bereits vorhanden ist.
+
+Rename-Item: <dir>\case.ps1:2
+Line |
+   2 |  …  -PassThru | % Name; '2' > d.txt; ren d.txt c.txt; ren nope q; ren c. …
+     |                                                       ~~~~~~~~~~
+     | Cannot find path '<dir>\nope' because it does
+     | not exist.
+
+Rename-Item: <dir>\case.ps1:2
+Line |
+   2 |  … Name; '2' > d.txt; ren d.txt c.txt; ren nope q; ren c.txt x\y; mkdir  …
+     |                                                    ~~~~~~~~~~~~~
+     | Cannot rename the specified target, because it represents a path or device name.
+
+
+[exit 0]
+#### case m1 content
+'a','b','c' | Set-Content x.txt; gc x.txt; (gc x.txt -Raw).Length; gc x.txt -TotalCount 2; gc x.txt -Tail 1; gc x.txt -First 1; gc x.txt -ReadCount 2 | % { "$_" }; (gc x.txt -AsByteStream).Count; Add-Content x.txt 'd'; (gc x.txt)[-1]; Clear-Content x.txt; (gi x.txt).Length; Set-Content x.txt 'p','q' -NoNewline; gc x.txt; Set-Content u.txt 'ü' -Encoding utf8BOM; (gc u.txt -AsByteStream) -join ','; Set-Content u.txt 'ü' -Encoding unicode; (gc u.txt -AsByteStream) -join ','; gc u.txt -Encoding unicode; Set-Content u.txt 'ü' -Encoding ascii; gc u.txt; gc nope; Set-Content b.bin ([byte[]](1,2,255)) -AsByteStream; gc b.bin -AsByteStream; gc x.txt -Delimiter 'q'; 'a;b;c' | Set-Content s.txt -NoNewline; gc s.txt -Delimiter ';'; $Error | % FullyQualifiedErrorId
+#### expect
+a
+b
+c
+9
+a
+b
+c
+a
+a b
+c
+9
+d
+0
+pq
+239,187,191,195,188,13,10
+255,254,252,0,13,0,10,0
+ü
+?
+1
+2
+255
+p
+a
+b
+c
+PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+
+[err]
+Get-Content: <dir>\case.ps1:2
+Line |
+   2 |  … ode; Set-Content u.txt 'ü' -Encoding ascii; gc u.txt; gc nope; Set-Co …
+     |                                                          ~~~~~~~
+     | Cannot find path '<dir>\nope' because it does
+     | not exist.
+
+
+[exit 0]
+#### case m2 gw1
+mkdir ab, ac, ab\x > $null; '1' > ab\1.txt; '2' > ac\2.txt; '3' > az.txt; gci a* | % Name; '-'; gci a* -Name; '-'; gci a* -Directory | % Name; '-'; gci a*\* | % Name; '-'; gci * | % Name; '-'; gci . -Include *.txt | % Name; '-'; gci * -Include *.txt | % Name; '-'; gci -Recurse a* | % Name; '-'; gci *.txt -Recurse | % Name; '-'; gci ab, ac | % Name; '-'; gci ab -Include 1* | % Name; '-'; gci ab\1.txt | % Name; '-'; gci ab\1.txt -Recurse | % Name; '-'; gci -Recurse -Exclude ab | % Name; '-'; gci -Filter a* | % Name; '-'; gci -Exclude az* | % Name; '-'; gci ab\1.txt -Name
+#### expect
+ab
+ac
+az.txt
+-
+ab
+ac
+az.txt
+-
+ab
+ac
+-
+x
+1.txt
+2.txt
+-
+ab
+ac
+az.txt
+case.ps1
+-
+-
+az.txt
+-
+ab
+ac
+az.txt
+-
+1.txt
+2.txt
+az.txt
+-
+x
+1.txt
+2.txt
+-
+-
+1.txt
+-
+1.txt
+-
+x
+1.txt
+ac
+2.txt
+az.txt
+case.ps1
+-
+ab
+ac
+az.txt
+-
+ab
+ac
+case.ps1
+-
+1.txt
+
+[exit 0]
+#### case m2 bridge
+'x' > a.txt; mkdir d > $null; 'y' > d\b.txt; gi a.txt | rm; test-path a.txt; gci d | mv -Destination .; gci -name; gci b.txt | gc; 'b.txt' | gi | % Name; 'b.txt','nope' | gc; gi b.txt | cp -Destination c.txt; gc c.txt; [pscustomobject]@{Path='c.txt'} | gc; gi c.txt | Set-Content -Value 'new'; gc c.txt; gi c.txt | Test-Path; dir c.txt | ren -NewName e.txt; gci -Name
+#### expect
+False
+d
+b.txt
+case.ps1
+y
+b.txt
+y
+y
+new
+True
+d
+b.txt
+case.ps1
+e.txt
+
+[err]
+Get-Content: <dir>\case.ps1:2
+Line |
+   2 |  … e; gci b.txt | gc; 'b.txt' | gi | % Name; 'b.txt','nope' | gc; gi b.t …
+     |                                                               ~~
+     | The input object cannot be bound to any parameters for the command either because the command does not take
+     | pipeline input or the input and its properties do not match any of the parameters that take pipeline input.
+
+Get-Content: <dir>\case.ps1:2
+Line |
+   2 |  … e; gci b.txt | gc; 'b.txt' | gi | % Name; 'b.txt','nope' | gc; gi b.t …
+     |                                                               ~~
+     | The input object cannot be bound to any parameters for the command either because the command does not take
+     | pipeline input or the input and its properties do not match any of the parameters that take pipeline input.
+
+
+[exit 0]
+#### case m2 env
+$env:RSM='1'; gi env:RSM; Set-Item env:RSM 2; $env:RSM; Remove-Item env:RSM; Test-Path env:RSM; gi env:RSM; New-Item env:RSM -Value 3; $env:RSM; Rename-Item env:RSM RSN; $env:RSN; gc env:RSN; Set-Content env:RSN 5; $env:RSN; Clear-Item env:RSN; Test-Path env:RSN; New-Item variable:zz -Value 4 | % Value; $zz; Set-Item variable:zz 5; $zz; Copy-Item variable:zz variable:yy; $yy; Clear-Item variable:zz; $zz -eq $null; Set-Item function:ff { 'hello' }; ff; gi function:ff; Remove-Item function:ff; Test-Path function:ff; Set-Item alias:qq Get-Item; gal qq | % Definition; $Error | % FullyQualifiedErrorId
+#### expect
+
+Name                           Value
+----                           -----
+RSM                            1
+2
+False
+RSM                            3
+3
+3
+3
+5
+False
+4
+4
+5
+5
+True
+hello
+
+PSPath              : Microsoft.PowerShell.Core\Function::ff
+PSDrive             : Function
+PSProvider          : Microsoft.PowerShell.Core\Function
+PSIsContainer       : False
+ScriptBlock         :  'hello' 
+CmdletBinding       : False
+DefaultParameterSet : 
+Definition          :  'hello' 
+Options             : None
+Description         : 
+Verb                : 
+Noun                : 
+HelpFile            : 
+OutputType          : {}
+Name                : ff
+CommandType         : Function
+Source              : 
+Version             : 
+Visibility          : Public
+ModuleName          : 
+Module              : 
+RemotingCapability  : PowerShell
+Parameters          : {}
+ParameterSets       : {}
+HelpUri             : 
+
+False
+Get-Item
+PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+
+
+[err]
+Get-Item: <dir>\case.ps1:2
+Line |
+   2 |  …  $env:RSM; Remove-Item env:RSM; Test-Path env:RSM; gi env:RSM; New-It …
+     |                                                       ~~~~~~~~~~
+     | Cannot find path 'Env:\RSM' because it does not exist.
+
+
+[exit 0]
+#### case m2 wrongset
+'x' > a.txt; Set-Item a.txt 5; Clear-Item a.txt; New-ItemProperty; gci -Path a.txt -LiteralPath a.txt; gc -Path; $Error | % FullyQualifiedErrorId
+#### expect
+MissingArgument,Microsoft.PowerShell.Commands.GetContentCommand
+AmbiguousParameterSet,Microsoft.PowerShell.Commands.GetChildItemCommand
+MissingMandatoryParameter,Microsoft.PowerShell.Commands.NewItemPropertyCommand
+NotSupported,Microsoft.PowerShell.Commands.ClearItemCommand
+NotSupported,Microsoft.PowerShell.Commands.SetItemCommand
+
+[err]
+Set-Item: <dir>\case.ps1:2
+Line |
+   2 |  'x' > a.txt; Set-Item a.txt 5; Clear-Item a.txt; New-ItemProperty; gc …
+     |               ~~~~~~~~~~~~~~~~
+     | Provider operation stopped because the provider does not support this operation.
+
+Clear-Item: <dir>\case.ps1:2
+Line |
+   2 |  'x' > a.txt; Set-Item a.txt 5; Clear-Item a.txt; New-ItemProperty; gc …
+     |                                 ~~~~~~~~~~~~~~~~
+     | Provider operation stopped because the provider does not support this operation.
+
+New-ItemProperty: <dir>\case.ps1:2
+Line |
+   2 |  … > a.txt; Set-Item a.txt 5; Clear-Item a.txt; New-ItemProperty; gci -P …
+     |                                                 ~~~~~~~~~~~~~~~~
+     | Cannot process command because of one or more missing mandatory parameters: Path Name.
+
+Get-ChildItem: <dir>\case.ps1:2
+Line |
+   2 |  … m a.txt; New-ItemProperty; gci -Path a.txt -LiteralPath a.txt; gc -Pa …
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Parameter set cannot be resolved using the specified named parameters. One or more parameters issued cannot be
+     | used together or an insufficient number of parameters were provided.
+
+Get-Content: <dir>\case.ps1:2
+Line |
+   2 |  … ew-ItemProperty; gci -Path a.txt -LiteralPath a.txt; gc -Path; $Error …
+     |                                                            ~~~~~
+     | Missing an argument for parameter 'Path'. Specify a parameter of type 'System.String[]' and try again.
+
+
+[exit 0]
+#### case m2 gw3
+mkdir ab, ab\sub, ab\sub\deep, zz > $null; '1' > ab\1.txt; '2' > ab\sub\2.txt; '3' > ab\sub\deep\3.log; '4' > zz\1.txt; $b=$PWD.Path.Length; gci a* | % Name; '-1'; gci a* -Name; '-2'; gci a* -Recurse | % Name; '-3'; gci ab -Recurse -Include *.txt | % Name; '-4'; gci ab -Recurse -Exclude *.txt | % Name; '-5'; gci ab -Recurse -Depth 1 | % Name; '-6'; gci ab -Recurse -Include *.txt -Name; '-7'; gci ab\* -Recurse -Name; '-8'; gci 1.txt -Recurse | % { $_.FullName.Substring($b) }; '-9'; gci -Recurse -Include 1.txt, 3.log | % { $_.FullName.Substring($b) }; '-10'; gci ab -Include sub | % Name; '-11'; gci ab\* -Include sub | % Name; '-12'; gci ab\* -Exclude sub | % Name; '-13'; gci -Recurse -Exclude sub | % { $_.FullName.Substring($b) }; '-14'; gci -Recurse -File -Filter *.txt | % { $_.FullName.Substring($b) }; '-15'; gci ab,zz -Recurse -File -Name; '-16'; gci -Depth 1 -Include *.txt | % { $_.FullName.Substring($b) }; '-17'; gci *\1.txt | % { $_.FullName.Substring($b) }; '-18'; gci ab -Directory -Recurse | % { $_.FullName.Substring($b) }; '-19'; gci * -Recurse -File | % { $_.FullName.Substring($b) }; '-20'; gci ab -Name -Include *.txt; '-21'; gci ab -Name -Exclude *.txt; '-22'; gci ab -Name -Filter *.txt; '-23'; gci ab\sub -Recurse -Depth 0 | % Name
+#### expect
+ab
+-1
+ab
+-2
+sub
+deep
+3.log
+2.txt
+1.txt
+-3
+2.txt
+1.txt
+-4
+sub
+deep
+3.log
+-5
+sub
+1.txt
+deep
+2.txt
+-6
+1.txt
+sub\2.txt
+-7
+sub
+1.txt
+sub\deep
+sub\2.txt
+sub\deep\3.log
+-8
+\ab\1.txt
+\zz\1.txt
+-9
+\ab\sub\deep\3.log
+\ab\1.txt
+\zz\1.txt
+-10
+-11
+-12
+1.txt
+-13
+\ab
+\ab\sub\deep
+\ab\sub\deep\3.log
+\ab\sub\2.txt
+\ab\1.txt
+\zz
+\zz\1.txt
+\case.ps1
+-14
+\ab\1.txt
+\ab\sub\2.txt
+\zz\1.txt
+-15
+1.txt
+sub\2.txt
+sub\deep\3.log
+1.txt
+-16
+\ab\1.txt
+\zz\1.txt
+-17
+\ab\1.txt
+\zz\1.txt
+-18
+\ab\sub
+\ab\sub\deep
+-19
+\case.ps1
+\ab\1.txt
+\ab\sub\2.txt
+\ab\sub\deep\3.log
+\zz\1.txt
+-20
+1.txt
+-21
+sub
+-22
+1.txt
+-23
+deep
+2.txt
+
+[exit 0]
+#### case m3 types
+mkdir d > $null; ni d -Name a.txt -Value 'v' | % FullName | Split-Path -Leaf; ni a\b\c -ItemType Directory | % Name; ni x, y -ItemType d | % Name; ni z -Type f -Value 12 | gc; 'in' | ni w.txt | gc; ni -Path d -Name k -ItemType Directory | % Name; [pscustomobject]@{Path='pp';ItemType='Directory'} | ni | % Name; ni v.txt -Value 'a','b' | gc; ni v.bin -Value ([byte[]](65,66)) | gc
+#### expect
+a.txt
+c
+x
+y
+12
+in
+k
+pp
+System.Object[]
+System.Byte[]
+
+[exit 0]
+#### case m6 mi1
+'x' > a.txt; mkdir d > $null; '1' > d\1; '2' > d\2; cp a.txt d -WhatIf; cp a.txt, d\1 q; cp a.txt nodir\ ; mv a.txt nodir\x; mv d d\x; ren a.txt a.txt; ren d D; gci -name; $Error | % FullyQualifiedErrorId; $Error | % { $_.CategoryInfo.ToString() -replace '\(.*?\)' }
+#### expect
+What if: Performing the operation "Copy File" on target "Item: <dir>\a.txt Destination: <dir>\d\a.txt".
+D
+a.txt
+case.ps1
+q
+MoveItemArgumentError,Microsoft.PowerShell.Commands.MoveItemCommand
+MoveFileInfoItemIOError,Microsoft.PowerShell.Commands.MoveItemCommand
+CopyFileInfoItemIOError,Microsoft.PowerShell.Commands.CopyItemCommand
+InvalidArgument:  [Move-Item], IOException
+WriteError:  [Move-Item], DirectoryNotFoundException
+WriteError:  [Copy-Item], IOException
+
+[err]
+Copy-Item: <dir>\case.ps1:2
+Line |
+   2 |  … ' > d\2; cp a.txt d -WhatIf; cp a.txt, d\1 q; cp a.txt nodir\ ; mv a. …
+     |                                                  ~~~~~~~~~~~~~~~
+     | Der Verzeichnisname ist ungültig. :
+     | '<dir>\nodir\'.
+
+Move-Item: <dir>\case.ps1:2
+Line |
+   2 |  …  -WhatIf; cp a.txt, d\1 q; cp a.txt nodir\ ; mv a.txt nodir\x; mv d d …
+     |                                                 ~~~~~~~~~~~~~~~~
+     | Could not find a part of the path.
+
+Move-Item: <dir>\case.ps1:2
+Line |
+   2 |  … cp a.txt, d\1 q; cp a.txt nodir\ ; mv a.txt nodir\x; mv d d\x; ren a. …
+     |                                                         ~~~~~~~~
+     | Destination path cannot be a subdirectory of the source or the source itself:
+     | <dir>\d\x.
+
+
+[exit 0]
+#### case m6 mi2
+'x' > a.txt; ren a.txt ''; ni 'a|b'; mkdir a.txt; mkdir a.txt\x; $Error | % FullyQualifiedErrorId; $Error | % { $_.CategoryInfo.ToString() -replace '\(.*?\)' }
+#### expect
+CreateDirectoryIOError,Microsoft.PowerShell.Commands.NewItemCommand
+DirectoryExist,Microsoft.PowerShell.Commands.NewItemCommand
+NewItemIOError,Microsoft.PowerShell.Commands.NewItemCommand
+ParameterArgumentValidationErrorEmptyStringNotAllowed,Microsoft.PowerShell.Commands.RenameItemCommand
+WriteError:  [New-Item], IOException
+ResourceExists:  [New-Item], IOException
+WriteError:  [New-Item], IOException
+InvalidData:  [Rename-Item], ParameterBindingValidationException
+
+[err]
+Rename-Item: <dir>\case.ps1:2
+Line |
+   2 |  'x' > a.txt; ren a.txt ''; ni 'a|b'; mkdir a.txt; mkdir a.txt\x; $Err …
+     |                         ~~
+     | Cannot bind argument to parameter 'NewName' because it is an empty string.
+
+New-Item: <dir>\case.ps1:2
+Line |
+   2 |  'x' > a.txt; ren a.txt ''; ni 'a|b'; mkdir a.txt; mkdir a.txt\x; $Err …
+     |                             ~~~~~~~~
+     | Die Syntax für den Dateinamen, Verzeichnisnamen oder die Datenträgerbezeichnung ist falsch. :
+     | '<dir>\a|b'.
+
+New-Item: <dir>\case.ps1:2
+Line |
+   2 |  'x' > a.txt; ren a.txt ''; ni 'a|b'; mkdir a.txt; mkdir a.txt\x; $Err …
+     |                                       ~~~~~~~~~~~
+     | An item with the specified name <dir>\a.txt
+     | already exists.
+
+New-Item: <dir>\case.ps1:2
+Line |
+   2 |  … ' > a.txt; ren a.txt ''; ni 'a|b'; mkdir a.txt; mkdir a.txt\x; $Error …
+     |                                                    ~~~~~~~~~~~~~
+     | Cannot create '<dir>\a.txt' because a file or
+     | directory with the same name already exists.
+
+
+[exit 0]
+#### case m6 mi3
+mkdir ('x'*300) -ea 0; gi ('x'*300) ; $Error | % FullyQualifiedErrorId; $Error | % { $_.CategoryInfo.ToString() -replace '\(.*?\)' }
+#### expect
+PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+System.IO.IOException,Microsoft.PowerShell.Commands.NewItemCommand
+ObjectNotFound:  [Get-Item], ItemNotFoundException
+NotSpecified:  [New-Item], IOException
+
+[err]
+Get-Item: <dir>\case.ps1:2
+Line |
+   2 |  mkdir ('x'*300) -ea 0; gi ('x'*300) ; $Error | % FullyQualifiedErrorI …
+     |                         ~~~~~~~~~~~~
+     | Cannot find path
+     | '<dir>\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' because it does not exist.
+
+
+[exit 0]
+#### case m6 cpdir
+mkdir a, a\b, a\b\c > $null; '1' > a\1.txt; '2' > a\b\2.log; '3' > a\b\c\3.txt; cp a z; gci z -Recurse -Name; cp a z -Recurse; gci z -Recurse -Name; cp a\* y; gci y -Name; mkdir w > $null; cp a\* w -Recurse -Filter *.txt; gci w -Recurse -Name; cp a w2 -Recurse -Exclude *.log; gci w2 -Recurse -Name; cp a\1.txt w2\n.txt -PassThru | % Name; cp a -Destination w2 -Container:$false -Recurse; gci w2 -Recurse -Name; cp a\*.txt, a\b\*.log .; gci -Name -File; cp a\1.txt a\b\2.log; gc a\b\2.log
+#### expect
+a
+a\b
+a\1.txt
+a\b\c
+a\b\2.log
+a\b\c\3.txt
+1.txt
+1.txt
+b
+1.txt
+b\c
+b\c\3.txt
+n.txt
+b
+c
+1.txt
+2.log
+3.txt
+n.txt
+b\c
+b\c\3.txt
+1.txt
+2.log
+case.ps1
+1
+
+[err]
+Copy-Item: <dir>\case.ps1:2
+Line |
+   2 |  … hru | % Name; cp a -Destination w2 -Container:$false -Recurse; gci w2 …
+     |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | An item with the specified name <dir>\w2\b
+     | already exists.
+
+
+[exit 0]
+#### case m6 attrs
+'x' > h.txt; 'y' > r.txt; 'z' > n.txt; (gi h.txt).Attributes='Hidden'; Set-ItemProperty r.txt IsReadOnly $true; gci -Name; gci -Force -Name; gci -Hidden -Name; gci -ReadOnly -Name; gci -Attributes ReadOnly,Hidden -Name; gci -Attributes !Hidden+!ReadOnly -Name; gci -File -Attributes Hidden -Name; gi h.txt; gi h.txt -Force | % Name; rm h.txt; rm r.txt; rm h.txt, r.txt -Force; gci -Force -Name; $Error | % FullyQualifiedErrorId
+#### expect
+case.ps1
+n.txt
+r.txt
+case.ps1
+h.txt
+n.txt
+r.txt
+h.txt
+r.txt
+h.txt
+r.txt
+case.ps1
+n.txt
+h.txt
+h.txt
+case.ps1
+n.txt
+RemoveFileSystemItemUnAuthorizedAccess,Microsoft.PowerShell.Commands.RemoveItemCommand
+RemoveFileSystemItemUnAuthorizedAccess,Microsoft.PowerShell.Commands.RemoveItemCommand
+ItemNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+
+[err]
+Get-Item: <dir>\case.ps1:2
+Line |
+   2 |  … !ReadOnly -Name; gci -File -Attributes Hidden -Name; gi h.txt; gi h.t …
+     |                                                         ~~~~~~~~
+     | Could not find item <dir>\h.txt.
+
+Remove-Item: <dir>\case.ps1:2
+Line |
+   2 |  … es Hidden -Name; gi h.txt; gi h.txt -Force | % Name; rm h.txt; rm r.t …
+     |                                                         ~~~~~~~~
+     | You do not have sufficient access rights to perform this operation or the item is hidden, system, or read only.
+
+Remove-Item: <dir>\case.ps1:2
+Line |
+   2 |  … -Name; gi h.txt; gi h.txt -Force | % Name; rm h.txt; rm r.txt; rm h.t …
+     |                                                         ~~~~~~~~
+     | You do not have sufficient access rights to perform this operation or the item is hidden, system, or read only.
+
+
+[exit 0]
+#### case m6 tail
+1..5000 | Set-Content n.txt; gc n.txt -Tail 3; gc n.txt -TotalCount 2; (gc n.txt -ReadCount 1000).Count; gc n.txt -ReadCount 2000 | % { $_.Count }; (gc n.txt -Raw).Length; (gc n.txt -Tail 0) -eq $null; gc n.txt -TotalCount 0; (gc n.txt).Count; gc n.txt -Tail 2 -TotalCount 2; 'a;b;c' | Set-Content d.txt -NoNewline; gc d.txt -Delimiter ';'; (gc d.txt -Delimiter ';' -Tail 2); gc n.txt | select -First 2; $null | Set-Content e.txt; (gi e.txt).Length; @() | Set-Content e2.txt; (gi e2.txt).Length; Set-Content e3.txt $null; (gi e3.txt).Length; 'x',"y`nz",3.5,$null,'' | Set-Content m.txt; (gc m.txt -Raw) -replace "`r",'R' -replace "`n",'N'; $Error | % FullyQualifiedErrorId
+#### expect
+4998
+4999
+5000
+1
+2
+5
+2000
+2000
+1000
+28893
+True
+5000
+a
+b
+c
+b
+c
+1
+2
+0
+0
+0
+xRNyNzRN3.5RNRN
+PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+TailAndHeadCannotCoexist,Microsoft.PowerShell.Commands.GetContentCommand
+
+[err]
+Get-Content: <dir>\case.ps1:2
+Line |
+   2 |  … otalCount 0; (gc n.txt).Count; gc n.txt -Tail 2 -TotalCount 2; 'a;b;c …
+     |                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | The parameters TotalCount and Tail cannot be used together. Please specify only one parameter.
+
+Get-Item: <dir>\case.ps1:2
+Line |
+   2 |  … .txt; (gi e.txt).Length; @() | Set-Content e2.txt; (gi e2.txt).Length …
+     |                                                        ~~~~~~~~~
+     | Cannot find path '<dir>\e2.txt' because it
+     | does not exist.
+
+
+[exit 0]
+#### case m6 ads
+'x' > a.txt; Set-Content a.txt -Stream s1 -Value 'in s1'; gc a.txt -Stream s1; gi a.txt -Stream * | % Stream; gi a.txt -Stream s1 | select Stream, Length; gc a.txt; Add-Content a.txt:s1 'two'; gc a.txt:s1; Clear-Content a.txt -Stream s1; gi a.txt -Stream s1 | % Length; rm a.txt -Stream s1; gi a.txt -Stream *  | % Stream; gc a.txt -Stream nope; $Error | % FullyQualifiedErrorId
+#### expect
+in s1
+:$DATA
+s1
+
+Stream Length
+------ ------
+s1          7
+x
+0
+:$DATA
+GetContentReaderFileNotFoundError,Microsoft.PowerShell.Commands.GetContentCommand
+DriveNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+DriveNotFound,Microsoft.PowerShell.Commands.AddContentCommand
+
+
+[err]
+Add-Content: <dir>\case.ps1:2
+Line |
+   2 |  … | select Stream, Length; gc a.txt; Add-Content a.txt:s1 'two'; gc a.t …
+     |                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find drive. A drive with the name 'a.txt' does not exist.
+
+Get-Content: <dir>\case.ps1:2
+Line |
+   2 |  … am, Length; gc a.txt; Add-Content a.txt:s1 'two'; gc a.txt:s1; Clear- …
+     |                                                      ~~~~~~~~~~~
+     | Cannot find drive. A drive with the name 'a.txt' does not exist.
+
+Get-Content: <dir>\case.ps1:2
+Line |
+   2 |  … eam s1; gi a.txt -Stream *  | % Stream; gc a.txt -Stream nope; $Error …
+     |                                            ~~~~~~~~~~~~~~~~~~~~~
+     | Could not open the alternate data stream 'nope' of the file
+     | '<dir>\a.txt'.
+
+
+[exit 0]
+#### case m8 setc
+Set-Content a.txt 'x' -PassThru; Add-Content a.txt 'y','z'; gc a.txt; Set-Content a.txt 1,2.5,$true; gc a.txt; Set-Content nodir\a.txt x; mkdir d > $null; Set-Content d x; Set-Content a.txt x -WhatIf; Add-Content a.txt x -WhatIf; Clear-Content a.txt -WhatIf; Clear-Content a.txt; (gi a.txt).Length; Clear-Content nope.txt; Set-Content b?.txt x; Set-Content 'n[1].txt' x; Set-Content -LiteralPath 'n[1].txt' x; gci -Name; sp a.txt IsReadOnly $true; Set-Content a.txt q; Set-Content a.txt q -Force; gc a.txt; (gi a.txt).IsReadOnly; Set-Content c.txt "a`nb" ; (gc c.txt).Count; Set-Content c.txt x,y -NoNewline; gc c.txt; @{a=1} | Set-Content c.txt; gc c.txt; gci d2, d | Set-Content c.txt; $Error | % FullyQualifiedErrorId
+#### expect
+x
+x
+y
+z
+1
+2.5
+True
+What if: Performing the operation "Set Content" on target "Path: <dir>\a.txt".
+What if: Performing the operation "Add Content" on target "Path: <dir>\a.txt".
+What if: Performing the operation "Clear Content" on target "Item: <dir>\a.txt".
+0
+d
+a.txt
+case.ps1
+n[1].txt
+q
+True
+2
+xy
+System.Collections.Hashtable
+PathNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand
+System.UnauthorizedAccessException,Microsoft.PowerShell.Commands.SetContentCommand
+ItemNotFound,Microsoft.PowerShell.Commands.SetContentCommand
+ItemNotFound,Microsoft.PowerShell.Commands.SetContentCommand
+PathNotFound,Microsoft.PowerShell.Commands.ClearContentCommand
+System.NotSupportedException,Microsoft.PowerShell.Commands.SetContentCommand
+GetContentWriterDirectoryNotFoundError,Microsoft.PowerShell.Commands.SetContentCommand
+
+[err]
+Set-Content: <dir>\case.ps1:2
+Line |
+   2 |  … ontent a.txt 1,2.5,$true; gc a.txt; Set-Content nodir\a.txt x; mkdir  …
+     |                                        ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Could not find a part of the path
+     | '<dir>\nodir\a.txt'.
+
+Set-Content: <dir>\case.ps1:2
+Line |
+   2 |  … ; Set-Content nodir\a.txt x; mkdir d > $null; Set-Content d x; Set-Co …
+     |                                                  ~~~~~~~~~~~~~~~
+     | Unable to clear content of '<dir>\d' because
+     | it is a directory. Clear-Content is only supported on files.
+
+Clear-Content: <dir>\case.ps1:2
+Line |
+   2 |  … lear-Content a.txt; (gi a.txt).Length; Clear-Content nope.txt; Set-Co …
+     |                                           ~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find path '<dir>\nope.txt' because it
+     | does not exist.
+
+Set-Content: <dir>\case.ps1:2
+Line |
+   2 |  … i a.txt).Length; Clear-Content nope.txt; Set-Content b?.txt x; Set-Co …
+     |                                             ~~~~~~~~~~~~~~~~~~~~
+     | An object at the specified path b?.txt does not exist, or has been filtered by the -Include or -Exclude
+     | parameter.
+
+Set-Content: <dir>\case.ps1:2
+Line |
+   2 |  … tent nope.txt; Set-Content b?.txt x; Set-Content 'n[1].txt' x; Set-Co …
+     |                                         ~~~~~~~~~~~~~~~~~~~~~~~~
+     | An object at the specified path n[1].txt does not exist, or has been filtered by the -Include or -Exclude
+     | parameter.
+
+Set-Content: <dir>\case.ps1:2
+Line |
+   2 |  …  x; gci -Name; sp a.txt IsReadOnly $true; Set-Content a.txt q; Set-Co …
+     |                                              ~~~~~~~~~~~~~~~~~~~
+     | Access to the path '<dir>\a.txt' is denied.
+
+Get-ChildItem: <dir>\case.ps1:2
+Line |
+   2 |  … ne; gc c.txt; @{a=1} | Set-Content c.txt; gc c.txt; gci d2, d | Set-C …
+     |                                                        ~~~~~~~~~
+     | Cannot find path '<dir>\d2' because it does
+     | not exist.
+
+
+[exit 0]
+#### case m8 gcin
+'l1','l2','l3' | Set-Content a.txt; 'm1' | Set-Content b.txt; gc a.txt, b.txt; gc ?.txt -TotalCount 1; gc *.txt -Exclude b*; gc a.txt | ? { $_ -match '2' }; (gc a.txt)[-1]; (gc a.txt | measure).Count; gc a.txt | Out-String | % Length; foreach ($l in gc a.txt) { "<$l>" }; switch -File a.txt { l2 { 'two' } default { "d $_" } }; gc a.txt -Delimiter 'l'; gc a.txt -ReadCount 2 | % { $_.Count }; gc a.txt -Head 1; gc a.txt -Last 1; [IO.File]::WriteAllText("$PWD\e.txt", "a`rb`r`nc`n`nd"); gc e.txt | % { "[$_]" }; [IO.File]::WriteAllText("$PWD\f.txt", "x`n"); (gc f.txt).GetType().Name; gc f.txt -Raw | % Length
+#### expect
+l1
+l2
+l3
+m1
+l1
+m1
+l1
+l2
+l3
+l2
+l3
+3
+12
+<l1>
+<l2>
+<l3>
+d l1
+two
+d l3
+
+1
+
+2
+
+3
+
+2
+1
+l1
+l3
+[a]
+[b]
+[c]
+[]
+[d]
+String
+2
+
+[exit 0]
+#### case m8 tpath
+gi . | % Name; (gi a -ea 0).Count; gi C:\ | % Name; gi C:\Windows | % Parent | % Name; (gi C:\Windows).Root.Name; (gi C:\Windows).EnumerateDirectories('System3*').Name; 'x' > a.txt; $f = gi a.txt; $f.Directory.Name -eq (gi .).Name; $f.CopyTo("$PWD\b.txt").Name; $f.MoveTo("$PWD\c.txt"); $f.Name; $f.Exists; $f.Delete(); $f.Refresh(); $f.Exists; $f.Extension; $f.BaseName; "$f" -like '*c.txt'; (gi b.txt).OpenText().ReadToEnd(); (gi b.txt).VersionInfo.GetType().Name; $d = [IO.DirectoryInfo]::new("$PWD\n"); $d.Exists; $d.Create(); (gi n).Exists; $d.CreateSubdirectory('m').Name; (gi n).GetFileSystemInfos().Count
+#### expect
+case
+0
+C:\
+C:\
+C:\
+System32
+True
+b.txt
+c.txt
+True
+False
+.txt
+c
+True
+x
+
+FileVersionInfo
+False
+True
+m
+1
+
+[exit 0]
+#### case m10 mvf
+'1' > 1.txt; '2' > 2.txt; '3' > 3.log; mkdir d, e > $null; mv *.txt d; gci -Recurse -Name; mv d\1.txt d\2.txt; mv d\1.txt d\2.txt -Force; gc d\2.txt; mv d e; gci -Recurse -Name; mv e\d\2.txt . -PassThru | % Name; mv nope d; mv 2.txt q\w.txt; mv 3.log, 2.txt e; gci e -Name; mv e f -WhatIf; mv e f; Test-Path f\2.txt; mv f\* .; gci -Name; $Error | % FullyQualifiedErrorId
+#### expect
+d
+e
+3.log
+case.ps1
+d\1.txt
+d\2.txt
+1
+e
+3.log
+case.ps1
+e\d
+e\d\2.txt
+2.txt
+d
+2.txt
+3.log
+What if: Performing the operation "Move Directory" on target "Item: <dir>\e Destination: <dir>\f".
+True
+d
+f
+2.txt
+3.log
+case.ps1
+MoveFileInfoItemIOError,Microsoft.PowerShell.Commands.MoveItemCommand
+PathNotFound,Microsoft.PowerShell.Commands.MoveItemCommand
+MoveFileInfoItemIOError,Microsoft.PowerShell.Commands.MoveItemCommand
+
+[err]
+Move-Item: <dir>\case.ps1:2
+Line |
+   2 |  … e > $null; mv *.txt d; gci -Recurse -Name; mv d\1.txt d\2.txt; mv d\1 …
+     |                                               ~~~~~~~~~~~~~~~~~~
+     | Eine Datei kann nicht erstellt werden, wenn sie bereits vorhanden ist.
+
+Move-Item: <dir>\case.ps1:2
+Line |
+   2 |  …  -Recurse -Name; mv e\d\2.txt . -PassThru | % Name; mv nope d; mv 2.t …
+     |                                                        ~~~~~~~~~
+     | Cannot find path '<dir>\nope' because it does
+     | not exist.
+
+Move-Item: <dir>\case.ps1:2
+Line |
+   2 |  … v e\d\2.txt . -PassThru | % Name; mv nope d; mv 2.txt q\w.txt; mv 3.l …
+     |                                                 ~~~~~~~~~~~~~~~~
+     | Could not find a part of the path.
+
+
+[exit 0]
+#### case m10 renf
+'1' > 1.txt; '2' > 2.txt; mkdir d > $null; ren 1.txt 2.txt; ren 1.txt x\y; ren 1.txt .\z.txt; ren nope q; ren d dd -PassThru | % Name; gci *.txt | ren -NewName { $_.Name -replace 'txt','md' }; gci -Name; ren z.md C:\z.md; ren 'z*' q; ren dd 2.md; ren 2.md a.md -WhatIf; ren -LiteralPath 2.md -NewName '[1].md'; gci -Name; $Error | % FullyQualifiedErrorId
+#### expect
+dd
+dd
+2.md
+case.ps1
+z.md
+What if: Performing the operation "Rename File" on target "Item: <dir>\2.md Destination: <dir>\a.md".
+dd
+[1].md
+case.ps1
+q
+RenameItemIOError,Microsoft.PowerShell.Commands.RenameItemCommand
+Argument,Microsoft.PowerShell.Commands.RenameItemCommand
+PathNotFound,Microsoft.PowerShell.Commands.RenameItemCommand
+Argument,Microsoft.PowerShell.Commands.RenameItemCommand
+RenameItemIOError,Microsoft.PowerShell.Commands.RenameItemCommand
+
+[err]
+Rename-Item: <dir>\case.ps1:2
+Line |
+   2 |  '1' > 1.txt; '2' > 2.txt; mkdir d > $null; ren 1.txt 2.txt; ren 1.txt …
+     |                                             ~~~~~~~~~~~~~~~
+     | Eine Datei kann nicht erstellt werden, wenn sie bereits vorhanden ist.
+
+Rename-Item: <dir>\case.ps1:2
+Line |
+   2 |  …  '2' > 2.txt; mkdir d > $null; ren 1.txt 2.txt; ren 1.txt x\y; ren 1. …
+     |                                                    ~~~~~~~~~~~~~
+     | Cannot rename the specified target, because it represents a path or device name.
+
+Rename-Item: <dir>\case.ps1:2
+Line |
+   2 |  … ren 1.txt 2.txt; ren 1.txt x\y; ren 1.txt .\z.txt; ren nope q; ren d  …
+     |                                                       ~~~~~~~~~~
+     | Cannot find path '<dir>\nope' because it does
+     | not exist.
+
+Rename-Item: <dir>\case.ps1:2
+Line |
+   2 |  …  { $_.Name -replace 'txt','md' }; gci -Name; ren z.md C:\z.md; ren 'z …
+     |                                                 ~~~~~~~~~~~~~~~~
+     | Cannot rename the specified target, because it represents a path or device name.
+
+Rename-Item: <dir>\case.ps1:2
+Line |
+   2 |  … ,'md' }; gci -Name; ren z.md C:\z.md; ren 'z*' q; ren dd 2.md; ren 2. …
+     |                                                      ~~~~~~~~~~~
+     | Cannot create '<dir>\2.md' because a file or
+     | directory with the same name already exists.
+
+
+[exit 0]
+#### case m13 follow
+mkdir a, a\b, r > $null; 'x' > a\b\1.txt; ni r\j -ItemType Junction -Target $PWD\a > $null; ni a\back -ItemType Junction -Target $PWD\r > $null; gci r -Recurse | % Name; '--'; gci r -Recurse -FollowSymlink | % Name; '--'; gci r\j | % Name; gci r -Directory | % Name; gci r -Attributes ReparsePoint | % Name; rm r\j; rm a\back; Test-Path a\b\1.txt
+#### expect
+j
+--
+j
+b
+back
+1.txt
+WARNING: Skip already-visited directory <dir>\r\j\back.
+--
+b
+back
+j
+j
+True
+
+[exit 0]
